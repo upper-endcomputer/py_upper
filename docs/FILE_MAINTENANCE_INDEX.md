@@ -132,3 +132,10 @@
 | [docs/FILE_MAINTENANCE_INDEX.md](../docs/FILE_MAINTENANCE_INDEX.md) | 全文件维护说明索引；新增文件时同步登记。 | 文件内说明 |
 | [tools/check_comments.py](../tools/check_comments.py) | 只读检查代码中文说明与索引覆盖；不能替代语义审查。 | 文件内说明 |
 | [tests/tools/test_cli_lock_help.py](../tests/tools/test_cli_lock_help.py) | 验证构建占锁时帮助查询仍可用。 | 文件内说明 |
+
+## 应用层解耦补充
+
+- `tests/conftest.py`：仅设置基座工具导入路径。
+- `tests/tools/test_app_contract.py`：应用声明与基座的集成契约。
+- `app/tests/test_audit_regressions_app.py`、`app/tests/test_optimization_fixes_app.py`：从混合回归中拆出的应用用例。
+- `docs/APP_LAYER_RESULT.md`：阶段提交、用例变化与合成演练证据。

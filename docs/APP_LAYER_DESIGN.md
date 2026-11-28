@@ -20,12 +20,12 @@
 
 ## 验收清单
 
-- [ ] 只读依赖审计与可复核计数
-- [ ] 设计先于代码落盘
-- [ ] 每阶段全量 pytest 和 GUI OK；一阶段一提交
-- [ ] .tmp clone 中仅 app 修改名称、标识、入口并测试启动
-- [ ] .tmp clone 中同一合成基座补丁解耦前后合并比较；统计冲突文件和块
-- [ ] 最终干净状态、无 MERGE_HEAD；不 push/tag/remote/pin/root 安装
+- [x] 只读依赖审计与可复核计数
+- [x] 设计先于代码落盘
+- [x] 每阶段全量 pytest 和 GUI OK；一阶段一提交
+- [x] .tmp clone 中仅 app 修改名称、标识、入口并测试启动
+- [x] .tmp clone 中同一合成基座补丁解耦前后合并比较；统计冲突文件和块
+- [x] 最终干净状态、无 MERGE_HEAD；不 push/tag/remote/pin/root 安装
 
 合并演练只证明选定合成补丁可合并，不声称未来任意上游更新零冲突。主树不执行 merge。
 

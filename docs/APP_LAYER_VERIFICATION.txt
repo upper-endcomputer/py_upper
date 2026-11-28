@@ -1,0 +1,577 @@
+# APP LAYER VERIFICATION — exact outputs
+Synthetic base patches byte-identical: True
+
+## check.sh
+#!/bin/bash
+set -eu
+ROOT=/home/agent/shared_workspace/pc/py_upper
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$ROOT/build/optimization-check/runtime-deps"
+export PATH="$ROOT/build/optimization-check/runtime-deps/bin:$ROOT/build/optimization-check/system-libs/extracted/usr/bin:$PATH"
+export LD_LIBRARY_PATH="$ROOT/build/optimization-check/system-libs/extracted/usr/lib/aarch64-linux-gnu"
+export TMPDIR="$ROOT/.tmp/app-decouple"
+export APPBUILD_EGG_CACHE="$TMPDIR/egg-cache"
+export APPBUILD_HEADLESS=1 QT_QPA_PLATFORM=offscreen APPBUILD_NO_DIALOG=1
+PY="$ROOT/runtimes/linux-arm64/3.13.5/bin/python3"
+label=$1
+"$PY" -m pytest -q --basetemp="$TMPDIR/$label-tests" > "$TMPDIR/$label.log" 2>&1
+"$PY" app/src/main.py > "$TMPDIR/$label-gui.log" 2>&1
+grep 'GUI OK' "$TMPDIR/$label-gui.log"
+tail -2 "$TMPDIR/$label.log"
+
+
+## baseline-confirm.log
+........................................................................ [ 14%]
+.................................ss..................................... [ 28%]
+...ss................................................................... [ 42%]
+........................................................................ [ 56%]
+........................................................................ [ 70%]
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+........                                                                 [100%]
+508 passed, 4 skipped in 19.80s
+
+
+## baseline-confirm-gui.log
+Hello from py_upper
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+GUI OK offscreen
+
+
+## stage1.log
+........................................................................ [ 14%]
+.........................ss........................................ss... [ 28%]
+........................................................................ [ 42%]
+........................................................................ [ 56%]
+........................................................................ [ 70%]
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+........                                                                 [100%]
+508 passed, 4 skipped in 24.99s
+
+
+## stage1-gui.log
+Hello from py_upper
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+GUI OK offscreen
+
+
+## stage2.log
+.F...................................................................... [ 13%]
+..........................ss........................................ss.. [ 27%]
+........................................................................ [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 69%]
+........................................................................ [ 83%]
+........................................................................ [ 97%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+___________ test_selected_application_can_rename_entry_and_identity ____________
+
+tmp_path = PosixPath('/home/agent/shared_workspace/pc/py_upper/.tmp/app-decouple/stage2-tests/test_selected_application_can_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff8d8a5350>
+
+    def test_selected_application_can_rename_entry_and_identity(tmp_path, monkeypatch):
+        """The base consumes a file contract without depending on the example package."""
+        from appbuild import config
+    
+        (tmp_path / "src" / "product").mkdir(parents=True)
+        (tmp_path / "src" / "product" / "start.py").write_text("print('custom entry')\n", encoding="utf-8")
+        project = tmp_path / "pyproject.toml"
+        project.write_text('[project]\nname = "copied-product"\nversion = "1.0"\n[tool.appbuild]\nentry = "product/start.py"\n[tool.appbuild.app]\nname = "Copied Product"\nidentifier = "org.example.copied"\n', encoding="utf-8")
+        monkeypatch.setattr(config, "APP", tmp_path)
+        monkeypatch.setattr(config, "APP_CONFIG", project)
+        assert config.entry_module() == "product.start"
+>       assert config.entry_source() == "print('custom entry')\n"
+E       assert 'from product...xit(main())\n' == "print('custom entry')\n"
+E         
+E         - print('custom entry')
+E         + from product.start import main
+E         + 
+E         + if __name__ == "__main__":
+E         +     raise SystemExit(main())
+
+tests/tools/test_app_contract.py:37: AssertionError
+=========================== short test summary info ============================
+FAILED tests/tools/test_app_contract.py::test_selected_application_can_rename_entry_and_identity
+1 failed, 510 passed, 4 skipped in 18.89s
+
+
+## stage2-fixed.log
+........................................................................ [ 13%]
+..........................ss........................................ss.. [ 27%]
+........................................................................ [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 69%]
+........................................................................ [ 83%]
+........................................................................ [ 97%]
+...........                                                              [100%]
+511 passed, 4 skipped in 17.47s
+
+
+## stage2-fixed-gui.log
+Hello from py_upper
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+GUI OK offscreen
+
+
+## stage3.log
+........................................................................ [ 13%]
+..................ss........................................ss.......... [ 27%]
+........................................................................ [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 69%]
+........................................................................ [ 83%]
+........................................................................ [ 97%]
+...........                                                              [100%]
+511 passed, 4 skipped in 17.30s
+
+
+## stage3-gui.log
+Hello from py_upper
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+GUI OK offscreen
+
+
+## app-only.log
+..............................................................           [100%]
+62 passed in 0.58s
+
+
+## base-only.log
+........................................................................ [ 15%]
+..................ss........................................ss.......... [ 31%]
+........................................................................ [ 47%]
+........................................................................ [ 63%]
+........................................................................ [ 79%]
+........................................................................ [ 95%]
+.....................                                                    [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/tools/test_build_tool_compat.py:2005: the auto-link pragma belongs to the Windows pyconfig.h
+SKIPPED [1] tests/tools/test_build_tool_compat.py:2062: handle inheritance for GUI-subsystem children belongs to Windows
+SKIPPED [1] tests/tools/test_e2e_local.py:481: set APPBUILD_E2E=1 to run the full local build E2E
+SKIPPED [1] tests/tools/test_e2e_local.py:520: set APPBUILD_E2E=1 to run the full local build E2E
+449 passed, 4 skipped in 17.98s
+
+
+## drills.log
+$ git rev-parse HEAD
+55f777eb62e4892df93a3977673836762c5196c6
+exit=0
+
+$ git clone --no-hardlinks /home/agent/shared_workspace/pc/py_upper /home/agent/shared_workspace/pc/py_upper/.tmp/app-decouple/before-final
+Cloning into '/home/agent/shared_workspace/pc/py_upper/.tmp/app-decouple/before-final'...
+done.
+exit=0
+
+$ git checkout --detach 08c2a99
+HEAD is now at 08c2a99 docs: record app decoupling workspace mismatch and audit evidence
+exit=0
+
+$ git config user.name Synthetic Drill
+exit=0
+
+$ git config user.email drill@example.invalid
+exit=0
+
+$ git checkout -b synthetic-base 08c2a99
+Switched to a new branch 'synthetic-base'
+exit=0
+
+$ git add tools/appbuild/appdir.py launcher/src/PyUpper.cpp docs/SYNTHETIC_BASE_UPDATE.md
+exit=0
+
+$ git commit -m test: synthetic base-only update
+[synthetic-base 8e7ede4] test: synthetic base-only update
+ 3 files changed, 5 insertions(+)
+ create mode 100644 docs/SYNTHETIC_BASE_UPDATE.md
+exit=0
+
+$ git checkout -b synthetic-product 08c2a99
+Switched to a new branch 'synthetic-product'
+exit=0
+
+$ git add app
+exit=0
+
+$ git commit -m test: synthetic app-only product customization
+[synthetic-product b1c56ff] test: synthetic app-only product customization
+ 3 files changed, 4 insertions(+), 4 deletions(-)
+ create mode 100644 app/src/product/__init__.py
+ rename app/src/{main.py => product/start.py} (100%)
+exit=0
+
+$ git diff --name-only 08c2a99 HEAD
+app/pyproject.toml.example
+app/src/product/__init__.py
+app/src/product/start.py
+exit=0
+
+$ bash /home/agent/shared_workspace/pc/py_upper/.tmp/app-decouple/before-check.sh fork-before
+exit=1
+
+$ bash /home/agent/shared_workspace/pc/py_upper/.tmp/app-decouple/before-gui.sh fork-before
+GUI OK offscreen
+exit=0
+
+identity probe
+Forked Product org.example.forked product.start
+exit=0
+$ git merge --no-commit --no-ff synthetic-base
+Automatic merge went well; stopped before committing as requested
+exit=0
+
+$ git diff --name-only --diff-filter=U
+exit=0
+
+before: conflict_files=0 conflict_blocks=0 merge_exit=0
+$ bash /home/agent/shared_workspace/pc/py_upper/.tmp/app-decouple/before-check.sh merged-before
+exit=1
+
+$ git merge --abort
+exit=0
+
+$ git status --porcelain
+exit=0
+
+$ git clone --no-hardlinks /home/agent/shared_workspace/pc/py_upper /home/agent/shared_workspace/pc/py_upper/.tmp/app-decouple/after-final
+Cloning into '/home/agent/shared_workspace/pc/py_upper/.tmp/app-decouple/after-final'...
+done.
+exit=0
+
+$ git checkout --detach 55f777eb62e4892df93a3977673836762c5196c6
+HEAD is now at 55f777e refactor: isolate mixed regressions and source-discovery fixtures
+exit=0
+
+$ git config user.name Synthetic Drill
+exit=0
+
+$ git config user.email drill@example.invalid
+exit=0
+
+$ git checkout -b synthetic-base 08c2a99
+Previous HEAD position was 55f777e refactor: isolate mixed regressions and source-discovery fixtures
+Switched to a new branch 'synthetic-base'
+exit=0
+
+$ git add tools/appbuild/appdir.py launcher/src/PyUpper.cpp docs/SYNTHETIC_BASE_UPDATE.md
+exit=0
+
+$ git commit -m test: synthetic base-only update
+[synthetic-base 3028689] test: synthetic base-only update
+ 3 files changed, 5 insertions(+)
+ create mode 100644 docs/SYNTHETIC_BASE_UPDATE.md
+exit=0
+
+$ git checkout -b synthetic-product 55f777eb62e4892df93a3977673836762c5196c6
+Switched to a new branch 'synthetic-product'
+exit=0
+
+$ git add app
+exit=0
+
+$ git commit -m test: synthetic app-only product customization
+[synthetic-product ec36dd5] test: synthetic app-only product customization
+ 3 files changed, 4 insertions(+), 4 deletions(-)
+ create mode 100644 app/src/product/__init__.py
+ rename app/src/{main.py => product/start.py} (100%)
+exit=0
+
+$ git diff --name-only 55f777eb62e4892df93a3977673836762c5196c6 HEAD
+app/pyproject.toml.example
+app/src/product/__init__.py
+app/src/product/start.py
+exit=0
+
+$ bash /home/agent/shared_workspace/pc/py_upper/.tmp/app-decouple/after-check.sh fork-after
+GUI OK offscreen
+...........                                                              [100%]
+511 passed, 4 skipped in 17.02s
+exit=0
+
+identity probe
+Forked Product org.example.forked product.start
+exit=0
+$ git merge --no-commit --no-ff synthetic-base
+Automatic merge went well; stopped before committing as requested
+exit=0
+
+$ git diff --name-only --diff-filter=U
+exit=0
+
+after: conflict_files=0 conflict_blocks=0 merge_exit=0
+$ bash /home/agent/shared_workspace/pc/py_upper/.tmp/app-decouple/after-check.sh merged-after
+GUI OK offscreen
+...........                                                              [100%]
+511 passed, 4 skipped in 18.09s
+exit=0
+
+$ git merge --abort
+exit=0
+
+$ git status --porcelain
+exit=0
+
+
+## fork-before.log
+.......................................................F................ [ 14%]
+.................................ss..................................... [ 28%]
+...ss................................................................... [ 42%]
+........................................................................ [ 56%]
+........................................................................ [ 70%]
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+........                                                                 [100%]
+=================================== FAILURES ===================================
+___________________ test_source_selection_is_layout_agnostic ___________________
+
+    def test_source_selection_is_layout_agnostic():
+        """验证模块发现支持包和普通模块，并正确处理包初始化文件。"""
+        from appbuild.application_build import APP, extension_name, module_name, selected_sources
+    
+        sources = selected_sources()
+        modules = {module_name(path) for path in sources}
+>       assert "main" in modules
+E       AssertionError: assert 'main' in {'application', 'mvvm', 'mvvm.async_lifecycle', 'mvvm.core', 'mvvm.core.base_view_model', 'mvvm.core.command', ...}
+
+app/tests/test_build_tool_compat.py:640: AssertionError
+=========================== short test summary info ============================
+FAILED app/tests/test_build_tool_compat.py::test_source_selection_is_layout_agnostic
+1 failed, 507 passed, 4 skipped in 17.64s
+
+
+## fork-after.log
+........................................................................ [ 13%]
+..................ss........................................ss.......... [ 27%]
+........................................................................ [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 69%]
+........................................................................ [ 83%]
+........................................................................ [ 97%]
+...........                                                              [100%]
+511 passed, 4 skipped in 17.02s
+
+
+## semantic-merge.log
+$ git checkout synthetic-base
+Switched to branch 'synthetic-base'
+exit=0
+
+$ git add tools/appbuild/appdir.py
+exit=0
+
+$ git commit -m test: synthetic base normalizes application directory whitespace
+[synthetic-base 222d749] test: synthetic base normalizes application directory whitespace
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+exit=0
+
+$ git diff 08c2a99 HEAD --stat
+ docs/SYNTHETIC_BASE_UPDATE.md | 3 +++
+ launcher/src/PyUpper.cpp      | 1 +
+ tools/appbuild/appdir.py      | 3 ++-
+ 3 files changed, 6 insertions(+), 1 deletion(-)
+exit=0
+
+$ git checkout synthetic-product
+Switched to branch 'synthetic-product'
+exit=0
+
+$ git merge --no-commit --no-ff synthetic-base
+Automatic merge went well; stopped before committing as requested
+exit=0
+
+$ git diff --name-only --diff-filter=U
+exit=0
+
+before: conflict_files=0 conflict_blocks=0
+$ bash /home/agent/shared_workspace/pc/py_upper/.tmp/app-decouple/before-check.sh semantic-before
+exit=1
+
+$ bash /home/agent/shared_workspace/pc/py_upper/.tmp/app-decouple/before-gui.sh semantic-before
+GUI OK offscreen
+exit=0
+
+$ bash /home/agent/shared_workspace/pc/py_upper/.tmp/app-decouple/before-title.sh
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+windowTitle= Forked Product
+whitespace discovery OK
+exit=0
+
+$ git merge --abort
+exit=0
+
+$ git status --porcelain
+exit=0
+
+$ git checkout synthetic-base
+Switched to branch 'synthetic-base'
+exit=0
+
+$ git add tools/appbuild/appdir.py
+exit=0
+
+$ git commit -m test: synthetic base normalizes application directory whitespace
+[synthetic-base b0e0b56] test: synthetic base normalizes application directory whitespace
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+exit=0
+
+$ git diff 08c2a99 HEAD --stat
+ docs/SYNTHETIC_BASE_UPDATE.md | 3 +++
+ launcher/src/PyUpper.cpp      | 1 +
+ tools/appbuild/appdir.py      | 3 ++-
+ 3 files changed, 6 insertions(+), 1 deletion(-)
+exit=0
+
+$ git checkout synthetic-product
+Switched to branch 'synthetic-product'
+exit=0
+
+$ git merge --no-commit --no-ff synthetic-base
+Automatic merge went well; stopped before committing as requested
+exit=0
+
+$ git diff --name-only --diff-filter=U
+exit=0
+
+after: conflict_files=0 conflict_blocks=0
+$ bash /home/agent/shared_workspace/pc/py_upper/.tmp/app-decouple/after-check.sh semantic-after
+GUI OK offscreen
+...........                                                              [100%]
+511 passed, 4 skipped in 26.20s
+exit=0
+
+$ bash /home/agent/shared_workspace/pc/py_upper/.tmp/app-decouple/after-title.sh
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+windowTitle= Forked Product
+whitespace discovery OK
+exit=0
+
+$ git merge --abort
+exit=0
+
+$ git status --porcelain
+exit=0
+
+
+## semantic-before.log
+.......................................................F................ [ 14%]
+.................................ss..................................... [ 28%]
+...ss................................................................... [ 42%]
+........................................................................ [ 56%]
+........................................................................ [ 70%]
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+........                                                                 [100%]
+=================================== FAILURES ===================================
+___________________ test_source_selection_is_layout_agnostic ___________________
+
+    def test_source_selection_is_layout_agnostic():
+        """验证模块发现支持包和普通模块，并正确处理包初始化文件。"""
+        from appbuild.application_build import APP, extension_name, module_name, selected_sources
+    
+        sources = selected_sources()
+        modules = {module_name(path) for path in sources}
+>       assert "main" in modules
+E       AssertionError: assert 'main' in {'application', 'mvvm', 'mvvm.async_lifecycle', 'mvvm.core', 'mvvm.core.base_view_model', 'mvvm.core.command', ...}
+
+app/tests/test_build_tool_compat.py:640: AssertionError
+=========================== short test summary info ============================
+FAILED app/tests/test_build_tool_compat.py::test_source_selection_is_layout_agnostic
+1 failed, 507 passed, 4 skipped in 21.23s
+
+
+## semantic-after.log
+........................................................................ [ 13%]
+..................ss........................................ss.......... [ 27%]
+........................................................................ [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 69%]
+........................................................................ [ 83%]
+........................................................................ [ 97%]
+...........                                                              [100%]
+511 passed, 4 skipped in 26.20s
+
+
+## Synthetic base patch
+diff --git a/docs/SYNTHETIC_BASE_UPDATE.md b/docs/SYNTHETIC_BASE_UPDATE.md
+new file mode 100644
+index 0000000..440adcd
+--- /dev/null
++++ b/docs/SYNTHETIC_BASE_UPDATE.md
+@@ -0,0 +1,3 @@
++# Synthetic base-only update
++
++No runtime behavior change.
+diff --git a/launcher/src/PyUpper.cpp b/launcher/src/PyUpper.cpp
+index 3ffda57..6d936c1 100644
+--- a/launcher/src/PyUpper.cpp
++++ b/launcher/src/PyUpper.cpp
+@@ -1,3 +1,4 @@
++// Synthetic base update: launcher entry contract unchanged.
+ /**
+  * @file PyUpper.cpp
+  * @brief 定位运行时、认证应用归档、注册合并模块并启动 CPython；解释器初始化前的失败需走原生诊断。
+diff --git a/tools/appbuild/appdir.py b/tools/appbuild/appdir.py
+index d89905a..62c7855 100644
+--- a/tools/appbuild/appdir.py
++++ b/tools/appbuild/appdir.py
+@@ -1,3 +1,4 @@
++# Synthetic base update: application discovery contract unchanged.
+ # 中文维护说明：在配置导入前确定应用根目录；支持命令行、环境变量和默认示例路径。
+ # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
+ """Application root selection for the build tool.
+@@ -35,7 +36,7 @@ def selected_app_dir(default: Path) -> Path:
+ 
+ Return the environment-selected app directory, or *default*.
+     """
+-    value = os.environ.get(APP_DIR_ENV)
++    value = os.environ.get(APP_DIR_ENV, "").strip()
+     return resolve_app_dir(value) if value else default
+ 
+ 
+
+$ git branch --show-current
+develop
+
+exit=0
+$ git remote -v
+origin	git@github.com:upper-endcomputer/py_upper.git (fetch)
+origin	git@github.com:upper-endcomputer/py_upper.git (push)
+
+exit=0
+$ git log --oneline 08c2a99..HEAD
+55f777e refactor: isolate mixed regressions and source-discovery fixtures
+57d5052 refactor: make application identity and entry boundary independently verifiable
+21bb9db refactor: separate base regressions from application tests
+e3fc904 docs: audit app boundary and stage decoupling design
+
+exit=0
+$ git diff --check
+
+exit=0
+/home/agent/shared_workspace/pc/py_upper: MERGE_HEAD exists=False
+/home/agent/shared_workspace/pc/py_upper/.tmp/app-decouple/before-final: MERGE_HEAD exists=False
+/home/agent/shared_workspace/pc/py_upper/.tmp/app-decouple/after-final: MERGE_HEAD exists=False
+
+## final.log
+........................................................................ [ 13%]
+..................ss........................................ss.......... [ 27%]
+........................................................................ [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 69%]
+........................................................................ [ 83%]
+........................................................................ [ 97%]
+...........                                                              [100%]
+511 passed, 4 skipped in 17.58s
+
+## final-gui.log
+Hello from py_upper
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+GUI OK offscreen
