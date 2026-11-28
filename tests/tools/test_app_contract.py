@@ -22,3 +22,18 @@ def test_app_name_agrees_with_the_packaging_configuration(monkeypatch):
     assert source_name() == "Renamed Tool"
 
 
+
+def test_selected_application_can_rename_entry_and_identity(tmp_path, monkeypatch):
+    """The base consumes a file contract without depending on the example package."""
+    from appbuild import config
+
+    (tmp_path / "src" / "product").mkdir(parents=True)
+    (tmp_path / "src" / "product" / "start.py").write_text("def main():\n    return 0\n", encoding="utf-8")
+    project = tmp_path / "pyproject.toml"
+    project.write_text('[project]\nname = "copied-product"\nversion = "1.0"\n[tool.appbuild]\nentry = "product/start.py"\n[tool.appbuild.app]\nname = "Copied Product"\nidentifier = "org.example.copied"\n', encoding="utf-8")
+    monkeypatch.setattr(config, "APP", tmp_path)
+    monkeypatch.setattr(config, "APP_CONFIG", project)
+    assert config.entry_module() == "product.start"
+    assert config.entry_source() == 'from product.start import main\n\nif __name__ == "__main__":\n    raise SystemExit(main())\n'
+    assert config.app_name() == "Copied Product"
+    assert config.app_identifier() == "org.example.copied"

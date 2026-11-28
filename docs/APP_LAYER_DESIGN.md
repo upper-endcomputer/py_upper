@@ -4,7 +4,7 @@
 
 - app 拥有 src、tests、resources 和 pyproject.toml.example；本机 pyproject.toml 保持原有忽略策略。复刻者提交 example 中产品配置，运行时副本可在 app 内生成。依赖 pin 不变。
 - base 拥有 tools/appbuild、launcher、tests/tools、CI、根配置与 docs。base 读取应用声明，不要求 application、MVVM 或具体 Python 包名。
-- 启动窄接口：tool.appbuild.entry 是相对 src 的 Python 脚本，默认 main.py；脚本自行装配应用。launcher 保持嵌入执行、归档加载与退出码行为。
+- 启动窄接口：tool.appbuild.entry 是相对 src 的 Python 脚本，默认 main.py；入口模块必须导出 main() 并返回退出码，自行装配应用；config.entry_source() 生成 from <entry_module> import main 的启动桥。launcher 保持嵌入执行、归档加载与退出码行为。
 - 配置窄接口：app/pyproject.toml 的 project 元信息和 tool.appbuild 构建声明。app 可读取自己声明的 name，不 import appbuild。无需新配置系统。
 - 资源窄接口：源码态 app/resources，打包态 APPBUILD_HOME/resources；APPBUILD_APP_NAME 提供打包展示名。APPBUILD_HEADLESS=1 用于 GUI OK offscreen 验收。
 - 测试窄接口：app/tests 只从相邻 src 导入应用；tests/tools 独立导入 tools，跨层一致性测试归基座集成测试。根 pytest 收集双方，CI/编辑器同步路径。

@@ -58,3 +58,10 @@ APPBUILD_E2E=1 python -m pytest tests/tools/test_e2e_local.py -q
 - [优化评估](docs/OPTIMIZATION_REVIEW.md)与[实施记录](docs/OPTIMIZATION_IMPLEMENTATION.md)：问题证据、完成情况和验证边界。
 - [收尾实测](docs/OPTIMIZATION_CLOSEOUT.md)：合并模式、Qt 输入、Linux 发布和未关闭验收项。
 - [变更记录](CHANGELOG.md)与[历史记录](HISTORY.md)。
+
+
+### 应用层边界
+
+复刻项目只修改 `app/`：在 `app/pyproject.toml.example` 维护发行包名、产品名、identifier、入口及依赖，再复制为同目录的本机 `pyproject.toml`。`tool.appbuild.entry` 相对 `app/src`，可改为自己的包入口（必须导出返回退出码的 `main()`）；窗口标题来自 `tool.appbuild.app.name`。源码模式没有本机配置时读取 example，打包模式仍要求显式本机配置。
+
+`app/tests` 不导入构建器，单独运行 `python -m pytest app/tests`；完整基座回归运行根目录 `python -m pytest`。资源放 `app/resources`，运行时通过 `APPBUILD_HOME`、`APPBUILD_APP_NAME` 接收 launcher 信息；不要从应用导入 `tools/appbuild`。边界细节见 [解耦设计](docs/APP_LAYER_DESIGN.md)。

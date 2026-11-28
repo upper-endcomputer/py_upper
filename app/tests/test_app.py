@@ -84,3 +84,38 @@ def test_gui_opens_a_window_headlessly(monkeypatch, capsys):
 
     assert run_gui() == 0
     assert "GUI OK offscreen" in capsys.readouterr().out
+
+
+def test_source_name_uses_owned_template_without_local_config(tmp_path, monkeypatch):
+    """A fresh copy reads its own tracked identity before build configuration exists."""
+    from utils import paths
+
+    (tmp_path / "pyproject.toml.example").write_text(
+        '[tool.appbuild.app]\nname = "Copied App"\n', encoding="utf-8"
+    )
+    monkeypatch.setattr(paths, "_project_root", lambda: tmp_path)
+    monkeypatch.delenv(paths.APP_NAME_ENV, raising=False)
+    assert paths.app_name() == "Copied App"
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.appbuild.app]\nname = "Local App"\n', encoding="utf-8"
+    )
+    assert paths.app_name() == "Local App"
+
+
+def test_application_runs_without_base_modules(tmp_path):
+    """Copy only app: source execution must not require tools or repository config."""
+    import os
+    import shutil
+    import subprocess
+    import sys
+
+    source = Path(__file__).resolve().parents[1]
+    copied = tmp_path / "standalone"
+    shutil.copytree(source / "src", copied / "src", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copyfile(source / "pyproject.toml.example", copied / "pyproject.toml.example")
+    result = subprocess.run(
+        [sys.executable, "-c", "import sys; sys.path.insert(0, 'src'); from application import run_application; run_application(); assert not any(n.startswith('appbuild') for n in sys.modules)"],
+        cwd=copied, env=dict(os.environ, PYTHONPATH=""), capture_output=True, text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "py_upper" in result.stdout

@@ -96,6 +96,8 @@ def _declared_app_name() -> str | None:
         return None
     project = root / "pyproject.toml"
     if not project.is_file():
+        project = root / "pyproject.toml.example"
+    if not project.is_file():
         return None
     section = None
     for line in project.read_text(encoding="utf-8").splitlines():
