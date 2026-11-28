@@ -1,15 +1,11 @@
 # 中文维护说明：验证缓存、签名、发布和关闭流程的整改边界；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-import asyncio
 import plistlib
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 from appbuild import package, application_build
 from appbuild.config import TARGETS
-from mvvm.async_lifecycle import AsyncLifecycle
-from mvvm.mvvm_application import MVVMApplication
 
 
 def test_declaration_change_invalidates_cython(tmp_path, monkeypatch):
@@ -42,46 +38,8 @@ def test_default_manifest_excludes_old_products(tmp_path, monkeypatch):
     assert 'Old' not in result.read_text()
 
 
-def test_concurrent_close_and_cancelled_waiter():
-    """验证并发关闭和等待方取消不会重复关闭资源。"""
-    async def scenario():
-        """协调两个关闭等待者并确认底层服务只清理一次。"""
-        owner = AsyncLifecycle()
-        entered, finish = asyncio.Event(), asyncio.Event()
-        calls = []
-        async def closer():
-            """通过异步屏障控制关闭完成时机，暴露等待者取消窗口。"""
-            calls.append(1)
-            entered.set()
-            await finish.wait()
-        owner.register_close(closer)
-        first = asyncio.create_task(owner.aclose())
-        await entered.wait()
-        second = asyncio.create_task(owner.aclose())
-        first.cancel()
-        with pytest.raises(asyncio.CancelledError):
-            await first
-        finish.set()
-        await second
-        await owner.aclose()
-        assert calls == [1]
-    asyncio.run(scenario())
 
 
-def test_cleanup_continues_after_view_failure():
-    """验证视图清理失败后仍释放 ViewModel 并清空注册表。"""
-    app = MVVMApplication()
-    calls = []
-    def fail():
-        """记录视图清理并注入异常，检查后续清理是否继续。"""
-        raise ValueError('close failed')
-    app.views['bad'] = SimpleNamespace(close=fail, dispose=lambda: calls.append('view'))
-    app.viewmodels['vm'] = SimpleNamespace(dispose=lambda: calls.append('vm'))
-    with pytest.raises(RuntimeError, match='cleanup'):
-        app.stop()
-    assert calls == ['view', 'vm']
-    assert not app.views and not app.viewmodels
-    app.stop()
 
 
 def test_workspace_lock_rejects_second_writer(tmp_path):

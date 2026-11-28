@@ -631,10 +631,19 @@ def test_windows_extensions_are_named_for_the_target_not_the_build_host(tmp_path
     assert command.get_ext_fullpath(module) == str(tmp_path / "out" / built)
 
 
-def test_source_selection_is_layout_agnostic():
+def test_source_selection_is_layout_agnostic(tmp_path, monkeypatch):
     """验证模块发现支持包和普通模块，并正确处理包初始化文件。"""
     from appbuild.application_build import APP, extension_name, module_name, selected_sources
 
+    from appbuild import application_build
+
+    for relative in ("main.py", "application.py", "utils/paths.py", "mvvm/__init__.py"):
+        path = tmp_path / "src" / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("", encoding="utf-8")
+    monkeypatch.setattr(application_build, "APP", tmp_path)
+    monkeypatch.setattr(application_build, "cython_config", lambda: {"include": ["*"], "exclude": []})
+    APP = tmp_path
     sources = selected_sources()
     modules = {module_name(path) for path in sources}
     assert "main" in modules

@@ -28,3 +28,7 @@
 - [ ] 最终干净状态、无 MERGE_HEAD；不 push/tag/remote/pin/root 安装
 
 合并演练只证明选定合成补丁可合并，不声称未来任意上游更新零冲突。主树不执行 merge。
+
+## 演练反馈追加阶段 3（实施前记录）
+
+自定义 product/start.py 复刻在旧基线触发 test_source_selection_is_layout_agnostic 对 main 的硬断言；同时复核发现 audit_regressions / optimization_fixes 混有 MVVM 用例。追加阶段：两文件中的应用用例移回 app/tests 独立文件（保留函数和参数化不变），构建器模块发现改用临时 src fixture。全量门禁及 app/base 分开执行验证后单独提交，再恢复演练。旧基线的更名测试失败保留为证据，不改写旧基线代码。
