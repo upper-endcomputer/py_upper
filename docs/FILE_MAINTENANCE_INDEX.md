@@ -41,10 +41,10 @@
 | [app/src/utils/qt_compat.py](../app/src/utils/qt_compat.py) | 延迟选择可用 Qt binding 并统一 Signal、Slot 与事件循环入口；不在导入适配模块时加载全部 Qt。 | 文件内中文说明 |
 | [app/tests/test_app.py](../app/tests/test_app.py) | 验证示例应用入口；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [app/tests/test_async_lifecycle.py](../app/tests/test_async_lifecycle.py) | 验证异步任务取消与资源关闭；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [app/tests/test_audit_regressions.py](../app/tests/test_audit_regressions.py) | 验证既有审查问题的回归边界；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_audit_regressions.py](../tests/tools/test_audit_regressions.py) | 验证既有审查问题的回归边界；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [app/tests/test_mvvm.py](../app/tests/test_mvvm.py) | 验证属性、命令和容器的生命周期；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [app/tests/test_mvvm_example.py](../app/tests/test_mvvm_example.py) | 验证Model 到窗口的装配与事件绑定；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [app/tests/test_optimization_fixes.py](../app/tests/test_optimization_fixes.py) | 验证缓存、签名、发布和关闭流程的整改边界；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_optimization_fixes.py](../tests/tools/test_optimization_fixes.py) | 验证缓存、签名、发布和关闭流程的整改边界；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [app/tests/test_qt_compat.py](../app/tests/test_qt_compat.py) | 验证Qt binding 延迟导入和统一接口；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [app/tests/conftest.py](../app/tests/conftest.py) | 为测试提供统一导入路径和假 Qt fixture；假对象验证装配，不能替代真实平台运行。 | 文件内中文说明 |
 | [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) | 中文项目文档：docs/ARCHITECTURE.md；历史评估和测试数字保留时间边界，不冒充当前结果。 | 索引说明；保持格式或许可 |
@@ -64,27 +64,27 @@
 | [launcher/src/main.cpp](../launcher/src/main.cpp) | 适配操作系统进程入口；Windows 宽字符参数转换后再进入公共 launcher。 | 文件内中文说明 |
 | [launcher/src/sha3.h](../launcher/src/sha3.h) | 实现与 Python SHAKE-256 对齐的 Keccak 运算；当前目标为小端平台，修改时必须对照协议测试向量。 | 文件内中文说明 |
 | [pytest.ini](../pytest.ini) | 统一收集构建器与示例测试；需要真实构建的 E2E 由环境变量显式启用。 | 文件内中文说明 |
-| [app/tests/test_build_tool_compat.py](../app/tests/test_build_tool_compat.py) | 验证宿主版本、平台工具链和 CLI 配置契约；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [app/tests/test_cache_leases.py](../app/tests/test_cache_leases.py) | 验证真实 C++ 缓存租约和淘汰行为；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [app/tests/test_cython_dependencies.py](../app/tests/test_cython_dependencies.py) | 验证外部声明变更与增量输出一致性；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [app/tests/test_doctor.py](../app/tests/test_doctor.py) | 验证构建环境诊断；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [app/tests/test_e2e_local.py](../app/tests/test_e2e_local.py) | 验证本机 runtime 与 wheel 的完整打包及迁移启动；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [app/tests/test_egg.py](../app/tests/test_egg.py) | 验证归档认证、读取和缓存安全边界；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [app/tests/test_incremental_build.py](../app/tests/test_incremental_build.py) | 验证Cython 与原生编译的增量命中及失效；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [app/tests/test_launcher_deployment.py](../app/tests/test_launcher_deployment.py) | 验证launcher 部署和路径定位；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [app/tests/test_release.py](../app/tests/test_release.py) | 验证安装包生成、签名、公证及发布边界；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [app/tests/test_memimporter_lifetime.py](../app/tests/test_memimporter_lifetime.py) | 编译原生探针验证内存模块释放顺序、引用计数及序号导出边界。 | 文件内中文说明 |
-| [app/tests/test_manifest.py](../app/tests/test_manifest.py) | 验证清单摘要和文件覆盖；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [app/tests/test_merged_build.py](../app/tests/test_merged_build.py) | 验证多模块合并及注册符号；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [app/tests/test_native_deployment.py](../app/tests/test_native_deployment.py) | 验证原生库闭包、架构和重定位；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [app/tests/test_package.py](../app/tests/test_package.py) | 验证候选目录组装和发布替换；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [app/tests/test_pbs.py](../app/tests/test_pbs.py) | 验证PBS 资产选择及 SDK 布局；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [app/tests/test_config.py](../app/tests/test_config.py) | 验证应用配置默认值与校验；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [app/tests/test_qt_prune.py](../app/tests/test_qt_prune.py) | 验证Qt 模块、插件和运行库裁剪；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [app/tests/test_startup_bytecode.py](../app/tests/test_startup_bytecode.py) | 验证目标标准库字节码预编译；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [app/tests/test_wheels.py](../app/tests/test_wheels.py) | 验证wheel 解包、路径安全与导入发现；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [app/tests/test_trim.py](../app/tests/test_trim.py) | 验证删除规则、keep 优先级及裁剪预设；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [app/tests/test_verify.py](../app/tests/test_verify.py) | 验证静态检查及目标运行时 smoke；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_build_tool_compat.py](../tests/tools/test_build_tool_compat.py) | 验证宿主版本、平台工具链和 CLI 配置契约；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_cache_leases.py](../tests/tools/test_cache_leases.py) | 验证真实 C++ 缓存租约和淘汰行为；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_cython_dependencies.py](../tests/tools/test_cython_dependencies.py) | 验证外部声明变更与增量输出一致性；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_doctor.py](../tests/tools/test_doctor.py) | 验证构建环境诊断；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_e2e_local.py](../tests/tools/test_e2e_local.py) | 验证本机 runtime 与 wheel 的完整打包及迁移启动；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_egg.py](../tests/tools/test_egg.py) | 验证归档认证、读取和缓存安全边界；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_incremental_build.py](../tests/tools/test_incremental_build.py) | 验证Cython 与原生编译的增量命中及失效；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_launcher_deployment.py](../tests/tools/test_launcher_deployment.py) | 验证launcher 部署和路径定位；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_release.py](../tests/tools/test_release.py) | 验证安装包生成、签名、公证及发布边界；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_memimporter_lifetime.py](../tests/tools/test_memimporter_lifetime.py) | 编译原生探针验证内存模块释放顺序、引用计数及序号导出边界。 | 文件内中文说明 |
+| [tests/tools/test_manifest.py](../tests/tools/test_manifest.py) | 验证清单摘要和文件覆盖；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_merged_build.py](../tests/tools/test_merged_build.py) | 验证多模块合并及注册符号；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_native_deployment.py](../tests/tools/test_native_deployment.py) | 验证原生库闭包、架构和重定位；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_package.py](../tests/tools/test_package.py) | 验证候选目录组装和发布替换；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_pbs.py](../tests/tools/test_pbs.py) | 验证PBS 资产选择及 SDK 布局；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_config.py](../tests/tools/test_config.py) | 验证应用配置默认值与校验；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_qt_prune.py](../tests/tools/test_qt_prune.py) | 验证Qt 模块、插件和运行库裁剪；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_startup_bytecode.py](../tests/tools/test_startup_bytecode.py) | 验证目标标准库字节码预编译；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_wheels.py](../tests/tools/test_wheels.py) | 验证wheel 解包、路径安全与导入发现；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_trim.py](../tests/tools/test_trim.py) | 验证删除规则、keep 优先级及裁剪预设；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/test_verify.py](../tests/tools/test_verify.py) | 验证静态检查及目标运行时 smoke；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [tools/__init__.py](../tools/__init__.py) | 定义 tools 包的导出边界；保留导出对象身份，避免在包初始化时引入额外运行副作用。 | 文件内中文说明 |
 | [tools/build.py](../tools/build.py) | 解析构建命令并协调候选包验证、签名与发布；构建写入使用工作区互斥。 | 文件内中文说明 |
 | [tools/desktop_probe.py](../tools/desktop_probe.py) | 在指定真实 Qt 平台测量窗口 exposed 并保存截图；不得把 offscreen 当成物理显示延迟。 | 文件内中文说明 |
@@ -131,4 +131,4 @@
 | [docs/COMMENTING_GUIDE.md](../docs/COMMENTING_GUIDE.md) | 中文注释格式、所有权与验证规则。 | 文件内说明 |
 | [docs/FILE_MAINTENANCE_INDEX.md](../docs/FILE_MAINTENANCE_INDEX.md) | 全文件维护说明索引；新增文件时同步登记。 | 文件内说明 |
 | [tools/check_comments.py](../tools/check_comments.py) | 只读检查代码中文说明与索引覆盖；不能替代语义审查。 | 文件内说明 |
-| [app/tests/test_cli_lock_help.py](../app/tests/test_cli_lock_help.py) | 验证构建占锁时帮助查询仍可用。 | 文件内说明 |
+| [tests/tools/test_cli_lock_help.py](../tests/tools/test_cli_lock_help.py) | 验证构建占锁时帮助查询仍可用。 | 文件内说明 |

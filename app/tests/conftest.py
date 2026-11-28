@@ -6,10 +6,7 @@ import sys
 import types
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools"))
-from appbuild.config import APP  # noqa: E402 - tools/ must be importable first
-
+APP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(APP / "src"))
 
 QT_BINDINGS = ("PySide6", "PyQt6", "PySide2", "PyQt5")

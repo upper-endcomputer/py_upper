@@ -30,21 +30,6 @@ def test_resource_root_prefers_the_launcher_exported_home(monkeypatch, tmp_path)
     assert paths.resource_root() == tmp_path.resolve() / "resources"
 
 
-def test_app_name_agrees_with_the_packaging_configuration(monkeypatch):
-    """验证应用显示名与打包配置一致，并支持项目自定义名称。
-
-    The name is written once, in app/pyproject.toml, and read from there."""
-    from appbuild.config import app_name as packaged_app_name
-    from utils import paths
-
-    monkeypatch.delenv(paths.APP_NAME_ENV, raising=False)
-    assert paths.app_name() == packaged_app_name()
-
-    # The launcher wins: a renamed executable still reports the configured name.
-    monkeypatch.setenv(paths.APP_NAME_ENV, "Renamed Tool")
-    assert paths.app_name() == "Renamed Tool"
-
-
 def test_paths_survive_the_builtin_file_a_merged_bundle_reports(monkeypatch, tmp_path):
     """验证合并扩展的内建模块路径不会被误当成源码路径。
 

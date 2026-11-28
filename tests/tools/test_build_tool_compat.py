@@ -90,7 +90,7 @@ def test_every_source_module_defers_its_annotations():
     from appbuild.config import APP
 
     offenders: list[str] = []
-    for package in (APP / "src", Path(__file__).parent, root / "tools"):
+    for package in (APP / "src", APP / "tests", Path(__file__).parent, root / "tools"):
         for path in sorted(package.rglob("*.py")):
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
             if _defers_annotations(tree):
