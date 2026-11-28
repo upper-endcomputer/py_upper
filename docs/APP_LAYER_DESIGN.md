@@ -1,0 +1,30 @@
+# 应用边界与分阶段实施设计
+
+此设计在代码修改前落盘。目标仅为 Widgets 模板，不涉及 Deva/QML。
+
+- app 拥有 src、tests、resources 和 pyproject.toml.example；本机 pyproject.toml 保持原有忽略策略。复刻者提交 example 中产品配置，运行时副本可在 app 内生成。依赖 pin 不变。
+- base 拥有 tools/appbuild、launcher、tests/tools、CI、根配置与 docs。base 读取应用声明，不要求 application、MVVM 或具体 Python 包名。
+- 启动窄接口：tool.appbuild.entry 是相对 src 的 Python 脚本，默认 main.py；脚本自行装配应用。launcher 保持嵌入执行、归档加载与退出码行为。
+- 配置窄接口：app/pyproject.toml 的 project 元信息和 tool.appbuild 构建声明。app 可读取自己声明的 name，不 import appbuild。无需新配置系统。
+- 资源窄接口：源码态 app/resources，打包态 APPBUILD_HOME/resources；APPBUILD_APP_NAME 提供打包展示名。APPBUILD_HEADLESS=1 用于 GUI OK offscreen 验收。
+- 测试窄接口：app/tests 只从相邻 src 导入应用；tests/tools 独立导入 tools，跨层一致性测试归基座集成测试。根 pytest 收集双方，CI/编辑器同步路径。
+
+## 阶段与文件
+
+0. 审计和设计：docs/APP_LAYER_AUDIT.md、DEPENDENCY_REFS.txt、DESIGN.md；实测完整基线与启动再提交。
+1. 测试所有权：24 个构建测试移至 tests/tools（深度相同，parents[2] 不变）；新增 tests/conftest.py；app/tests/conftest.py 不再读 appbuild.APP；test_app.py 的打包一致性断言迁至 tests/tools；pytest.ini、CI、编辑器路径更新。保留全部原断言。
+2. 独立应用验证：应用名称读取允许在未生成本机配置时回退本应用 example；新增独立目录运行与更名入口打包契约回归，更新 README 和边界说明。不新增运行时依赖。
+每阶段完整 pytest 与真实 Qt offscreen 均通过后，本地提交才进入下一阶段。
+
+兼容：保留 APPBUILD_* 环境变量、tool.appbuild TOML schema、main.py 默认入口，无需代码 shim。旧 app/tests/test_<构建器>.py 命令一次性迁到 tests/tools；不保留转发文件以免重复收集。旧路径移除条件为本仓库 CI、编辑器与活动文档更新完成；历史报告保留原路径。
+
+## 验收清单
+
+- [ ] 只读依赖审计与可复核计数
+- [ ] 设计先于代码落盘
+- [ ] 每阶段全量 pytest 和 GUI OK；一阶段一提交
+- [ ] .tmp clone 中仅 app 修改名称、标识、入口并测试启动
+- [ ] .tmp clone 中同一合成基座补丁解耦前后合并比较；统计冲突文件和块
+- [ ] 最终干净状态、无 MERGE_HEAD；不 push/tag/remote/pin/root 安装
+
+合并演练只证明选定合成补丁可合并，不声称未来任意上游更新零冲突。主树不执行 merge。
