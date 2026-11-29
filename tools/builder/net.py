@@ -2,6 +2,8 @@
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 from __future__ import annotations
 
+from .diagnostics import redact
+
 from .fs import unlink_missing
 
 import json
@@ -65,8 +67,8 @@ def open_url(request: urllib.request.Request) -> BinaryIO:
                 raise
             delay = _retry_delay(exc, attempt)
             print(
-                f"Network request failed (HTTP {exc.code}) for {request.full_url}; "
-                f"retrying in {delay:g}s ({attempt + 1}/{retries})"
+                redact(f"Network request failed (HTTP {exc.code}) for {request.full_url}; "
+                f"retrying in {delay:g}s ({attempt + 1}/{retries})")
             )
             time.sleep(delay)
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
@@ -75,8 +77,8 @@ def open_url(request: urllib.request.Request) -> BinaryIO:
                 raise
             delay = 2.0**attempt
             print(
-                f"Network request failed for {request.full_url}: {exc}; "
-                f"retrying in {delay:g}s ({attempt + 1}/{retries})"
+                redact(f"Network request failed for {request.full_url}: {exc}; "
+                f"retrying in {delay:g}s ({attempt + 1}/{retries})")
             )
             time.sleep(delay)
 

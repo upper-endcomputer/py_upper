@@ -2,6 +2,8 @@
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 from __future__ import annotations
 
+from .diagnostics import redact
+
 import os
 import platform
 import shutil
@@ -92,7 +94,7 @@ def _vs_install(host_arch: str) -> Path | None:
     # message. A non-zero exit means vswhere itself failed, and its output is
     # the only description of why, so surface that instead of hiding it.
     if result.returncode != 0:
-        raise RuntimeError(f"vswhere failed (exit {result.returncode}):\n{_output_tail(result.stdout, result.stderr)}")
+        raise RuntimeError(redact(f"vswhere failed (exit {result.returncode}):\n{_output_tail(result.stdout, result.stderr)}"))
     return None
 
 
@@ -156,9 +158,9 @@ def _msvc_environment(bat: Path, vc_target: str) -> dict[str, str]:
     env = _parse_windows_environment(result.stdout)
     if not env.get("VCTOOLSINSTALLDIR") or not env.get("INCLUDE"):
         raise RuntimeError(
-            f"vcvarsall.bat did not initialize the MSVC environment "
+            redact(f"vcvarsall.bat did not initialize the MSVC environment "
             f"({bat} {vc_target}, exit {result.returncode}):\n"
-            f"{_output_tail(result.stdout, result.stderr)}"
+            f"{_output_tail(result.stdout, result.stderr)}")
         )
     return env
 
@@ -199,7 +201,7 @@ def _zig_release(host_os: str, host_arch: str) -> tuple[str, str]:
     try:
         index = http_json(ZIG_INDEX_URL)
     except Exception as exc:
-        raise RuntimeError(f"Unable to resolve Zig {ZIG_VERSION} from {ZIG_INDEX_URL}: {exc}") from exc
+        raise RuntimeError(redact(f"Unable to resolve Zig {ZIG_VERSION} from {ZIG_INDEX_URL}: {exc}")) from exc
     entry = index.get(ZIG_VERSION) if isinstance(index, dict) else None
     if not isinstance(entry, dict):
         raise RuntimeError(f"Zig {ZIG_VERSION} is not published in {ZIG_INDEX_URL}; update ZIG_VERSION in tools/builder/toolchain.py")
@@ -322,7 +324,7 @@ def ensure_zig(target: Target) -> Toolchain:
         download(url, archive)
         actual = sha256(archive)
         if actual.lower() != expected.lower():
-            raise RuntimeError(f"Zig SHA256 mismatch for {url}: expected {expected}, got {actual}")
+            raise RuntimeError(redact(f"Zig SHA256 mismatch for {url}: expected {expected}, got {actual}"))
         marker = root / ".verified"
         if marker.exists():
             marker.unlink()

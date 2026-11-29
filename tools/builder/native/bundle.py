@@ -2,6 +2,8 @@
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 from __future__ import annotations
 
+from ..diagnostics import redact
+
 import json
 import os
 import shutil
@@ -72,7 +74,7 @@ def ad_hoc_sign(path: Path) -> None:
     if codesign:
         result = subprocess.run([codesign, "--force", "--sign", "-", "--timestamp=none", str(path)], capture_output=True, text=True, check=False)
         if result.returncode != 0:
-            raise RuntimeError(f"codesign failed for {path}: {result.stderr.strip()}")
+            raise RuntimeError(redact(f"codesign failed for {path}: {result.stderr.strip()}"))
 
 
 def _thin_mach_o(path: Path, arch: str) -> None:
@@ -136,7 +138,7 @@ def _strip_native(path: Path, target) -> None:
         cmd = [tool, "--strip-unneeded", str(path)] if target.os == "linux" else [tool, "-x", str(path)]
     result = subprocess.run(cmd, capture_output=True, text=True, check=False)
     if result.returncode != 0:
-        raise RuntimeError(f"strip failed for {path}: {(result.stderr or result.stdout).strip()}")
+        raise RuntimeError(redact(f"strip failed for {path}: {(result.stderr or result.stdout).strip()}"))
 
 
 def _relocate_linux_dependencies(dependencies: list[Dependency], copied: set[Path]) -> None:
@@ -264,9 +266,9 @@ def bundle_native_dependencies(root: Path, target, env: dict[str, str] | None = 
     if unresolved:
         lines = sorted(set(f"{dep.owner.relative_to(root)}: {dep.name}" for dep in unresolved))
         raise RuntimeError(
-            "Unresolved native dependencies:\n  " + "\n  ".join(lines)
+            redact("Unresolved native dependencies:\n  " + "\n  ".join(lines)
             + "\nOptional native payloads can be dropped with [tool.builder.native].exclude "
-              f"in {app_config_label()}."
+              f"in {app_config_label()}.")
         )
 
     # Full RPATH replacement remains opt-in. The mandatory relocation below

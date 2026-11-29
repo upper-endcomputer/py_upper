@@ -2,6 +2,8 @@
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 from __future__ import annotations
 
+from builder.diagnostics import redact
+
 import argparse
 import json
 import time
@@ -72,7 +74,7 @@ def _doctor(target) -> int:
     try:
         print("dev-python:", require_local_python())
     except Exception as exc:
-        print("dev-python: UNAVAILABLE:", exc)
+        print("dev-python: UNAVAILABLE:", redact(exc))
     print("SDK:", pbs_sdk_dir(target))
     print("runtime:", target_runtime_dir(target))
     missing = []
@@ -84,7 +86,7 @@ def _doctor(target) -> int:
     try:
         print("toolchain:", describe_toolchain(target))
     except Exception as exc:
-        print("toolchain: UNAVAILABLE:", exc)
+        print("toolchain: UNAVAILABLE:", redact(exc))
         missing.append("toolchain")
     # A build cannot start without these, so the diagnostic exits non-zero and
     # doubles as the toolchain gate in CI instead of a second, hand-rolled probe.
@@ -118,7 +120,7 @@ def main(argv=None) -> int:
         with workspace_lock(ROOT):
             return _main(argv)
     except RuntimeError as exc:
-        print("ERROR:", exc)
+        print("ERROR:", redact(exc))
         return 1
 
 
@@ -270,10 +272,10 @@ def _main(argv=None) -> int:
             print("READY:", out)
         return 0
     except subprocess.CalledProcessError as exc:
-        print(f"ERROR: command failed with exit code {exc.returncode}: {' '.join(map(str, exc.cmd)) if isinstance(exc.cmd, (list, tuple)) else exc.cmd}")
+        print(redact(f"ERROR: command failed with exit code {exc.returncode}: {' '.join(map(str, exc.cmd)) if isinstance(exc.cmd, (list, tuple)) else exc.cmd}"))
         return exc.returncode or 1
     except Exception as exc:
-        print(f"ERROR: {type(exc).__name__}: {exc}")
+        print(redact(f"ERROR: {type(exc).__name__}: {exc}"))
         if os.environ.get("BUILDER_TRACEBACK") == "1":
             raise
         return 1

@@ -2,6 +2,8 @@
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 from __future__ import annotations
 
+from .diagnostics import redact
+
 import json
 import os
 import re
@@ -141,11 +143,11 @@ def resolution_python(target: Target) -> tuple[Path, list[str]]:
 
 def _run(cmd: list[str], cwd: Path | None = None) -> None:
     """输出并执行依赖解析命令；非零退出转换为带命令的 RuntimeError。"""
-    print("+", " ".join(map(str, cmd)))
+    print("+", redact(" ".join(map(str, cmd))))
     try:
         subprocess.run(cmd, cwd=cwd, check=True)
     except subprocess.CalledProcessError as exc:
-        raise RuntimeError(f"Third-party resolver failed ({exc.returncode}): {' '.join(map(str, cmd))}") from exc
+        raise RuntimeError(redact(f"Third-party resolver failed ({exc.returncode}): {' '.join(map(str, cmd))}")) from exc
 
 
 
@@ -356,7 +358,7 @@ def resolve_wheels(target: Target) -> Path:
                 raise RuntimeError("Locked wheel manifest does not match configured target")
             if data.get("requirements", []) != dependency_specs():
                 raise RuntimeError(
-                    f"Locked wheel requirements do not match {app_config_label()}"
+                    redact(f"Locked wheel requirements do not match {app_config_label()}")
                 )
             records = {str(item["file"]): item for item in data.get("wheels", []) if isinstance(item, dict) and item.get("file")}
         elif LOCK.exists():
@@ -365,7 +367,7 @@ def resolve_wheels(target: Target) -> Path:
             if isinstance(target_data, dict):
                 if target_data.get("requirements", []) != dependency_specs():
                     raise RuntimeError(
-                        f"Locked wheel requirements do not match {app_config_label()}"
+                        redact(f"Locked wheel requirements do not match {app_config_label()}")
                     )
                 records = {str(item["file"]): item for item in target_data.get("wheels", []) if isinstance(item, dict) and item.get("file")}
         if not records and dependency_specs():

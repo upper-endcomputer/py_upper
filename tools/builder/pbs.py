@@ -3,6 +3,8 @@
 """PBS (python-build-standalone) resolution: release metadata, assets, runtime and SDK."""
 from __future__ import annotations
 
+from .diagnostics import redact
+
 from .fs import unlink_missing
 
 import json
@@ -324,7 +326,7 @@ def resolve_pbs_inputs(
     match = re.search(r"/releases/download/([^/]+)/", runtime.url)
     tag = unquote(match.group(1)) if match else ""
     if not tag:
-        raise RuntimeError(f"PBS runtime metadata has no release build tag: {runtime.url}")
+        raise RuntimeError(redact(f"PBS runtime metadata has no release build tag: {runtime.url}"))
 
     try:
         assets = _release_assets(fetch_text, tag)

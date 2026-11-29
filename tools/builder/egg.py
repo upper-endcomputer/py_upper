@@ -33,6 +33,8 @@ for size.
 """
 from __future__ import annotations
 
+from .diagnostics import redact
+
 from .fs import unlink_missing
 
 import hashlib
@@ -408,7 +410,7 @@ def egg_loader_source() -> str:
     try:
         text.encode("ascii")
     except UnicodeEncodeError as exc:
-        raise RuntimeError("egg_loader.py must be pure ASCII: " + str(exc))
+        raise RuntimeError(redact("egg_loader.py must be pure ASCII: " + str(exc)))
     if '"""' in text:
         raise RuntimeError('egg_loader.py contains a triple quote and cannot be embedded')
     if ')pyupper"' in text:
@@ -473,7 +475,7 @@ def build_memimporter(target: Target, site: Path) -> Path:
         digest.update(b"\0")
     key = digest.hexdigest()
     if not _is_current(artifact, key):
-        print("+", " ".join(str(token) for token in cmd))
+        print("+", redact(" ".join(str(token) for token in cmd)))
         import subprocess
         subprocess.run(cmd, check=True, env=tc.env)
         if not artifact.is_file():

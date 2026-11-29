@@ -160,3 +160,6 @@
 | [tools/ci_gui_dependencies.py](../tools/ci_gui_dependencies.py) | 使用目标解释器验证裁剪后 Qt/qasync 事件循环、pyserial 回环及 BLE 导入；不代替硬件实测。 | 文件内中文说明 |
 
 | [conftest.py](../conftest.py) | 全仓项目文件测试收集，不设置测试目录白名单。 |
+
+- [tools/builder/diagnostics.py](../tools/builder/diagnostics.py)：诊断 URL 与命令凭据脱敏。
+- [tests/tools/test_diagnostics.py](../tests/tools/test_diagnostics.py)：无网络重试及脱敏回归。

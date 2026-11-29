@@ -1,6 +1,8 @@
 """在已构建目标解释器与裁剪后依赖中验证 Qt/qasync、串口回环和 BLE 导入。"""
 from __future__ import annotations
 
+from builder.diagnostics import redact
+
 import os
 from pathlib import Path
 import subprocess
@@ -58,7 +60,7 @@ def main():
     result = subprocess.run([str(executable), str(script)], env=env, cwd=stage,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     Path('gui-dependencies.log').write_text(result.stdout, encoding='utf-8')
-    print(result.stdout, flush=True)
+    print(redact(result.stdout), flush=True)
     return result.returncode
 
 

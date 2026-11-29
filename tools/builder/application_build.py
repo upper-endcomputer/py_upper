@@ -3,6 +3,8 @@
 """Application build: Cython generation, target extension compilation and staging."""
 from __future__ import annotations
 
+from .diagnostics import redact
+
 from .fs import unlink_missing
 
 import concurrent.futures
@@ -44,11 +46,11 @@ _PYINIT_RE = re.compile(r"(?<![A-Za-z0-9_])(PyInitU?_[A-Za-z0-9_]+)(?![A-Za-z0-9
 
 def _run(cmd: list[str], *, cwd: Path | None = None, env: dict[str, str] | None = None) -> None:
     """打印并执行构建命令；非零退出转为包含命令和退出码的 RuntimeError。"""
-    print("+", " ".join(str(x) for x in cmd))
+    print("+", redact(" ".join(str(x) for x in cmd)))
     try:
         subprocess.run(cmd, cwd=cwd, env=env, check=True)
     except subprocess.CalledProcessError as exc:
-        raise RuntimeError(f"Command failed ({exc.returncode}): {' '.join(map(str, cmd))}") from exc
+        raise RuntimeError(redact(f"Command failed ({exc.returncode}): {' '.join(map(str, cmd))}")) from exc
 
 
 def _run_parallel(tasks: list[tuple[list[str], Path | None, dict[str, str] | None]]) -> None:
@@ -617,11 +619,11 @@ def _run_merged(cmd: list[str], label: str, env: dict[str, str] | None = None) -
     # A merged link names every translation unit, which can be thousands of
     # characters. Print the group and count instead of a command nobody reads.
     """执行合并编译并输出简短组标签；失败报告退出码。"""
-    print("+", label)
+    print("+", redact(label))
     try:
         subprocess.run(cmd, check=True, env=env)
     except subprocess.CalledProcessError as exc:
-        raise RuntimeError(f"Command failed ({exc.returncode}): {label}") from exc
+        raise RuntimeError(redact(f"Command failed ({exc.returncode}): {label}")) from exc
 
 
 def compile_merged_unix_extensions(
@@ -1146,7 +1148,7 @@ def build_python_package(target: Target, trim=None, egg=None, signing_identity=N
             except Exception as exc:
                 if egg.backend == "memory":
                     raise
-                print(f"warning: _memimporter unavailable ({exc}); egg falls back to extract")
+                print(redact(f"warning: _memimporter unavailable ({exc}); egg falls back to extract"))
         print(f"Encrypted egg: {len(files)} application file(s), backend={egg.backend}")
     print(f"Python stage ready: {site}")
     return stage
