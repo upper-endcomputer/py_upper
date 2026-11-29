@@ -312,6 +312,10 @@ def _workflow_triggers(text: str) -> dict[str, list[str] | None]:
                 triggers[current] = []
             else:
                 raise AssertionError(f"unreadable `branches:` value in: {line!r}")
+        elif indent == 4 and stripped.startswith("tags:") and current == "push":
+            assert stripped == "tags: ['v*']"
+        elif indent == 4 and stripped.startswith("- cron:") and current == "schedule":
+            assert stripped == "- cron: '23 2 * * *'"
         elif indent == 6 and stripped.startswith("- ") and triggers[current] is not None:
             triggers[current].append(stripped[2:].strip())
         else:
@@ -336,7 +340,10 @@ def test_ci_triggers_are_scoped_to_develop():
     # Manual re-runs stay available on any ref so a failing job can be
     # reproduced without pushing an empty commit.
     assert triggers["workflow_dispatch"] is None
-    assert set(triggers) == {"push", "pull_request", "workflow_dispatch"}
+    assert set(triggers) == {"push", "pull_request", "workflow_dispatch", "schedule"}
+    text = VALIDATION_WORKFLOW.read_text(encoding="utf-8")
+    assert "    tags: ['v*']" in text
+    assert "    - cron: '23 2 * * *'" in text
 
 
 def test_ci_builds_the_oldest_supported_windows_runtime():

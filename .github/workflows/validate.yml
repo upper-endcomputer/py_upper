@@ -2,6 +2,7 @@
 name: builder validation
 
 # 日常提交快速验证；发布、手动、nightly 和 CI 配置变更执行完整产物链。
+# 触发契约由 test_ci_triggers_are_scoped_to_develop 精确验证。
 on:
   push:
     branches: [develop]
