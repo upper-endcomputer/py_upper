@@ -202,3 +202,11 @@ def workspace_lock(root: Path):
                 msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
             else:
                 fcntl.flock(stream, fcntl.LOCK_UN)
+
+
+def unlink_missing(path: Path) -> None:
+    """删除可选文件，只忽略不存在错误，兼容旧解释器的 pathlib。"""
+    try:
+        path.unlink()
+    except FileNotFoundError:
+        pass

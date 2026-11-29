@@ -1,6 +1,6 @@
 # 中文维护说明：验证 develop 的宿主兼容与原生目标；headless 检查不代替签名公证和真实桌面验收。
 # 版本门禁纳入官方可安装预发布；失败不得转为允许失败。
-# Qt6 GUI采用PySide6/shiboken6 6.12.0，macOS最低14；不声明macOS13支持。
+# Qt6 GUI依赖由PyPI解析，版本与平台边界由上游元数据决定。
 name: builder validation
 
 # 所有push/PR均执行完整产物链，不设置分支、tag和路径过滤。
@@ -17,10 +17,6 @@ on:
 permissions:
   contents: read
 
-env:
-  # 官方稳定清单核实后更新此唯一版本；矩阵与所有宿主共用。
-  PYTHON_STABLE: &python-stable '3.15.2'
-
 jobs:
   scope:
     name: CI / scope
@@ -28,6 +24,9 @@ jobs:
     timeout-minutes: 360
     outputs:
       full: ${{ steps.scope.outputs.full }}
+      versions: ${{ steps.scope.outputs.versions }}
+      host: ${{ steps.scope.outputs.host }}
+      runtime: ${{ steps.scope.outputs.runtime }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,21 +40,40 @@ jobs:
         run: |
           import json
           import os
-          import subprocess
-          from pathlib import Path
+          import re
+          import urllib.request
+          from pip._vendor.packaging.version import Version
+          from pip._vendor.packaging.specifiers import SpecifierSet
 
-          full = True
+          with urllib.request.urlopen('https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json') as response:
+              manifest = json.load(response)
+          available = {}
+          for item in manifest:
+              version = Version(item['version'])
+              if any(f['platform'] == 'linux' and f['arch'] == 'x64' and f.get('platform_version') == '22.04' for f in item['files']):
+                  minor = version.release[:2]
+                  if minor not in available or version > Version(available[minor]):
+                      available[minor] = item['version']
+          versions = [available[k] for k in sorted(available)]
+          assert versions, 'official runner installation manifest is empty'
+          with urllib.request.urlopen('https://pypi.org/pypi/PySide6/json') as response:
+              qt = json.load(response)
+          compatible = SpecifierSet(qt['info']['requires_python'])
+          runtime = next(v for v in reversed(versions) if compatible.contains(Version(v), prereleases=True))
+          values = dict(full='true', versions=json.dumps(versions), host=versions[-1], runtime=runtime)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              output.write('full=' + str(full).lower() + '\n')
-          print('full artifact validation:', full)
+              for key, value in values.items():
+                  output.write(key + '=' + value + '\n')
+          print(json.dumps(dict(values, qt=qt['info']['version'], requires_python=str(compatible)), indent=2))
 
   build-tool-compat:
+    needs: scope
     timeout-minutes: 360
     name: Build Tool Python ${{ matrix.python-version }}
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.7', '3.8', '3.9', '3.10', '3.11', '3.12', '3.13', '3.14', *python-stable, '3.16.0-alpha.2']
+        python-version: ${{ fromJSON(needs.scope.outputs.versions) }}
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -71,7 +89,6 @@ jobs:
       - name: Create the local configuration from the template
         run: python -c "import shutil; shutil.copyfile('app/pyproject.toml.example', 'app/pyproject.toml')"
       - name: Check maintenance documentation
-        if: matrix.python-version == env.PYTHON_STABLE
         run: python tools/check_comments.py
       - name: Verify Build Tool imports
         run: |
@@ -159,7 +176,8 @@ jobs:
 
       - uses: actions/setup-python@v6
         with:
-          python-version: ${{ env.PYTHON_STABLE }}
+          python-version: ${{ matrix.runtime-python || needs.scope.outputs.host }}
+          allow-prereleases: true
 
       # app/pyproject.toml is the Git-ignored working copy; the repository ships
       # app/pyproject.toml.example, which pins no dependencies on purpose so a
@@ -176,9 +194,9 @@ jobs:
           # The application's own dependency set, unless the matrix entry
           # overrides it because no wheel of it exists for that target.
           BUILDER_CI_DEPENDENCIES: ${{ matrix.dependencies || '["PySide6", "pyserial", "bleak", "qasync"]' }}
-          # The default target follows the stable host. The Windows 3.8
+          # The default target follows the latest Qt-compatible interpreter. Windows 3.8
           # compatibility entry overrides it to exercise the older runtime line.
-          BUILDER_CI_RUNTIME_PYTHON: ${{ matrix.runtime-python || env.PYTHON_STABLE }}
+          BUILDER_CI_RUNTIME_PYTHON: ${{ matrix.runtime-python || needs.scope.outputs.runtime }}
         run: |
           python - <<'PY'
           import os
@@ -238,13 +256,11 @@ jobs:
           if ! command -v ninja >/dev/null 2>&1; then brew install ninja; fi
           ninja --version
 
-      # 三个 Windows x64 宿主共享全量验证；差异配置仍执行专项与真实目标冒烟。
+      # 每个平台与目标配置都执行完整测试；专项继续保留。
       - name: Unit tests
-        if: matrix.os != 'windows-2025' || (matrix.target == 'windows-x86_64' && !matrix.runtime-python)
         run: python -m pytest tests -q --junitxml=unit-results.xml
 
       - name: Test copied app without the base
-        if: matrix.os != 'windows-2025' || (matrix.target == 'windows-x86_64' && !matrix.runtime-python)
         run: python tools/check_app_tests.py
 
       - name: Test Windows target configuration differences
@@ -270,13 +286,11 @@ jobs:
 
 
       - name: Local end-to-end build with third-party wheel
-        if: matrix.os != 'windows-2025' || (matrix.target == 'windows-x86_64' && !matrix.runtime-python)
         env:
           BUILDER_E2E: '1'
         run: python -m pytest tests/tools/test_e2e_local.py -q
 
       - name: Doctor
-        if: matrix.os != 'windows-2025' || (matrix.target == 'windows-x86_64' && !matrix.runtime-python)
         run: python tools/build.py --doctor --target ${{ matrix.target }}
 
       - name: Full integration build and optional GUI run
@@ -397,7 +411,7 @@ jobs:
 
   aggregate-artifacts:
     timeout-minutes: 360
-    needs: native-integration
+    needs: [scope, native-integration]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -407,7 +421,8 @@ jobs:
 
       - uses: actions/setup-python@v6
         with:
-          python-version: ${{ env.PYTHON_STABLE }}
+          python-version: ${{ needs.scope.outputs.host }}
+          allow-prereleases: true
 
       # app/pyproject.toml is the Git-ignored working copy; the repository ships
       # app/pyproject.toml.example.

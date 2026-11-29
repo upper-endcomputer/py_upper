@@ -352,7 +352,7 @@ def test_ci_builds_the_oldest_supported_windows_runtime():
             target: windows-x86_64
             runtime-python: '3.8.10'
             run: true""" in text
-    assert "BUILDER_CI_RUNTIME_PYTHON: ${{ matrix.runtime-python || env.PYTHON_STABLE }}" in text
+    assert "BUILDER_CI_RUNTIME_PYTHON: ${{ matrix.runtime-python || needs.scope.outputs.runtime }}" in text
     assert "dependencies: '[\"PySide2\"]'" in text
     assert "artifact: py38-compat-windows-x86_64" in text
 

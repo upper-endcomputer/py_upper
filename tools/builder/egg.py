@@ -33,6 +33,8 @@ for size.
 """
 from __future__ import annotations
 
+from .fs import unlink_missing
+
 import hashlib
 import io
 import json
@@ -360,7 +362,7 @@ def remove_packed_files(site: Path, files) -> None:
     parents = set()
     for name in files:
         target = site / Path(str(name))
-        target.unlink(missing_ok=True)
+        unlink_missing(target)
         parent = target.parent
         while parent != site and site in parent.parents:
             parents.add(parent)

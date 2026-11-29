@@ -174,7 +174,7 @@ def _dist_name(dist_info: Path) -> str:
         for line in metadata.read_text(encoding="utf-8", errors="replace").splitlines():
             if line.startswith("Name:"):
                 return re.sub(r"[-_.]+", "-", line.split(":", 1)[1].strip()).lower()
-    stem = dist_info.name.removesuffix(".dist-info")
+    stem = dist_info.name[:-len(".dist-info")]
     return re.sub(r"[-_.]+", "-", re.sub(r"-\d.*$", "", stem)).lower()
 
 

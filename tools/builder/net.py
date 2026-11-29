@@ -2,6 +2,8 @@
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 from __future__ import annotations
 
+from .fs import unlink_missing
+
 import json
 import math
 import os
@@ -123,5 +125,5 @@ def download(url: str, destination: Path, headers: dict[str, str] | None = None)
                 stream.write(chunk)
         partial.replace(destination)
     except Exception:
-        partial.unlink(missing_ok=True)
+        unlink_missing(partial)
         raise

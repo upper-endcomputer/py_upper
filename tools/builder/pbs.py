@@ -3,6 +3,8 @@
 """PBS (python-build-standalone) resolution: release metadata, assets, runtime and SDK."""
 from __future__ import annotations
 
+from .fs import unlink_missing
+
 import json
 import re
 import shutil
@@ -367,7 +369,7 @@ def _safe_extract_zst(archive: Path, destination: Path) -> None:
     try:
         subprocess.run([tar, "-xf", str(raw), "-C", str(destination)], check=True)
     finally:
-        raw.unlink(missing_ok=True)
+        unlink_missing(raw)
 
 
 def _sdk_metadata(root: Path) -> dict:

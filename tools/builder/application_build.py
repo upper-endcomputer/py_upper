@@ -3,6 +3,8 @@
 """Application build: Cython generation, target extension compilation and staging."""
 from __future__ import annotations
 
+from .fs import unlink_missing
+
 import concurrent.futures
 import fnmatch
 import hashlib
@@ -172,7 +174,7 @@ def _cython_cache_dir(host_python: Path) -> Path:
 def _cython_version(host_python: Path, env: dict[str, str]) -> str | None:
     """在指定解释器及环境中读取 Cython 元数据版本；探测失败返回 None。"""
     probe = subprocess.run(
-        [str(host_python), "-c", "import importlib.metadata as m; d=next(m.distributions(name='Cython'), None); print(d.version if d else '')"],
+        [str(host_python), "-c", "import Cython; print(Cython.__version__)"],
         env=env, capture_output=True, text=True, check=False,
     )
     if probe.returncode != 0:
@@ -181,7 +183,7 @@ def _cython_version(host_python: Path, env: dict[str, str]) -> str | None:
 
 
 def _supported_cython(version: str | None) -> bool:
-    """判断版本是否属于当前构建器已支持的 Cython 主次版本范围。"""
+    """判断 Cython 版本字符串是否可识别；不设置版本区间。"""
     if not version:
         return False
     try:
@@ -800,7 +802,7 @@ def _compile_merged_windows_extensions_msvc(
     try:
         _run([str(host_python), str(setup), "build_ext", "--build-lib", str(build_root)], cwd=APP, env=env)
     finally:
-        setup.unlink(missing_ok=True)
+        unlink_missing(setup)
     for group, inputs in stale.items():
         expected = build_root / (f"builder_{group}" + suffix)
         if not expected.exists():
@@ -1022,7 +1024,7 @@ def _compile_windows_extensions_msvc(
     try:
         _run([str(host_python), str(setup), "build_ext", "--build-lib", str(build_root)], cwd=APP, env=env)
     finally:
-        setup.unlink(missing_ok=True)
+        unlink_missing(setup)
     for source, artifact, key in stale:
         expected = build_root.joinpath(*source.relative_to(APP / "src").with_suffix("").parts[:-1], source.stem + suffix)
         if not expected.exists():
@@ -1039,14 +1041,14 @@ def copy_python_tree(site: Path) -> None:
         if cache.is_dir():
             shutil.rmtree(cache)
     for path in list(site.rglob("*.pyc")) + list(site.rglob("*.pyo")) + list(site.rglob("*.c")) + list(site.rglob("*.cpp")):
-        path.unlink(missing_ok=True)
+        unlink_missing(path)
 
 
 def remove_compiled_source_py(site: Path, sources: list[Path]) -> None:
     """从 staging 删除已编译模块对应的 Python 源码。"""
     for source in sources:
         relative = source.relative_to(APP / "src").with_suffix(".py")
-        (site / relative).unlink(missing_ok=True)
+        unlink_missing((site / relative))
 
 
 def copy_native_outputs(outputs: list[Path], site: Path, target: Target) -> None:

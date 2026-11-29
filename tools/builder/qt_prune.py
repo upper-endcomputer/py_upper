@@ -16,6 +16,8 @@ application and opens a real window in the packaged bundle.
 """
 from __future__ import annotations
 
+from .fs import unlink_missing
+
 import ast
 import json
 import os
@@ -660,7 +662,7 @@ def prune(site: Path, target: Target, modules: set[str] | None = None) -> dict[s
         if path.is_dir() and not path.is_symlink():
             shutil.rmtree(path)
         else:
-            path.unlink(missing_ok=True)
+            unlink_missing(path)
 
     # PySide ships each non-importable tool twice: once bare and once under a
     # binding-prefixed name. PySide2 comes with ``lupdate.exe`` beside
@@ -736,7 +738,8 @@ def prune(site: Path, target: Target, modules: set[str] | None = None) -> dict[s
     keep_plugins: list[Path] = []
     if plugins.is_dir():
         for plugin in sorted(path for path in plugins.rglob("*") if path.is_file()):
-            needed = {name for dep in dependency_names(plugin) if (name := _qt_module_of(dep))}
+            needed = {name for dep in dependency_names(plugin)
+                      for name in [_qt_module_of(dep)] if name}
             category = plugin.parent.name
             # Image formats and the SVG icon engine are chosen explicitly: Qt
             # loads them by MIME type, so an import never names them. Keeping

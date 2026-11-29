@@ -147,7 +147,8 @@ def elf_dynamic_entries(path: Path) -> list[tuple[str, str]]:
         command = [objdump, "-p", str(path)]
         pattern = r"^\s*(NEEDED|RPATH|RUNPATH)\s+(.*)$"
     output = subprocess.run(command, capture_output=True, text=True, check=True).stdout
-    return [match.groups() for line in output.splitlines() if (match := re.search(pattern, line))]
+    return [match.groups() for line in output.splitlines()
+            for match in [re.search(pattern, line)] if match]
 
 
 def _elf_dependencies(path: Path) -> list[str]:
