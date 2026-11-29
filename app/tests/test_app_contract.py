@@ -1,4 +1,6 @@
 # 中文维护说明：验证应用边界及测试归属，保持应用与构建器导入隔离。
+# 维护索引：docs/FILE_MAINTENANCE_INDEX.md
+# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 """Integration between declarative app metadata and the launcher contract."""
 
 def test_app_name_agrees_with_the_packaging_configuration(monkeypatch):

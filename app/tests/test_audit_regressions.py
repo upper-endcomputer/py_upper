@@ -1,4 +1,5 @@
 # 中文维护说明：验证既有审查问题的回归边界；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。
+# 维护索引：docs/FILE_MAINTENANCE_INDEX.md
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 """Behavioral regressions found during the engineering audit."""
 import io

@@ -1,11 +1,12 @@
 {
     "python.analysis.extraPaths": [
-        "${workspaceFolder}/app/src"
+        "${workspaceFolder}/app/src",
+        "${workspaceFolder}/tools",
+        "${workspaceFolder}"
     ],
     "python.testing.pytestEnabled": true,
     "python.testing.unittestEnabled": false,
     "python.testing.pytestArgs": [
-        "${workspaceFolder}/tests",
         "${workspaceFolder}/app/tests"
     ],
     "python-envs.workspaceSearchPaths": [

@@ -1,4 +1,5 @@
 # 中文维护说明：为测试提供统一导入路径和假 Qt fixture；假对象验证装配，不能替代真实平台运行。
+# 维护索引：docs/FILE_MAINTENANCE_INDEX.md
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 from __future__ import annotations
 
@@ -7,6 +8,10 @@ import types
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1]
+ROOT = APP.parent
+# 基座测试需要工具与仓库根；应用源码始终固定到相邻 src，不读取构建配置。
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(APP / "src"))
 
 QT_BINDINGS = ("PySide6", "PyQt6", "PySide2", "PyQt5")

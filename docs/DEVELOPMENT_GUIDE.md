@@ -985,3 +985,7 @@ macOS 正式发布会在入 egg 前签名应用扩展，散落的可加载 Mach-
 | Linux | 独立目录；CPack TGZ/DEB/RPM | 缺少 RPM 工具、按目标发布与清单 | x86_64、ARM64 |
 
 三平台均执行单元测试、真实本地 E2E 和完整应用构建。正式应用 GUI 冒烟在 Windows x86_64/ARM64、macOS 双架构和 Linux x86_64 启用；Windows x86 和 Linux ARM64 不执行该 GUI 步骤。签名、公证单元测试使用 mock，不代表真实 Windows 证书或 Apple Developer ID 已验收；当前 CI 未配置正式签名身份。Windows MSI/安装向导和 macOS DMG/PKG 自动生成目前未实现。
+
+## 当前测试目录（2026-11-29）
+
+所有测试统一放入 `app/tests/`，构建器、launcher 与跨层测试也在其中。唯一 conftest 固定定位相邻 src，同时开放 tools 与仓库根导入；完整 app 测试重新依赖基座。映射、验证及独立复制 app 的实际影响见 [当前测试布局](TEST_LAYOUT.md)。历史 APP_LAYER 审计文档保留原结论作为证据。

@@ -1,0 +1,427 @@
+Verification root: /home/agent/shared_workspace/pc/py_upper
+Start HEAD: 9d3733d02698873bbd7455c794858dee6c1b3ede
+Start branch: develop
+Start git status --porcelain: empty
+origin: git@github.com:upper-endcomputer/py_upper.git
+
+Environment for corrected runs (same dependency locations, absolute paths):
+PYTHONPATH=/home/agent/shared_workspace/pc/py_upper/build/optimization-check/runtime-deps
+LD_LIBRARY_PATH=/home/agent/shared_workspace/pc/py_upper/build/optimization-check/system-libs/extracted/usr/lib/aarch64-linux-gnu
+PATH=/home/agent/shared_workspace/pc/py_upper/build/optimization-check/runtime-deps/bin:$PATH
+TMPDIR=/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation
+AI_UPPER_HOME=/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/home
+GUI: APPBUILD_HEADLESS=1 QT_QPA_PLATFORM=offscreen
+Interpreter: /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3
+
+Initial run used relative PYTHONPATH and LD_LIBRARY_PATH, without dependency bin in PATH.
+Initial and final full-test command: runtimes/linux-arm64/3.13.5/bin/python3 -m pytest -q -rs
+Initial exit=1; final exit=0.
+Baseline clone command: git clone --no-hardlinks --no-checkout . .tmp/test-consolidation/baseline
+Baseline checkout: git checkout --detach 9d3733d02698873bbd7455c794858dee6c1b3ede
+Copied local app/pyproject.toml into baseline, without modifications.
+App-only clone: git clone --no-hardlinks --no-checkout . .tmp/test-consolidation/app-only
+Copied current app/ only, excluding caches; no tools/ or launcher/ copied, no symlinks.
+
+## before
+........................................................................ [ 13%]
+..................ss...................................F....ss.......... [ 27%]
+........................................................................ [ 41%]
+..............................s......................................... [ 55%]
+........................................................................ [ 69%]
+........................................................................ [ 83%]
+........................................................................ [ 97%]
+............                                                             [100%]
+=================================== FAILURES ===================================
+_________________ test_external_include_changes_generated_code _________________
+
+cmd = ['/home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3', '-m', 'cython', '--force', '--depfile', '-3', ...]
+cwd = PosixPath('/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/pytest-of-root/pytest-0/test_external_include_changes_0/app/src')
+env = {'CODEX_MANAGED_PACKAGE_ROOT': '/home/agent/.hermes-web-ui/coding-agent/npm/lib/node_modules/@openai/codex', 'COLORTERM': '', 'PYTHONUNBUFFERED': '1', 'HERMES_PYTHON': '/opt/hermes/.venv/bin/python', ...}
+
+    def _run(cmd: list[str], *, cwd: Path | None = None, env: dict[str, str] | None = None) -> None:
+        """打印并执行构建命令；非零退出转为包含命令和退出码的 RuntimeError。"""
+        print("+", " ".join(str(x) for x in cmd))
+        try:
+>           subprocess.run(cmd, cwd=cwd, env=env, check=True)
+
+tools/appbuild/application_build.py:47:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+input = None, capture_output = False, timeout = None, check = True
+popenargs = (['/home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3', '-m', 'cython', '--force', '--depfile', '-3', ...],)
+kwargs = {'cwd': PosixPath('/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/pytest-of-root/pytest-0/test_exter...odules/@openai/codex', 'COLORTERM': '', 'PYTHONUNBUFFERED': '1', 'HERMES_PYTHON': '/opt/hermes/.venv/bin/python', ...}}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['/home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3', '-m', 'cython', '--force', '--depfile', '-3', '-o', '../../build/cache/cython/demo.c', 'demo.py']' returned non-zero exit status 1.
+
+runtimes/linux-arm64/3.13.5/lib/python3.13/subprocess.py:577: CalledProcessError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/pytest-of-root/pytest-0/test_external_include_changes_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff9a110050>
+
+    def test_external_include_changes_generated_code(tmp_path, monkeypatch):
+        """用实际 Cython 验证外部 include 内容改变使缓存失效且增量结果等于全量生成。"""
+        cython = pytest.importorskip('Cython')
+        if not pb._supported_cython(cython.__version__):
+            pytest.skip('requires a supported Cython version')
+        app = tmp_path / 'app'
+        src = app / 'src/demo.py'
+        src.parent.mkdir(parents=True)
+        src.write_text('def f(x):\n    return x + 1\n')
+        src.with_suffix('.pxd').write_text('include "../../external declaration.pxi"\n')
+        declaration = tmp_path / 'external declaration.pxi'
+        declaration.write_text('cpdef int f(int x)\n')
+        monkeypatch.setattr(pb, 'APP', app)
+        monkeypatch.setattr(pb, 'BUILD', tmp_path / 'build')
+        monkeypatch.setattr(pb, '_cython_env', lambda _: os.environ.copy())
+        monkeypatch.setattr(pb, 'incremental_build_enabled', lambda: True)
+>       output = pb.cythonize_to_c([src], Path(sys.executable))[src]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/tools/test_cython_dependencies.py:29:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tools/appbuild/application_build.py:433: in cythonize_to_c
+    _run_parallel(tasks)
+tools/appbuild/application_build.py:67: in _run_parallel
+    _run(cmd, cwd=cwd, env=env)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cmd = ['/home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3', '-m', 'cython', '--force', '--depfile', '-3', ...]
+cwd = PosixPath('/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/pytest-of-root/pytest-0/test_external_include_changes_0/app/src')
+env = {'CODEX_MANAGED_PACKAGE_ROOT': '/home/agent/.hermes-web-ui/coding-agent/npm/lib/node_modules/@openai/codex', 'COLORTERM': '', 'PYTHONUNBUFFERED': '1', 'HERMES_PYTHON': '/opt/hermes/.venv/bin/python', ...}
+
+    def _run(cmd: list[str], *, cwd: Path | None = None, env: dict[str, str] | None = None) -> None:
+        """打印并执行构建命令；非零退出转为包含命令和退出码的 RuntimeError。"""
+        print("+", " ".join(str(x) for x in cmd))
+        try:
+            subprocess.run(cmd, cwd=cwd, env=env, check=True)
+        except subprocess.CalledProcessError as exc:
+>           raise RuntimeError(f"Command failed ({exc.returncode}): {' '.join(map(str, cmd))}") from exc
+E           RuntimeError: Command failed (1): /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m cython --force --depfile -3 -o ../../build/cache/cython/demo.c demo.py
+
+tools/appbuild/application_build.py:49: RuntimeError
+----------------------------- Captured stdout call -----------------------------
+Cython: 1 of 1 module(s) changed
++ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m cython --force --depfile -3 -o ../../build/cache/cython/demo.c demo.py
+----------------------------- Captured stderr call -----------------------------
+/home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3: No module named cython
+=========================== short test summary info ============================
+SKIPPED [1] tests/tools/test_build_tool_compat.py:2005: the auto-link pragma belongs to the Windows pyconfig.h
+SKIPPED [1] tests/tools/test_build_tool_compat.py:2062: handle inheritance for GUI-subsystem children belongs to Windows
+SKIPPED [1] tests/tools/test_e2e_local.py:481: set APPBUILD_E2E=1 to run the full local build E2E
+SKIPPED [1] tests/tools/test_e2e_local.py:520: set APPBUILD_E2E=1 to run the full local build E2E
+SKIPPED [1] tests/tools/test_native_deployment.py:201: requires cc, patchelf and readelf
+1 failed, 510 passed, 5 skipped in 9.79s
+
+## baseline-corrected
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m pytest -q -rs
+cwd=/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/baseline
+........................................................................ [ 13%]
+..................ss........................................ss.......... [ 27%]
+........................................................................ [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 69%]
+........................................................................ [ 83%]
+........................................................................ [ 97%]
+............                                                             [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/tools/test_build_tool_compat.py:2005: the auto-link pragma belongs to the Windows pyconfig.h
+SKIPPED [1] tests/tools/test_build_tool_compat.py:2062: handle inheritance for GUI-subsystem children belongs to Windows
+SKIPPED [1] tests/tools/test_e2e_local.py:481: set APPBUILD_E2E=1 to run the full local build E2E
+SKIPPED [1] tests/tools/test_e2e_local.py:520: set APPBUILD_E2E=1 to run the full local build E2E
+512 passed, 4 skipped in 16.14s
+
+exit=0
+
+## after
+........................................................................ [ 13%]
+....................................ss.................................. [ 27%]
+......ss................................................................ [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 69%]
+........................................................................ [ 83%]
+........................................................................ [ 97%]
+............                                                             [100%]
+=========================== short test summary info ============================
+SKIPPED [1] app/tests/test_build_tool_compat.py:2006: the auto-link pragma belongs to the Windows pyconfig.h
+SKIPPED [1] app/tests/test_build_tool_compat.py:2063: handle inheritance for GUI-subsystem children belongs to Windows
+SKIPPED [1] app/tests/test_e2e_local.py:482: set APPBUILD_E2E=1 to run the full local build E2E
+SKIPPED [1] app/tests/test_e2e_local.py:521: set APPBUILD_E2E=1 to run the full local build E2E
+512 passed, 4 skipped in 16.32s
+
+## gui
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 app/src/main.py
+cwd=/home/agent/shared_workspace/pc/py_upper
+Hello from py_upper
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+GUI OK offscreen
+
+exit=0
+
+## conftest-boundary
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -c import runpy,sys; from pathlib import Path; ns=runpy.run_path('app/tests/conftest.py'); import application; assert ns['APP']==Path('app').resolve(); assert Path(application.__file__).resolve()==Path('app/src/application.py').resolve(); assert not any(x=='appbuild' or x.startswith('appbuild.') for x in sys.modules); print('adjacent src preserved; no appbuild import')
+cwd=/home/agent/shared_workspace/pc/py_upper
+adjacent src preserved; no appbuild import
+
+exit=0
+
+## app-only-tests
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m pytest app/tests -q -rs
+cwd=/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only
+
+==================================== ERRORS ====================================
+_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_audit_regressions.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_audit_regressions.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_audit_regressions.py:13: in <module>
+    from appbuild import net
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_cli_lock_help.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_cli_lock_help.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_cli_lock_help.py:9: in <module>
+    from appbuild.fs import workspace_lock
+E   ModuleNotFoundError: No module named 'appbuild'
+__ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_config.py __
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_config.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_config.py:9: in <module>
+    from appbuild.config import TARGETS, runtime_spec
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_cython_dependencies.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_cython_dependencies.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_cython_dependencies.py:11: in <module>
+    from appbuild import application_build as pb
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_e2e_local.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_e2e_local.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_e2e_local.py:19: in <module>
+    from appbuild.compat import tomllib
+E   ModuleNotFoundError: No module named 'appbuild'
+___ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_egg.py ____
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_egg.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_egg.py:20: in <module>
+    from appbuild import egg as egg_module
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_incremental_build.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_incremental_build.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_incremental_build.py:19: in <module>
+    from appbuild import application_build
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_manifest.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_manifest.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_manifest.py:6: in <module>
+    from appbuild.config import RuntimeSpec, TARGETS
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_merged_build.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_merged_build.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_merged_build.py:15: in <module>
+    from appbuild import application_build, verify
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_native_deployment.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_native_deployment.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_native_deployment.py:15: in <module>
+    from appbuild.config import TARGETS
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_optimization_fixes.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_optimization_fixes.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_optimization_fixes.py:8: in <module>
+    from appbuild import package, application_build
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_package.py __
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_package.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_package.py:6: in <module>
+    from appbuild.config import TARGETS, project_version
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_qt_prune.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_qt_prune.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_qt_prune.py:13: in <module>
+    from appbuild.config import TARGETS
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_release.py __
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_release.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_release.py:8: in <module>
+    from appbuild import release
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_startup_bytecode.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_startup_bytecode.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_startup_bytecode.py:10: in <module>
+    from appbuild import package
+E   ModuleNotFoundError: No module named 'appbuild'
+___ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_trim.py ___
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_trim.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/tests/test_trim.py:10: in <module>
+    from appbuild.trim import TrimPolicy, trim_tree
+E   ModuleNotFoundError: No module named 'appbuild'
+!!!!!!!!!!!!!!!!!!! Interrupted: 16 errors during collection !!!!!!!!!!!!!!!!!!!
+16 errors in 1.14s
+
+exit=2
+
+## app-only-gui
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 app/src/main.py
+cwd=/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only
+Hello from py_upper
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+GUI OK offscreen
+
+exit=0
+
+## structure
+25 migrated test ASTs identical; no assertions or skip markers changed
+root tests absent; exactly one app/tests/conftest.py; 32 test modules
+historical APP_LAYER audit/design/result/verification unchanged
+exit=0
+
+Raw logs retained under .tmp/test-consolidation; this tracked transcript strips trailing whitespace only for git diff --check.
+
+$ python tools/check_comments.py
+检查 142 个跟踪文件，发现 0 个问题
+exit=0

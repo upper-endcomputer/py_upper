@@ -42,10 +42,10 @@ CI 的构建与 headless 检查不代替正式签名、公证、真实桌面或�
 python -m pytest -q
 # 需要本机编译器，显式启用真实构建 E2E
 # Linux/macOS:
-APPBUILD_E2E=1 python -m pytest tests/tools/test_e2e_local.py -q
+APPBUILD_E2E=1 python -m pytest app/tests/test_e2e_local.py -q
 ```
 
-应用回归位于 `app/tests/`，只依赖相邻 `app/src/`；构建器与 launcher 回归位于 `tests/tools/`，由 `tests/conftest.py` 提供工具导入路径。根目录 `python -m pytest` 收集两者；替换整个 app 不会删除基座回归。构建实现包为中性名称 `tools/appbuild`；配置统一使用 `[tool.appbuild]`，环境变量使用 `APPBUILD_*`，不提供旧版本兼容层。同一工作区构建使用互斥锁；多应用并行需要独立工作区。候选包通过检查后才替换旧包，发布不保证断电事务恢复。
+所有测试统一位于 `app/tests/`，唯一 conftest 固定导入相邻 `app/src/`，同时提供仓库根与 `tools/` 导入路径。完整测试重新依赖基座；单独复制 app 可启动应用，但无法运行全部测试。布局与迁移证据见 [当前测试结构](docs/TEST_LAYOUT.md)。构建实现包为中性名称 `tools/appbuild`；配置统一使用 `[tool.appbuild]`，环境变量使用 `APPBUILD_*`，不提供旧版本兼容层。同一工作区构建使用互斥锁；多应用并行需要独立工作区。候选包通过检查后才替换旧包，发布不保证断电事务恢复。
 
 ## 文档入口
 
