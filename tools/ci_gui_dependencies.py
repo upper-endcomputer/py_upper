@@ -32,7 +32,7 @@ async def exercise():
     return "qasync-loop-ok"
 with loop:
     assert loop.run_until_complete(exercise()) == "qasync-loop-ok"
-with serial.serial_for_url("loop://", timeout=1) as port:
+with serial.serial_for_url("loop://") as port:
     assert port.write(b"qt612") == 5
     assert port.read(5) == b"qt612"
 assert callable(bleak.BleakScanner) and callable(bleak.BleakClient)
