@@ -194,11 +194,18 @@ jobs:
           if ! command -v ninja >/dev/null 2>&1; then brew install ninja; fi
           ninja --version
 
+      # 三个 Windows x64 宿主共享全量验证；差异配置仍执行专项与真实目标冒烟。
       - name: Unit tests
+        if: matrix.os != 'windows-2025' || (matrix.target == 'windows-x86_64' && !matrix.runtime-python)
         run: python -m pytest tests -q --junitxml=unit-results.xml
 
       - name: Test copied app without the base
+        if: matrix.os != 'windows-2025' || (matrix.target == 'windows-x86_64' && !matrix.runtime-python)
         run: python tools/check_app_tests.py
+
+      - name: Test Windows target configuration differences
+        if: matrix.os == 'windows-2025' && (matrix.target == 'windows-x86' || matrix.runtime-python)
+        run: python -m pytest tests/tools/test_config.py tests/tools/test_native_deployment.py tests/tools/test_qt_prune.py -q --junitxml=unit-results.xml
 
       - name: Report failing tests
         if: failure()
@@ -219,11 +226,13 @@ jobs:
 
 
       - name: Local end-to-end build with third-party wheel
+        if: matrix.os != 'windows-2025' || (matrix.target == 'windows-x86_64' && !matrix.runtime-python)
         env:
           BUILDER_E2E: '1'
         run: python -m pytest tests/tools/test_e2e_local.py -q
 
       - name: Doctor
+        if: matrix.os != 'windows-2025' || (matrix.target == 'windows-x86_64' && !matrix.runtime-python)
         run: python tools/build.py --doctor --target ${{ matrix.target }}
 
       - name: Full integration build and optional GUI run
