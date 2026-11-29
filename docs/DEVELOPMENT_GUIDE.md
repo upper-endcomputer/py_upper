@@ -155,8 +155,10 @@ appbuild/
 │   ├── pyproject.toml.example # 配置模板（入库）
 │   ├── pyproject.toml         # 本地配置（Git ignored，从模板复制）
 │   ├── src/                   # ★ 应用源码（直接是包根）
-│   ├── tests/                 # 示例应用测试 + 构建链测试
 │   └── resources/             # 可选：随包资源，没有该目录就不打包
+├── tests/                    # 根 pytest.ini 统一收集
+│   ├── app/                  # 应用测试与 fake Qt helper
+│   └── tools/                # 基座测试；launcher 专属模块在其 launcher 子目录
 ├── launcher/                 # C++ 启动器（CMake）
 ├── tools/
 │   ├── build.py              # ★ 唯一公共构建入口
@@ -285,8 +287,8 @@ PYTHONPATH=src python src/main.py
 ### 6.2 测试
 
 ```bash
-python -m pytest app/tests -q                 # 单元 + 兼容性测试
-APPBUILD_E2E=1 python -m pytest app/tests -q  # 额外跑真实端到端（较慢，需 C 编译器）
+python -m pytest tests -q                 # 单元 + 兼容性测试
+APPBUILD_E2E=1 python -m pytest tests -q  # 额外跑真实端到端（较慢，需 C 编译器）
 ```
 
 单元测试用 Build Tool 的解释器跑；`test_e2e_local.py` 默认跳过。
@@ -308,7 +310,7 @@ APPBUILD_E2E=1 python -m pytest app/tests -q  # 额外跑真实端到端（较�
 2. resolve 会**真的执行**那个解释器（`python -c "import json, sys; ..."`），解释器启动时把 bytecode 写进自己所在的 runtime。
 3. 构建随后清理这棵树，就撞上这些新写入：`FileNotFoundError: .../utf_8.cpython-311.pyc.<随机数>` 或 `OSError: [Errno 66] Directory not empty: .../__pycache__`。
 
-`runtimes/` 同理：它是目标 runtime 缓存，构建会执行其中的解释器。`files.watcherExclude` 是唯一能挡住这条链路的东西（`search.exclude` 只影响搜索与扩展的 `findFiles` 扫描），`app/tests/test_build_tool_compat.py` 有用例锁住这三项。
+`runtimes/` 同理：它是目标 runtime 缓存，构建会执行其中的解释器。`files.watcherExclude` 是唯一能挡住这条链路的东西（`search.exclude` 只影响搜索与扩展的 `findFiles` 扫描），`tests/tools/test_build_tool_compat.py` 有用例锁住这三项。
 
 调试建议：
 
@@ -425,9 +427,9 @@ class Window(QtWidgets.QMainWindow):
 1. import `utils.qt_compat` 本身不加载任何 binding，没装 Qt 的环境里也能 import、lint、Cython 编译；
 2. 拼错的子模块（`QtWidget`）在 import 那一行就报 `ImportError`，不会拖到用的时候；
 3. `Signal` / `Slot` 由这里转出：PySide 侧是 `Signal`/`Slot`，PyQt 侧是 `pyqtSignal`/`pyqtSlot`，应用代码只写一种拼法；
-4. 整个 `app/src` 里只有 `utils/qt_compat.py` 允许出现 binding 名，`app/tests/test_qt_compat.py` 用 ast 不变式锁住这条；换 binding 只改 `app/pyproject.toml` 的依赖，应用代码与 Qt 剪枝都跟着走；
+4. 整个 `app/src` 里只有 `utils/qt_compat.py` 允许出现 binding 名，`tests/app/test_qt_compat.py` 用 ast 不变式锁住这条；换 binding 只改 `app/pyproject.toml` 的依赖，应用代码与 Qt 剪枝都跟着走；
 5. 应用自己的模块也别在模块级 import Qt：`mvvm/views/*.py` 和 `mvvm/mvvm_bootstrap.py` 把 Qt 名字放在真正建窗口的那个函数里（见 §9.6）。模块级 import 会让「import 应用入口」变成「必须装 Qt」——pytest、pyflakes、Cython 编译全被拖进来，而它们本来不需要 binding。
-6. 事件循环也从这里进：Qt6 的入口叫 `exec`，Qt5 只有 `exec_`，应用代码写死任一个就等于绑死一个 Qt 大版本（PySide2 包会开完窗口再崩在 `AttributeError: ... has no attribute 'exec'`）。唯一入口是 `utils.qt_compat.exec_loop(app)`，`app/src` 里再出现 `.exec(`/`.exec_(` 会被 `app/tests/test_qt_compat.py` 的 ast 不变式拦下。
+6. 事件循环也从这里进：Qt6 的入口叫 `exec`，Qt5 只有 `exec_`，应用代码写死任一个就等于绑死一个 Qt 大版本（PySide2 包会开完窗口再崩在 `AttributeError: ... has no attribute 'exec'`）。唯一入口是 `utils.qt_compat.exec_loop(app)`，`app/src` 里再出现 `.exec(`/`.exec_(` 会被 `tests/app/test_qt_compat.py` 的 ast 不变式拦下。
 
 ### 9.2 窗口与 headless
 
@@ -873,7 +875,7 @@ CI（`.github/workflows/validate.yml`）在**每个原生平台**都跑：
 新用户缓存和无关工作目录分别运行真实入口与 launcher smoke，并比较包内文件摘要。
 POSIX 测试把复制的安装目录设为只读；Windows 测试保留 `_pth` 并验证启动未改名或删除它。
 迁移启动还设置 `LC_ALL=C`、`PYTHONUTF8=0`，确认隔离解释器不依赖宿主的 UTF-8 配置。
-用 `APPBUILD_E2E=1 python -m pytest app/tests/test_e2e_local.py -q` 运行这组验证。
+用 `APPBUILD_E2E=1 python -m pytest tests/tools/test_e2e_local.py -q` 运行这组验证。
 
 触发范围只有 develop：`push` 与 `pull_request` 都带 `branches: [develop]`（`pull_request` 过滤的是 base 分支），`workflow_dispatch` 保留给失败重跑。`feature_*` / `fix_*` 临时分支上的中间提交不跑矩阵——它们的验证由合并后的 develop 承担，一次功能开发不会在临时分支上白烧十几轮全平台 job。确实要单独验证某个分支时用 `gh workflow run validate.yml --ref <branch>` 手动触发。
 
@@ -966,7 +968,7 @@ macOS 正式发布会在入 egg 前签名应用扩展，散落的可加载 Mach-
 
 本项目直接升级到当前接口，不为旧版本保留导入别名、配置回退或环境变量别名。应用配置只使用 `[tool.appbuild]`，构建及启动环境变量只使用 `APPBUILD_*`；锁文件为 `appbuild.lock.json`。升级后按当前模板更新本机 `app/pyproject.toml` 并重新构建产物；不要混用不同版本的 launcher、egg 和 manifest。
 
-移植到新项目时复制 `tools/`、`launcher/` 及所需 CI 配置；业务名由应用 TOML 定义，无需改构建包名。所有回归集中在 `app/tests/`，替换业务代码时保留构建器回归和 `conftest.py`。此约定不改变已经声明的 Python 版本、Qt binding 和目标平台支持。
+移植到新项目时复制 `tools/`、`launcher/` 及所需 CI 配置；业务名由应用 TOML 定义，无需改构建包名。所有回归集中在 `tests/`，替换业务代码时保留构建器回归和 `conftest.py`。此约定不改变已经声明的 Python 版本、Qt binding 和目标平台支持。
 
 ### CI 调度与重复工作
 
@@ -976,7 +978,7 @@ macOS 正式发布会在入 egg 前签名应用扩展，散落的可加载 Mach-
 
 ### 三平台发布覆盖
 
-发布回归统一位于 `app/tests/test_release.py`，不再使用仅限 Linux 的测试文件名。
+发布回归统一位于 `tests/tools/test_release.py`，不再使用仅限 Linux 的测试文件名。
 
 | 平台 | 当前发布能力 | 发布单元测试 | 原生 CI 目标 |
 | --- | --- | --- | --- |
@@ -988,4 +990,4 @@ macOS 正式发布会在入 egg 前签名应用扩展，散落的可加载 Mach-
 
 ## 当前测试目录（2026-11-29）
 
-所有测试统一放入 `app/tests/`，构建器、launcher 与跨层测试也在其中。唯一 conftest 固定定位相邻 src，同时开放 tools 与仓库根导入；完整仓库测试包含基座回归；单独复制 app 时只跳过基座模块，应用测试正常执行。权威配置为 app/pytest.ini，根配置仅作为收集入口。映射、验证及独立复制 app 的实际影响见 [当前测试布局](TEST_LAYOUT.md)。历史 APP_LAYER 审计文档保留原结论作为证据。
+根 `pytest.ini` 是唯一配置，`testpaths = tests`。`tests/app/` 保存应用测试和 fake Qt helper，`tests/tools/` 保存基座测试，launcher 专属模块在 `tests/tools/launcher/`。根 `tests/conftest.py` 提供固定路径，不导入 appbuild。分别运行 `python -m pytest tests/app`、`python -m pytest tests/tools`；完整运行 `python -m pytest`。独立应用门禁只复制 app 与 tests/app，不使用缺基座 skip。详见 [测试布局](TEST_LAYOUT.md)。

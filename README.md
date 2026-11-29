@@ -42,10 +42,10 @@ CI 的构建与 headless 检查不代替正式签名、公证、真实桌面或�
 python -m pytest -q
 # 需要本机编译器，显式启用真实构建 E2E
 # Linux/macOS:
-APPBUILD_E2E=1 python -m pytest app/tests/test_e2e_local.py -q
+APPBUILD_E2E=1 python -m pytest tests/tools/test_e2e_local.py -q
 ```
 
-所有测试统一位于 `app/tests/`，唯一 conftest 固定导入相邻 `app/src/`，同时提供仓库根与 `tools/` 导入路径。完整仓库执行应用与基座全部测试；单独复制 app 可运行应用测试，缺少基座时在收集期明确跳过构建器/launcher 模块。权威配置为 `app/pytest.ini`，根配置仅提供收集入口。布局与迁移证据见 [当前测试结构](docs/TEST_LAYOUT.md)。构建实现包为中性名称 `tools/appbuild`；配置统一使用 `[tool.appbuild]`，环境变量使用 `APPBUILD_*`，不提供旧版本兼容层。同一工作区构建使用互斥锁；多应用并行需要独立工作区。候选包通过检查后才替换旧包，发布不保证断电事务恢复。
+根 `pytest.ini` 是唯一配置，`testpaths = tests`。`tests/app/` 保存应用测试和 fake Qt helper，`tests/tools/` 保存基座测试，launcher 专属模块在 `tests/tools/launcher/`。根 `tests/conftest.py` 提供固定路径，不导入 appbuild。分别运行 `python -m pytest tests/app`、`python -m pytest tests/tools`；完整运行 `python -m pytest`。独立应用门禁只复制 app 与 tests/app，不使用缺基座 skip。详见 [测试布局](docs/TEST_LAYOUT.md)。构建实现包为中性名称 `tools/appbuild`；配置统一使用 `[tool.appbuild]`，环境变量使用 `APPBUILD_*`，不提供旧版本兼容层。同一工作区构建使用互斥锁；多应用并行需要独立工作区。候选包通过检查后才替换旧包，发布不保证断电事务恢复。
 
 ## 文档入口
 
@@ -64,4 +64,4 @@ APPBUILD_E2E=1 python -m pytest app/tests/test_e2e_local.py -q
 
 复刻项目只修改 `app/`：在 `app/pyproject.toml.example` 维护发行包名、产品名、identifier、入口及依赖，再复制为同目录的本机 `pyproject.toml`。`tool.appbuild.entry` 相对 `app/src`，可改为自己的包入口（必须导出返回退出码的 `main()`）；窗口标题来自 `tool.appbuild.app.name`。源码模式没有本机配置时读取 example，打包模式仍要求显式本机配置。
 
-`app/tests` 不导入构建器，单独运行 `python -m pytest app/tests`；完整基座回归运行根目录 `python -m pytest`。资源放 `app/resources`，运行时通过 `APPBUILD_HOME`、`APPBUILD_APP_NAME` 接收 launcher 信息；不要从应用导入 `tools/appbuild`。边界细节见 [解耦设计](docs/APP_LAYER_DESIGN.md)。
+`tests/app` 不导入构建器，单独运行 `python -m pytest tests/app`；完整基座回归运行根目录 `python -m pytest`。资源放 `app/resources`，运行时通过 `APPBUILD_HOME`、`APPBUILD_APP_NAME` 接收 launcher 信息；不要从应用导入 `tools/appbuild`。边界细节见 [解耦设计](docs/APP_LAYER_DESIGN.md)。

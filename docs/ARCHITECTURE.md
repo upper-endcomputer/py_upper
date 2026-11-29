@@ -71,15 +71,15 @@ finally：stop() → close/dispose 所有 View → dispose ViewModel → 清空�
 
 ```bash
 python tools/build.py --doctor --target linux-arm64
-python -m pytest app/tests -q
-APPBUILD_E2E=1 python -m pytest app/tests -q
+python -m pytest tests -q
+APPBUILD_E2E=1 python -m pytest tests -q
 APPBUILD_HEADLESS=1 APPBUILD_NO_DIALOG=1 python tools/build.py --target linux-arm64 --run
 python tools/build.py --target linux-arm64 --verify
 ```
 
 目标应换成实际宿主目标；`--run` 不支持跨架构运行。正常桌面运行去掉 `APPBUILD_HEADLESS=1`。
 
-| 接合点 | 主要回归文件（统一位于 `app/tests/`） |
+| 接合点 | 主要回归文件（统一位于 `tests/`） |
 | --- | --- |
 | 配置、目标、宿主兼容 | `test_config.py`、`test_build_tool_compat.py`、`test_doctor.py` |
 | runtime / wheel / 裁剪 | `test_pbs.py`、`test_wheels.py`、`test_qt_prune.py`、`test_trim.py` |
@@ -89,7 +89,7 @@ python tools/build.py --target linux-arm64 --verify
 | MVVM / Qt 适配 / 生命周期 | `test_mvvm.py`、`test_mvvm_example.py`、`test_qt_compat.py` |
 | 前轮修复回归 | `test_audit_regressions.py`（通知、订阅、发布回滚、安全解包、重试） |
 
-`app/tests` 统一承载构建工具、应用与接合点测试；替换示例 app 时应保留构建器回归文件。fake Qt 用例验证对象图与生命周期；真实 Qt 构建冒烟验证动态库与插件可加载。offscreen 成功不能替代真实桌面首帧、硬件通信或其他操作系统实测。
+`tests/app` 承载应用测试，`tests/tools` 承载构建与接合点测试，`tests/tools/launcher` 承载启动器专属测试；替换示例 app 时应保留构建器回归文件。fake Qt 用例验证对象图与生命周期；真实 Qt 构建冒烟验证动态库与插件可加载。offscreen 成功不能替代真实桌面首帧、硬件通信或其他操作系统实测。
 
 ## 已有能力与待完善边界
 
