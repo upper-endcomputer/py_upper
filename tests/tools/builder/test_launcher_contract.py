@@ -7,7 +7,7 @@ def test_cmake_and_generator_contract(tmp_path):
     """解析 CMake 调用与真实生成输出，覆盖 Windows 构建定义及嵌入启动协议。"""
     from builder import package, config
     root = Path(__file__).resolve().parents[3]
-    cmake = '\n'.join(line.split('#', 1)[0] for line in (root / 'launcher/CMakeLists.txt').read_text().splitlines())
+    cmake = '\n'.join(line.split('#', 1)[0] for line in (root / 'launcher/CMakeLists.txt').read_text(encoding="utf-8").splitlines())
     compact = ''.join(cmake.split())
     for call in ['set_target_properties(PyUpperPROPERTIESWIN32_EXECUTABLETRUE)',
                  'target_sources(PyUpperPRIVATE"${BUILDER_EMBEDDED_SOURCE}")',
@@ -19,10 +19,10 @@ def test_cmake_and_generator_contract(tmp_path):
     assert re.search(r'option\(BUILDER_LAUNCHER_CONSOLE\s+"[^"]+"\s+OFF\)', cmake)
     for definition in ('BUILDER_APP_NAME', 'BUILDER_HAS_EMBEDDED_SOURCE', 'BUILDER_CACHE_NAMESPACE'):
         assert re.search(r'target_compile_definitions\(PyUpper PRIVATE '+definition, cmake)
-    source = (root / 'tools/builder/package.py').read_text()
+    source = (root / 'tools/builder/package.py').read_text(encoding="utf-8")
     for flag in ('-DBUILDER_APP_NAME=', '-DBUILDER_EMBEDDED_SOURCE=', '-DBUILDER_CACHE_NAMESPACE=', '-DBUILDER_LAUNCHER_CONSOLE=ON'):
         assert flag in source
-    generated = package.write_embedded_source(tmp_path, config.TARGETS['linux-arm64']).read_text()
+    generated = package.write_embedded_source(tmp_path, config.TARGETS['linux-arm64']).read_text(encoding="utf-8")
     assert config.entry_source() in generated
     assert package.smoke_source(config.TARGETS['linux-arm64']) in generated
     assert 'kEntry' in generated and 'kSmoke' in generated
