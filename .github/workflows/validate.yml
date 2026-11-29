@@ -326,7 +326,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact || format('py-upper-{0}', matrix.target) }}
-          path: dist/
+          # 保留发行摘要，安装包单独上传；汇总下载后还原相同相对路径。
+          path: |
+            dist/
+            !dist/releases/**/*.tar.gz
+            !dist/releases/**/*.deb
           if-no-files-found: error
           retention-days: 14
 
@@ -355,6 +359,18 @@ jobs:
           path: collected
           merge-multiple: false
 
+      - name: Download Linux ARM64 TGZ release
+        uses: actions/download-artifact@v4
+        with:
+          name: release-tgz-linux-arm64
+          path: collected/py-upper-linux-arm64/releases/linux-arm64
+
+      - name: Download Linux ARM64 DEB release
+        uses: actions/download-artifact@v4
+        with:
+          name: release-deb-linux-arm64
+          path: collected/py-upper-linux-arm64/releases/linux-arm64
+
       - name: Build aggregate release manifest
         run: |
           python - <<'PY'
@@ -365,6 +381,18 @@ jobs:
 
           root = Path('collected')
           project = tomllib.loads(Path('app/pyproject.toml').read_text(encoding='utf-8'))['project']
+          # 两种安装包必须真实存在，并与随 native 包传来的发行摘要一致。
+          release = root / 'py-upper-linux-arm64' / 'releases' / 'linux-arm64'
+          assert len(list(release.glob('*.tar.gz'))) == 1, 'missing TGZ release'
+          assert len(list(release.glob('*.deb'))) == 1, 'missing DEB release'
+          release_manifest = json.loads((release / 'release-manifest.json').read_text(encoding='utf-8'))
+          actual_names = {p.name for p in release.glob('*.tar.gz')} | {p.name for p in release.glob('*.deb')}
+          assert {item['path'] for item in release_manifest['files']} == actual_names
+          assert len(release_manifest['files']) == 2
+          for item in release_manifest['files']:
+              payload = release / item['path']
+              assert payload.stat().st_size == item['size'], f'release size mismatch: {payload}'
+              assert hashlib.sha256(payload.read_bytes()).hexdigest() == item['sha256'], f'release hash mismatch: {payload}'
           entries = []
           for artifact in sorted(p for p in root.iterdir() if p.is_dir()):
               target = artifact.name.removeprefix('py-upper-')

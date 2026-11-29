@@ -2,6 +2,7 @@
 from pathlib import Path
 import subprocess
 import sys
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -22,3 +23,47 @@ def test_disk_modules_match_real_collection():
     assert len(nodes) == len(set(nodes)), 'duplicate node ids'
     collected = {line.split('::', 1)[0] for line in nodes}
     assert collected == disk, (disk - collected, collected - disk)
+
+
+@pytest.mark.parametrize('damage', [None, 'missing', 'tampered'])
+def test_ci_aggregate_hashes_real_release_payloads(tmp_path, monkeypatch, damage):
+    """运行 workflow 原始汇总代码，证明七目标与安装包实体验证不会被清单替代。"""
+    import hashlib
+    import json
+    import textwrap
+    import pytest
+
+    workflow = (ROOT / '.github/workflows/validate.yml').read_text(encoding='utf-8')
+    block = workflow.split('      - name: Build aggregate release manifest\n', 1)[1]
+    code = textwrap.dedent(block.split("          python - <<'PY'\n", 1)[1].split('          PY\n', 1)[0])
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / 'app').mkdir()
+    (tmp_path / 'app/pyproject.toml').write_text('[project]\nversion = "1.0"\n')
+    targets = ['linux-arm64', 'linux-x86_64', 'macos-arm64', 'macos-x86_64',
+               'windows-arm64', 'windows-x86', 'windows-x86_64']
+    for target in targets:
+        directory = tmp_path / 'collected' / ('py-upper-' + target)
+        directory.mkdir(parents=True)
+        (directory / 'launcher').write_bytes(target.encode())
+    release = tmp_path / 'collected/py-upper-linux-arm64/releases/linux-arm64'
+    release.mkdir(parents=True)
+    entries = []
+    for name in ['Upper.tar.gz', 'Upper.deb']:
+        payload = name.encode()
+        (release / name).write_bytes(payload)
+        entries.append(dict(path=name, size=len(payload), sha256=hashlib.sha256(payload).hexdigest()))
+    (release / 'release-manifest.json').write_text(json.dumps(dict(files=entries)))
+    if damage == 'missing':
+        (release / 'Upper.deb').unlink()
+    elif damage == 'tampered':
+        (release / 'Upper.deb').write_bytes(b'X' * len(b'Upper.deb'))
+    if damage:
+        with pytest.raises(AssertionError):
+            exec(compile(code, 'workflow-aggregate', 'exec'), {})
+        return
+    exec(compile(code, 'workflow-aggregate', 'exec'), {})
+    result = json.loads((tmp_path / 'collected/release-manifest.json').read_text())
+    assert len(result['targets']) == 7
+    arm = next(t for t in result['targets'] if t['target'] == 'linux-arm64')
+    for entry in entries:
+        assert dict(entry, path='releases/linux-arm64/' + entry['path']) in arm['files']
