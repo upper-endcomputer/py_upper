@@ -21,8 +21,13 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# 验证只需读取源码；不向仓库、发布页或 PR 写入。
+permissions:
+  contents: read
+
 jobs:
   build-tool-compat:
+    timeout-minutes: 10
     name: Build Tool Python ${{ matrix.python-version }}
     strategy:
       fail-fast: false
@@ -31,6 +36,8 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
@@ -56,6 +63,7 @@ jobs:
           python -m pytest tests/tools/test_build_tool_compat.py tests/tools/test_config.py -q
 
   native-integration:
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -102,6 +110,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@v6
         with:
@@ -283,6 +293,8 @@ jobs:
         if: matrix.target == 'linux-arm64'
         uses: actions/upload-artifact@v4
         with:
+          # 发行包已压缩，外层 artifact 无需再次压缩。
+          compression-level: 0
           name: release-tgz-${{ matrix.target }}
           path: ${{ steps.release-evidence.outputs.tgz }}
           if-no-files-found: error
@@ -292,6 +304,8 @@ jobs:
         if: matrix.target == 'linux-arm64'
         uses: actions/upload-artifact@v4
         with:
+          # 发行包已压缩，外层 artifact 无需再次压缩。
+          compression-level: 0
           name: release-deb-${{ matrix.target }}
           path: ${{ steps.release-evidence.outputs.deb }}
           if-no-files-found: error
@@ -306,10 +320,13 @@ jobs:
           retention-days: 14
 
   aggregate-artifacts:
+    timeout-minutes: 10
     needs: native-integration
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@v6
         with:
