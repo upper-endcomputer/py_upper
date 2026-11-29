@@ -10,8 +10,6 @@
 | [.vscode/launch.json](../.vscode/launch.json) | 机器读取的 .vscode/launch.json；保持合法 JSON，中文说明集中在本索引，避免插入非法注释。 | 索引说明；保持格式或许可 |
 | [.vscode/settings.json](../.vscode/settings.json) | 机器读取的 .vscode/settings.json；保持合法 JSON，中文说明集中在本索引，避免插入非法注释。 | 索引说明；保持格式或许可 |
 | [.vscode/tasks.json](../.vscode/tasks.json) | 机器读取的 .vscode/tasks.json；保持合法 JSON，中文说明集中在本索引，避免插入非法注释。 | 索引说明；保持格式或许可 |
-| [CHANGELOG.md](../CHANGELOG.md) | 中文项目文档：CHANGELOG.md；历史评估和测试数字保留时间边界，不冒充当前结果。 | 索引说明；保持格式或许可 |
-| [HISTORY.md](../HISTORY.md) | 中文项目文档：HISTORY.md；历史评估和测试数字保留时间边界，不冒充当前结果。 | 索引说明；保持格式或许可 |
 | [README.md](../README.md) | 中文项目文档：README.md；历史评估和测试数字保留时间边界，不冒充当前结果。 | 索引说明；保持格式或许可 |
 | [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) | 中文项目文档：THIRD_PARTY_NOTICES.md；历史评估和测试数字保留时间边界，不冒充当前结果。 | 索引说明；保持格式或许可 |
 | [app/pyproject.toml.example](../app/pyproject.toml.example) | 应用配置模板；复制到本地配置后修改产品信息与依赖，不直接硬编码个人环境。 | 文件内中文说明 |
@@ -50,12 +48,7 @@
 | [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) | 中文项目文档：docs/ARCHITECTURE.md；历史评估和测试数字保留时间边界，不冒充当前结果。 | 索引说明；保持格式或许可 |
 | [docs/CONFIGURATION_REFERENCE.md](../docs/CONFIGURATION_REFERENCE.md) | 中文项目文档：docs/CONFIGURATION_REFERENCE.md；历史评估和测试数字保留时间边界，不冒充当前结果。 | 索引说明；保持格式或许可 |
 | [docs/DEVELOPMENT_GUIDE.md](../docs/DEVELOPMENT_GUIDE.md) | 中文项目文档：docs/DEVELOPMENT_GUIDE.md；历史评估和测试数字保留时间边界，不冒充当前结果。 | 索引说明；保持格式或许可 |
-| [docs/OPTIMIZATION_CLOSEOUT.md](../docs/OPTIMIZATION_CLOSEOUT.md) | 中文项目文档：docs/OPTIMIZATION_CLOSEOUT.md；历史评估和测试数字保留时间边界，不冒充当前结果。 | 索引说明；保持格式或许可 |
-| [docs/OPTIMIZATION_IMPLEMENTATION.md](../docs/OPTIMIZATION_IMPLEMENTATION.md) | 中文项目文档：docs/OPTIMIZATION_IMPLEMENTATION.md；历史评估和测试数字保留时间边界，不冒充当前结果。 | 索引说明；保持格式或许可 |
-| [docs/OPTIMIZATION_REVIEW.md](../docs/OPTIMIZATION_REVIEW.md) | 中文项目文档：docs/OPTIMIZATION_REVIEW.md；历史评估和测试数字保留时间边界，不冒充当前结果。 | 索引说明；保持格式或许可 |
 | [docs/RELEASE_AND_ASYNC.md](../docs/RELEASE_AND_ASYNC.md) | 中文项目文档：docs/RELEASE_AND_ASYNC.md；历史评估和测试数字保留时间边界，不冒充当前结果。 | 索引说明；保持格式或许可 |
-| [docs/benchmarks/2026-11-28-linux-arm64.json](../docs/benchmarks/2026-11-28-linux-arm64.json) | 机器读取的 docs/benchmarks/2026-11-28-linux-arm64.json；保持合法 JSON，中文说明集中在本索引，避免插入非法注释。 | 索引说明；保持格式或许可 |
-| [docs/benchmarks/reproduce.py](../docs/benchmarks/reproduce.py) | 复现合并模式构建与 headless 启动采样；会生成 UpperCloseout 产物，运行时需独占工作区。 | 文件内中文说明 |
 | [launcher/CMakeLists.txt](../launcher/CMakeLists.txt) | 配置 launcher 编译、平台库与嵌入源码；Windows 运行库和子系统必须与发布契约一致。 | 文件内中文说明 |
 | [launcher/CMakePresets.json](../launcher/CMakePresets.json) | 机器读取的 launcher/CMakePresets.json；保持合法 JSON，中文说明集中在本索引，避免插入非法注释。 | 索引说明；保持格式或许可 |
 | [launcher/src/PyUpper.cpp](../launcher/src/PyUpper.cpp) | 定位运行时、认证应用归档、注册合并模块并启动 CPython；解释器初始化前的失败需走原生诊断。 | 文件内中文说明 |
@@ -137,19 +130,10 @@
 
 - [tests/app/test_audit_regressions_app.py](../tests/app/test_audit_regressions_app.py)：应用层解耦的维护说明、边界验证或可追溯证据。
 - [tests/app/test_optimization_fixes_app.py](../tests/app/test_optimization_fixes_app.py)：应用层解耦的维护说明、边界验证或可追溯证据。
-- [docs/APP_LAYER_AUDIT.md](../docs/APP_LAYER_AUDIT.md)：应用层解耦的维护说明、边界验证或可追溯证据。
-- [docs/APP_LAYER_DEPENDENCY_REFS.txt](../docs/APP_LAYER_DEPENDENCY_REFS.txt)：应用层解耦的维护说明、边界验证或可追溯证据。
-- [docs/APP_LAYER_DESIGN.md](../docs/APP_LAYER_DESIGN.md)：应用层解耦的维护说明、边界验证或可追溯证据。
-- [docs/APP_LAYER_PREFLIGHT.md](../docs/APP_LAYER_PREFLIGHT.md)：应用层解耦的维护说明、边界验证或可追溯证据。
-- [docs/APP_LAYER_PREFLIGHT_EVIDENCE.txt](../docs/APP_LAYER_PREFLIGHT_EVIDENCE.txt)：应用层解耦的维护说明、边界验证或可追溯证据。
-- [docs/APP_LAYER_PREFLIGHT_INVENTORY.md](../docs/APP_LAYER_PREFLIGHT_INVENTORY.md)：应用层解耦的维护说明、边界验证或可追溯证据。
-- [docs/APP_LAYER_RESULT.md](../docs/APP_LAYER_RESULT.md)：应用层解耦的维护说明、边界验证或可追溯证据。
-- [docs/APP_LAYER_VERIFICATION.txt](../docs/APP_LAYER_VERIFICATION.txt)：应用层解耦的维护说明、边界验证或可追溯证据。
 - [tests/tools/test_app_contract.py](../tests/tools/test_app_contract.py)：应用层解耦的维护说明、边界验证或可追溯证据。
 - [tools/ci_release.py](../tools/ci_release.py)：验证真实发行包摘要与解包启动。
 
-- [docs/TEST_LAYOUT.md](../docs/TEST_LAYOUT.md)：根 tests 分类布局、迁移映射、防遗漏门禁与 launcher 分层覆盖。
-- [docs/TEST_LAYOUT_VERIFICATION.txt](../docs/TEST_LAYOUT_VERIFICATION.txt)：测试迁移的命令、原始输出及退出码。
+- [docs/TEST_LAYOUT.md](../docs/TEST_LAYOUT.md)：根 tests 分类布局、防遗漏门禁与 CI 职责。
 
 - [tools/check_app_tests.py](../tools/check_app_tests.py)：CI 复制 app 与 tests/app 的独立运行门禁，拒绝旧布局、基座依赖和缺基座跳过。
 
