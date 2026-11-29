@@ -1,78 +1,216 @@
-builder 改名实跑；旧接口负例原文在 .tmp/builder-rename/REPORT.md，历史原文见 423c357。
+当前验证：移除未知表专用守卫；其他行为不变。旧表对照原文见 .tmp/remove-guard/REPORT.md。
 
-$ $PY -m pytest -q -rs --basetemp=.tmp/builder-rename/unit
+$ /home/agent/shared_workspace/pc/py_upper/.tmp/builder-rename/host-python/bin/python3 -m pytest -q -rs
 ........................................................................ [ 13%]
 ........................................................................ [ 27%]
-........................ss........................................ss.... [ 41%]
+........................ss.......................................ss..... [ 41%]
 ........................................................................ [ 55%]
 ........................................................................ [ 69%]
-........................................................................ [ 82%]
+........................................................................ [ 83%]
 ........................................................................ [ 96%]
-.................                                                        [100%]
+................                                                         [100%]
 =========================== short test summary info ============================
 SKIPPED [1] tests/tools/test_build_tool_compat.py:2008: the auto-link pragma belongs to the Windows pyconfig.h
 SKIPPED [1] tests/tools/test_build_tool_compat.py:2065: handle inheritance for GUI-subsystem children belongs to Windows
 SKIPPED [1] tests/tools/test_e2e_local.py:484: set BUILDER_E2E=1 to run the full local build E2E
 SKIPPED [1] tests/tools/test_e2e_local.py:523: set BUILDER_E2E=1 to run the full local build E2E
-517 passed, 4 skipped in 32.20s
+516 passed, 4 skipped in 22.28s
 
 exit=0
 
-$ $PY -m pytest -q -rs
-........................................................................ [ 13%]
-........................................................................ [ 27%]
-........................ss........................................ss.... [ 41%]
-........................................................................ [ 55%]
-........................................................................ [ 69%]
-........................................................................ [ 82%]
-........................................................................ [ 96%]
-.................                                                        [100%]
-=========================== short test summary info ============================
-SKIPPED [1] tests/tools/test_build_tool_compat.py:2008: the auto-link pragma belongs to the Windows pyconfig.h
-SKIPPED [1] tests/tools/test_build_tool_compat.py:2065: handle inheritance for GUI-subsystem children belongs to Windows
-SKIPPED [1] tests/tools/test_e2e_local.py:484: set BUILDER_E2E=1 to run the full local build E2E
-SKIPPED [1] tests/tools/test_e2e_local.py:523: set BUILDER_E2E=1 to run the full local build E2E
-517 passed, 4 skipped in 23.63s
-
-exit=0
-
-$ $PY -m pytest tests/app -q
+$ /home/agent/shared_workspace/pc/py_upper/.tmp/builder-rename/host-python/bin/python3 -m pytest tests/app -q
 ..............................................................           [100%]
-62 passed in 0.57s
+62 passed in 0.59s
 
 exit=0
 
-$ $PY -m pytest tests/tools -q -rs
+$ /home/agent/shared_workspace/pc/py_upper/.tmp/builder-rename/host-python/bin/python3 -m pytest tests/tools -q -rs
 ........................................................................ [ 15%]
 ..................................ss.................................... [ 31%]
-....ss.................................................................. [ 47%]
+...ss................................................................... [ 47%]
 ........................................................................ [ 62%]
 ........................................................................ [ 78%]
 ........................................................................ [ 94%]
-...........................                                              [100%]
+..........................                                               [100%]
 =========================== short test summary info ============================
 SKIPPED [1] tests/tools/test_build_tool_compat.py:2008: the auto-link pragma belongs to the Windows pyconfig.h
 SKIPPED [1] tests/tools/test_build_tool_compat.py:2065: handle inheritance for GUI-subsystem children belongs to Windows
 SKIPPED [1] tests/tools/test_e2e_local.py:484: set BUILDER_E2E=1 to run the full local build E2E
 SKIPPED [1] tests/tools/test_e2e_local.py:523: set BUILDER_E2E=1 to run the full local build E2E
-455 passed, 4 skipped in 24.48s
+454 passed, 4 skipped in 20.51s
 
 exit=0
 
-$ $PY tools/check_app_tests.py
+$ /home/agent/shared_workspace/pc/py_upper/.tmp/builder-rename/host-python/bin/python3 tools/check_app_tests.py
 ..............................................................           [100%]
-62 passed in 0.68s
+62 passed in 0.55s
 app-only: passed=62, skipped=0, errors=0, failures=0, forbidden_skip=False
 
 exit=0
 
-$ BUILDER_E2E=1 $PY -m pytest tests/tools/test_e2e_local.py -q
+$ /home/agent/shared_workspace/pc/py_upper/.tmp/builder-rename/host-python/bin/python3 -m pytest tests/tools/test_e2e_local.py -q
 ...                                                                      [100%]
-3 passed in 122.60s (0:02:02)
+3 passed in 108.26s (0:01:48)
 
 exit=0
 
-$ BUILDER_HEADLESS=1 BUILDER_NO_DIALOG=1 $PY tools/build.py --run
+$ /home/agent/shared_workspace/pc/py_upper/.tmp/builder-rename/host-python/bin/python3 tools/check_comments.py
+检查 146 个跟踪文件，发现 0 个问题
+
+exit=0
+
+$ /home/agent/shared_workspace/pc/py_upper/.tmp/builder-rename/host-python/bin/python3 tools/build.py --verify
+PASS staging
+PASS application site-packages
+PASS runtime manifest format=4
+PASS entry module Cythonized: main
+PASS encrypted egg builder.dat
+PASS encrypted egg authenticated
+PASS encrypted egg members=9
+PASS egg manifest covers every member
+PASS egg manifest digests are SHA-256
+PASS egg merged bundle _all
+PASS merged bundle not loose _all
+PASS merged bundle stored builder_bundles/builder__all.cpython-313-aarch64-linux-gnu.so
+PASS arch bundle builder_bundles/builder__all.cpython-313-aarch64-linux-gnu.so=arm64
+PASS merged bundle modules _all=17
+PASS source removed application
+PASS no per-module extension application
+PASS source removed main
+PASS no per-module extension main
+PASS egg package marker mvvm
+PASS package marker not loose mvvm
+PASS package marker not compiled mvvm
+PASS source removed mvvm.async_lifecycle
+PASS no per-module extension mvvm.async_lifecycle
+PASS egg package marker mvvm.core
+PASS package marker not loose mvvm.core
+PASS package marker not compiled mvvm.core
+PASS source removed mvvm.core.base_view_model
+PASS no per-module extension mvvm.core.base_view_model
+PASS source removed mvvm.core.command
+PASS no per-module extension mvvm.core.command
+PASS source removed mvvm.core.observable
+PASS no per-module extension mvvm.core.observable
+PASS egg package marker mvvm.models
+PASS package marker not loose mvvm.models
+PASS package marker not compiled mvvm.models
+PASS source removed mvvm.models.about_model
+PASS no per-module extension mvvm.models.about_model
+PASS source removed mvvm.models.base_model
+PASS no per-module extension mvvm.models.base_model
+PASS source removed mvvm.mvvm_application
+PASS no per-module extension mvvm.mvvm_application
+PASS source removed mvvm.mvvm_bootstrap
+PASS no per-module extension mvvm.mvvm_bootstrap
+PASS egg package marker mvvm.services
+PASS package marker not loose mvvm.services
+PASS package marker not compiled mvvm.services
+PASS source removed mvvm.services.greeting
+PASS no per-module extension mvvm.services.greeting
+PASS egg package marker mvvm.view_models
+PASS package marker not loose mvvm.view_models
+PASS package marker not compiled mvvm.view_models
+PASS source removed mvvm.view_models.main_vm
+PASS no per-module extension mvvm.view_models.main_vm
+PASS egg package marker mvvm.views
+PASS package marker not loose mvvm.views
+PASS package marker not compiled mvvm.views
+PASS source removed mvvm.views.about_window
+PASS no per-module extension mvvm.views.about_window
+PASS source removed mvvm.views.base_view
+PASS no per-module extension mvvm.views.base_view
+PASS source removed mvvm.views.main_window
+PASS no per-module extension mvvm.views.main_window
+PASS egg package marker utils
+PASS package marker not loose utils
+PASS package marker not compiled utils
+PASS source removed utils.paths
+PASS no per-module extension utils.paths
+PASS source removed utils.qt_compat
+PASS no per-module extension utils.qt_compat
+PASS no generated source/cache files in site-packages
+PASS third-party wheel manifest
+PASS third-party requirements match
+PASS third-party direct imports recorded
+PASS package
+PASS launcher
+PASS no entry sidecar next to the launcher
+PASS embedded entry main
+PASS embedded egg loader
+PASS egg key not stored as plain hex
+PASS runtime pip/ensurepip removed
+PASS launcher arch=arm64
+PASS packaged egg authenticated
+PASS packaged egg members=9
+PASS egg manifest covers every member
+PASS egg manifest digests are SHA-256
+PASS packaged egg merged bundle _all
+PASS packaged merged bundle not loose _all
+PASS merged bundle stored builder_bundles/builder__all.cpython-313-aarch64-linux-gnu.so
+PASS arch bundle builder_bundles/builder__all.cpython-313-aarch64-linux-gnu.so=arm64
+PASS packaged merged bundle modules _all=17
+PASS packaged source removed application
+PASS packaged no per-module extension application
+PASS packaged source removed main
+PASS packaged no per-module extension main
+PASS packaged egg package marker mvvm
+PASS packaged package marker not loose mvvm
+PASS packaged package marker not compiled mvvm
+PASS packaged source removed mvvm.async_lifecycle
+PASS packaged no per-module extension mvvm.async_lifecycle
+PASS packaged egg package marker mvvm.core
+PASS packaged package marker not loose mvvm.core
+PASS packaged package marker not compiled mvvm.core
+PASS packaged source removed mvvm.core.base_view_model
+PASS packaged no per-module extension mvvm.core.base_view_model
+PASS packaged source removed mvvm.core.command
+PASS packaged no per-module extension mvvm.core.command
+PASS packaged source removed mvvm.core.observable
+PASS packaged no per-module extension mvvm.core.observable
+PASS packaged egg package marker mvvm.models
+PASS packaged package marker not loose mvvm.models
+PASS packaged package marker not compiled mvvm.models
+PASS packaged source removed mvvm.models.about_model
+PASS packaged no per-module extension mvvm.models.about_model
+PASS packaged source removed mvvm.models.base_model
+PASS packaged no per-module extension mvvm.models.base_model
+PASS packaged source removed mvvm.mvvm_application
+PASS packaged no per-module extension mvvm.mvvm_application
+PASS packaged source removed mvvm.mvvm_bootstrap
+PASS packaged no per-module extension mvvm.mvvm_bootstrap
+PASS packaged egg package marker mvvm.services
+PASS packaged package marker not loose mvvm.services
+PASS packaged package marker not compiled mvvm.services
+PASS packaged source removed mvvm.services.greeting
+PASS packaged no per-module extension mvvm.services.greeting
+PASS packaged egg package marker mvvm.view_models
+PASS packaged package marker not loose mvvm.view_models
+PASS packaged package marker not compiled mvvm.view_models
+PASS packaged source removed mvvm.view_models.main_vm
+PASS packaged no per-module extension mvvm.view_models.main_vm
+PASS packaged egg package marker mvvm.views
+PASS packaged package marker not loose mvvm.views
+PASS packaged package marker not compiled mvvm.views
+PASS packaged source removed mvvm.views.about_window
+PASS packaged no per-module extension mvvm.views.about_window
+PASS packaged source removed mvvm.views.base_view
+PASS packaged no per-module extension mvvm.views.base_view
+PASS packaged source removed mvvm.views.main_window
+PASS packaged no per-module extension mvvm.views.main_window
+PASS packaged egg package marker utils
+PASS packaged package marker not loose utils
+PASS packaged package marker not compiled utils
+PASS packaged source removed utils.paths
+PASS packaged no per-module extension utils.paths
+PASS packaged source removed utils.qt_compat
+PASS packaged no per-module extension utils.qt_compat
+PASS egg native dependencies portable
+PASS native binaries checked=52
+
+exit=0
+
+$ /home/agent/shared_workspace/pc/py_upper/.tmp/builder-rename/host-python/bin/python3 tools/build.py --run
 [1/6] Runtime + SDK
 [2/6] Third-party dependencies
 + /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m pip download --disable-pip-version-check --only-binary=:all: --prefer-binary --cache-dir /home/agent/shared_workspace/pc/py_upper/.cache/pip --dest /home/agent/shared_workspace/pc/py_upper/build/wheels/linux-arm64 --timeout 120 --retries 10 PySide6==6.12.0
@@ -104,26 +242,8 @@ Successfully downloaded PySide6 PySide6_Addons PySide6_Essentials PySide6_Pdf Py
 Qt pruning: removed 552 file(s) and 39 director(ies), freed 598 MB
 Trim (site-packages): removed 5 file(s) and 0 director(ies), freed 1.8 MB
 Third-party optimization: removed 559 files and 40 directories
-Cython: 17 of 17 module(s) changed
-+ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../build/cache/cython/application.c application.py
-+ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../build/cache/cython/main.c main.py
-+ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../build/cache/cython/mvvm/async_lifecycle.c async_lifecycle.py
-+ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/core/base_view_model.c base_view_model.py
-+ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/core/command.c command.py
-+ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/core/observable.c observable.py
-+ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/models/about_model.c about_model.py
-+ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/models/base_model.c base_model.py
-+ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../build/cache/cython/mvvm/mvvm_application.c mvvm_application.py
-+ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../build/cache/cython/mvvm/mvvm_bootstrap.c mvvm_bootstrap.py
-+ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/services/greeting.c greeting.py
-+ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/view_models/main_vm.c main_vm.py
-+ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/views/about_window.c about_window.py
-+ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/views/base_view.c base_view.py
-+ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/views/main_window.c main_window.py
-+ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../build/cache/cython/utils/paths.c paths.py
-+ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../build/cache/cython/utils/qt_compat.c qt_compat.py
-Compile: 1 of 1 merged bundle(s) changed
-+ merged _all (17 module(s)) -> builder_bundles/builder__all.cpython-313-aarch64-linux-gnu.so
+Cython: 17 module(s) up to date
+Compile: 1 merged bundle(s) up to date
 Encrypted egg: 8 application file(s), backend=auto
 Python stage ready: /home/agent/shared_workspace/pc/py_upper/build/staging/linux-arm64/site-packages
 [3/6] Target launcher
@@ -303,7 +423,7 @@ PASS native binaries checked=52
 [6/6] Target runtime smoke
 + /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 /home/agent/shared_workspace/pc/py_upper/build/smoke/linux-arm64/target.py
 SMOKE PASS 1 modules (launcher registers merged bundles)
-+ /home/agent/shared_workspace/pc/py_upper/build/publish/linux-arm64.247556/Upper/Upper [launcher smoke]
++ /home/agent/shared_workspace/pc/py_upper/build/publish/linux-arm64.266809/Upper/Upper [launcher smoke]
 SMOKE PASS launcher
 This plugin does not support propagateSizeHints()
 This plugin does not support raise()
@@ -313,158 +433,7 @@ Application exit code: 0
 
 exit=0
 
-$ $PY tools/build.py --verify
-PASS staging
-PASS application site-packages
-PASS runtime manifest format=4
-PASS entry module Cythonized: main
-PASS encrypted egg builder.dat
-PASS encrypted egg authenticated
-PASS encrypted egg members=9
-PASS egg manifest covers every member
-PASS egg manifest digests are SHA-256
-PASS egg merged bundle _all
-PASS merged bundle not loose _all
-PASS merged bundle stored builder_bundles/builder__all.cpython-313-aarch64-linux-gnu.so
-PASS arch bundle builder_bundles/builder__all.cpython-313-aarch64-linux-gnu.so=arm64
-PASS merged bundle modules _all=17
-PASS source removed application
-PASS no per-module extension application
-PASS source removed main
-PASS no per-module extension main
-PASS egg package marker mvvm
-PASS package marker not loose mvvm
-PASS package marker not compiled mvvm
-PASS source removed mvvm.async_lifecycle
-PASS no per-module extension mvvm.async_lifecycle
-PASS egg package marker mvvm.core
-PASS package marker not loose mvvm.core
-PASS package marker not compiled mvvm.core
-PASS source removed mvvm.core.base_view_model
-PASS no per-module extension mvvm.core.base_view_model
-PASS source removed mvvm.core.command
-PASS no per-module extension mvvm.core.command
-PASS source removed mvvm.core.observable
-PASS no per-module extension mvvm.core.observable
-PASS egg package marker mvvm.models
-PASS package marker not loose mvvm.models
-PASS package marker not compiled mvvm.models
-PASS source removed mvvm.models.about_model
-PASS no per-module extension mvvm.models.about_model
-PASS source removed mvvm.models.base_model
-PASS no per-module extension mvvm.models.base_model
-PASS source removed mvvm.mvvm_application
-PASS no per-module extension mvvm.mvvm_application
-PASS source removed mvvm.mvvm_bootstrap
-PASS no per-module extension mvvm.mvvm_bootstrap
-PASS egg package marker mvvm.services
-PASS package marker not loose mvvm.services
-PASS package marker not compiled mvvm.services
-PASS source removed mvvm.services.greeting
-PASS no per-module extension mvvm.services.greeting
-PASS egg package marker mvvm.view_models
-PASS package marker not loose mvvm.view_models
-PASS package marker not compiled mvvm.view_models
-PASS source removed mvvm.view_models.main_vm
-PASS no per-module extension mvvm.view_models.main_vm
-PASS egg package marker mvvm.views
-PASS package marker not loose mvvm.views
-PASS package marker not compiled mvvm.views
-PASS source removed mvvm.views.about_window
-PASS no per-module extension mvvm.views.about_window
-PASS source removed mvvm.views.base_view
-PASS no per-module extension mvvm.views.base_view
-PASS source removed mvvm.views.main_window
-PASS no per-module extension mvvm.views.main_window
-PASS egg package marker utils
-PASS package marker not loose utils
-PASS package marker not compiled utils
-PASS source removed utils.paths
-PASS no per-module extension utils.paths
-PASS source removed utils.qt_compat
-PASS no per-module extension utils.qt_compat
-PASS no generated source/cache files in site-packages
-PASS third-party wheel manifest
-PASS third-party requirements match
-PASS third-party direct imports recorded
-PASS package
-PASS launcher
-PASS no entry sidecar next to the launcher
-PASS embedded entry main
-PASS embedded egg loader
-PASS egg key not stored as plain hex
-PASS runtime pip/ensurepip removed
-PASS launcher arch=arm64
-PASS packaged egg authenticated
-PASS packaged egg members=9
-PASS egg manifest covers every member
-PASS egg manifest digests are SHA-256
-PASS packaged egg merged bundle _all
-PASS packaged merged bundle not loose _all
-PASS merged bundle stored builder_bundles/builder__all.cpython-313-aarch64-linux-gnu.so
-PASS arch bundle builder_bundles/builder__all.cpython-313-aarch64-linux-gnu.so=arm64
-PASS packaged merged bundle modules _all=17
-PASS packaged source removed application
-PASS packaged no per-module extension application
-PASS packaged source removed main
-PASS packaged no per-module extension main
-PASS packaged egg package marker mvvm
-PASS packaged package marker not loose mvvm
-PASS packaged package marker not compiled mvvm
-PASS packaged source removed mvvm.async_lifecycle
-PASS packaged no per-module extension mvvm.async_lifecycle
-PASS packaged egg package marker mvvm.core
-PASS packaged package marker not loose mvvm.core
-PASS packaged package marker not compiled mvvm.core
-PASS packaged source removed mvvm.core.base_view_model
-PASS packaged no per-module extension mvvm.core.base_view_model
-PASS packaged source removed mvvm.core.command
-PASS packaged no per-module extension mvvm.core.command
-PASS packaged source removed mvvm.core.observable
-PASS packaged no per-module extension mvvm.core.observable
-PASS packaged egg package marker mvvm.models
-PASS packaged package marker not loose mvvm.models
-PASS packaged package marker not compiled mvvm.models
-PASS packaged source removed mvvm.models.about_model
-PASS packaged no per-module extension mvvm.models.about_model
-PASS packaged source removed mvvm.models.base_model
-PASS packaged no per-module extension mvvm.models.base_model
-PASS packaged source removed mvvm.mvvm_application
-PASS packaged no per-module extension mvvm.mvvm_application
-PASS packaged source removed mvvm.mvvm_bootstrap
-PASS packaged no per-module extension mvvm.mvvm_bootstrap
-PASS packaged egg package marker mvvm.services
-PASS packaged package marker not loose mvvm.services
-PASS packaged package marker not compiled mvvm.services
-PASS packaged source removed mvvm.services.greeting
-PASS packaged no per-module extension mvvm.services.greeting
-PASS packaged egg package marker mvvm.view_models
-PASS packaged package marker not loose mvvm.view_models
-PASS packaged package marker not compiled mvvm.view_models
-PASS packaged source removed mvvm.view_models.main_vm
-PASS packaged no per-module extension mvvm.view_models.main_vm
-PASS packaged egg package marker mvvm.views
-PASS packaged package marker not loose mvvm.views
-PASS packaged package marker not compiled mvvm.views
-PASS packaged source removed mvvm.views.about_window
-PASS packaged no per-module extension mvvm.views.about_window
-PASS packaged source removed mvvm.views.base_view
-PASS packaged no per-module extension mvvm.views.base_view
-PASS packaged source removed mvvm.views.main_window
-PASS packaged no per-module extension mvvm.views.main_window
-PASS packaged egg package marker utils
-PASS packaged package marker not loose utils
-PASS packaged package marker not compiled utils
-PASS packaged source removed utils.paths
-PASS packaged no per-module extension utils.paths
-PASS packaged source removed utils.qt_compat
-PASS packaged no per-module extension utils.qt_compat
-PASS egg native dependencies portable
-PASS native binaries checked=52
-
-exit=0
-
-$ $PY tools/check_comments.py
-检查 146 个跟踪文件，发现 0 个问题
+$ /home/agent/shared_workspace/pc/py_upper/dist/Upper/Upper
+SMOKE PASS launcher
 
 exit=0

@@ -67,3 +67,5 @@ BUILDER_E2E=1 python -m pytest tests/tools/test_e2e_local.py -q
 `tests/app` 不导入构建器，单独运行 `python -m pytest tests/app`；完整基座回归运行根目录 `python -m pytest`。资源放 `app/resources`，运行时通过 `BUILDER_HOME`、`BUILDER_APP_NAME` 接收 launcher 信息；不要从应用导入 `tools/builder`。边界细节见 [解耦设计](docs/APP_LAYER_DESIGN.md)。
 
 `python tools/build.py --verify` 仅静态检查现有产物；目标 import 与 launcher smoke 属于构建流程，GUI readiness 属于 `--run`。旧命名迁移要求见 [CHANGELOG](CHANGELOG.md)，本地 TOML 与启动/CI 环境需同步手工更新并重建。
+
+构建器只读取 `[tool.builder]`；其他工具表按普通未知 TOML 段忽略，没有专用识别、拒绝或迁移逻辑。缺失的新配置项使用现有默认值，之后仍可能因普通构建前提不满足而失败。

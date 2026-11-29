@@ -86,13 +86,3 @@ def test_import_library_search_skips_stable_abi_only_directory(tmp_path):
     (tmp_path / 'install/libs/python313.lib').touch()
     target = SimpleNamespace(sdk_root=tmp_path, include_dir=tmp_path / 'include', python_major_minor='3.13')
     assert windows_import_library(target) == (target.include_dir, tmp_path / 'install/libs', 'python313')
-
-
-def test_legacy_configuration_is_rejected(tmp_path, monkeypatch):
-    """旧表必须明确失败，不能以默认配置继续构建。"""
-    from builder import config
-    path = tmp_path / "pyproject.toml"
-    path.write_text("[tool." + "app" + "build]\nentry = 'main.py'\n")
-    monkeypatch.setattr(config, "APP_CONFIG", path)
-    with pytest.raises(RuntimeError, match="is no longer supported; migrate to"):
-        config.load_app_config()

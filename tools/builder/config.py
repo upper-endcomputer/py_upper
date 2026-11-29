@@ -37,7 +37,7 @@ def _default_app_dir() -> Path:
         except (OSError, ValueError):
             data = {}
         tool = data.get("tool")
-        if isinstance(tool, dict) and any(isinstance(tool.get(key), dict) for key in ("builder", "app" + "build")):
+        if isinstance(tool, dict) and isinstance(tool.get("builder"), dict):
             return ROOT
     return bundled
 
@@ -264,11 +264,7 @@ def load_app_config() -> dict:
             "and src/."
         )
     with APP_CONFIG.open("rb") as f:
-        data = tomllib.load(f)
-    legacy = "app" + "build"
-    if legacy in data.get("tool", {}):
-        raise RuntimeError(f"[tool.{legacy}] is no longer supported; migrate to [tool.builder]")
-    return data
+        return tomllib.load(f)
 
 
 def builder_config() -> dict:

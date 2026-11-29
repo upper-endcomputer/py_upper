@@ -1,4 +1,4 @@
-当前命名更新：基座包为 tools/builder，启动器测试子目录为 tests/tools/builder；本轮基线 516/4，新增旧配置拒绝测试后 517/4，34 模块。以下覆盖表保留上轮验证边界；本轮命令原文见 TEST_LAYOUT_VERIFICATION.txt。
+当前命名更新：基座包为 tools/builder，启动器测试子目录为 tests/tools/builder；本轮移除旧表拒绝测试，517/4 回到 516/4，34 模块；其他断言不变。以下覆盖表保留上轮验证边界；本轮命令原文见 TEST_LAYOUT_VERIFICATION.txt。
 
 # 根 tests 分类布局与 launcher 验证
 

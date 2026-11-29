@@ -34,3 +34,5 @@
 ## 演练反馈追加阶段 3（实施前记录）
 
 自定义 product/start.py 复刻在旧基线触发 test_source_selection_is_layout_agnostic 对 main 的硬断言；同时复核发现 audit_regressions / optimization_fixes 混有 MVVM 用例。追加阶段：两文件中的应用用例移回 tests/app 独立文件（保留函数和参数化不变），构建器模块发现改用临时 src fixture。全量门禁及 app/base 分开执行验证后单独提交，再恢复演练。旧基线的更名测试失败保留为证据，不改写旧基线代码。
+
+当前配置读取只识别 `tool.builder`；未知工具表直接忽略，没有旧表专用判断、报错或迁移。未配置项按现有默认值执行，普通构建错误仍正常报告。
