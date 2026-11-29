@@ -165,3 +165,4 @@
 - [tests/tools/test_diagnostics.py](../tests/tools/test_diagnostics.py)：无网络重试及脱敏回归。
 - [.coveragerc](../.coveragerc)：主进程与子进程 Python 覆盖采集配置。
 - [tests/tools/test_input_lock_toolchain.py](../tests/tools/test_input_lock_toolchain.py)：输入漂移、工作区互斥、占用等待与离线工具链回归。
+- [docs/benchmarks/startup.py](../docs/benchmarks/startup.py)：无 root 原生产物总时长与源码分阶段启动基线。
