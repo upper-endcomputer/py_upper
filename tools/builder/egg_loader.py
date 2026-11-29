@@ -431,7 +431,9 @@ class EncryptedEggImporter:
                 if os.path.isfile(marker):
                     shutil.rmtree(staging, ignore_errors=True)
                     return
-                if error.errno not in (errno.EEXIST, errno.ENOTEMPTY):
+                directory_collision = error.errno in (errno.EEXIST, errno.ENOTEMPTY) or (
+                    getattr(error, 'winerror', None) == 5 and os.path.isdir(final))
+                if not directory_collision:
                     shutil.rmtree(staging, ignore_errors=True)
                     raise
                 shutil.rmtree(final)
