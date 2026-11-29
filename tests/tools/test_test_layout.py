@@ -67,3 +67,25 @@ def test_ci_aggregate_hashes_real_release_payloads(tmp_path, monkeypatch, damage
     arm = next(t for t in result['targets'] if t['target'] == 'linux-arm64')
     for entry in entries:
         assert dict(entry, path='releases/linux-arm64/' + entry['path']) in arm['files']
+
+
+@pytest.mark.parametrize('full,failed', [(False, None), (True, None), (False, 'quick-tests'), (True, 'native-integration'), (True, 'aggregate-artifacts')])
+def test_ci_required_gate_rejects_missing_validation(monkeypatch, full, failed):
+    """执行统一门禁原码，快速/完整模式均不能将失败依赖洗成成功。"""
+    import json
+    import textwrap
+    workflow = (ROOT / '.github/workflows/validate.yml').read_text(encoding='utf-8')
+    block = workflow.split('      - name: Enforce selected validation contract\n', 1)[1]
+    code = textwrap.dedent(block.split('        run: |\n', 1)[1])
+    results = {name: {'result': 'success'} for name in ('scope', 'build-tool-compat', 'quick-tests')}
+    results['scope']['outputs'] = {'full': str(full).lower()}
+    for name in ('native-integration', 'aggregate-artifacts'):
+        results[name] = {'result': 'success' if full else 'skipped'}
+    if failed:
+        results[failed]['result'] = 'failure'
+    monkeypatch.setenv('RESULTS', json.dumps(results))
+    if failed:
+        with pytest.raises(AssertionError):
+            exec(compile(code, 'required-gate', 'exec'), {})
+    else:
+        exec(compile(code, 'required-gate', 'exec'), {})
