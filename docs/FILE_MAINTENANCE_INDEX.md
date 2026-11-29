@@ -133,9 +133,18 @@
 | [tools/check_comments.py](../tools/check_comments.py) | 只读检查代码中文说明与索引覆盖；不能替代语义审查。 | 文件内说明 |
 | [tests/tools/test_cli_lock_help.py](../tests/tools/test_cli_lock_help.py) | 验证构建占锁时帮助查询仍可用。 | 文件内说明 |
 
-## 应用层解耦补充
+## 应用层解耦与发行验证补充
 
-- `tests/conftest.py`：仅设置基座工具导入路径。
-- `tests/tools/test_app_contract.py`：应用声明与基座的集成契约。
-- `app/tests/test_audit_regressions_app.py`、`app/tests/test_optimization_fixes_app.py`：从混合回归中拆出的应用用例。
-- `docs/APP_LAYER_RESULT.md`：阶段提交、用例变化与合成演练证据。
+- [app/tests/test_audit_regressions_app.py](../app/tests/test_audit_regressions_app.py)：应用层解耦的维护说明、边界验证或可追溯证据。
+- [app/tests/test_optimization_fixes_app.py](../app/tests/test_optimization_fixes_app.py)：应用层解耦的维护说明、边界验证或可追溯证据。
+- [docs/APP_LAYER_AUDIT.md](../docs/APP_LAYER_AUDIT.md)：应用层解耦的维护说明、边界验证或可追溯证据。
+- [docs/APP_LAYER_DEPENDENCY_REFS.txt](../docs/APP_LAYER_DEPENDENCY_REFS.txt)：应用层解耦的维护说明、边界验证或可追溯证据。
+- [docs/APP_LAYER_DESIGN.md](../docs/APP_LAYER_DESIGN.md)：应用层解耦的维护说明、边界验证或可追溯证据。
+- [docs/APP_LAYER_PREFLIGHT.md](../docs/APP_LAYER_PREFLIGHT.md)：应用层解耦的维护说明、边界验证或可追溯证据。
+- [docs/APP_LAYER_PREFLIGHT_EVIDENCE.txt](../docs/APP_LAYER_PREFLIGHT_EVIDENCE.txt)：应用层解耦的维护说明、边界验证或可追溯证据。
+- [docs/APP_LAYER_PREFLIGHT_INVENTORY.md](../docs/APP_LAYER_PREFLIGHT_INVENTORY.md)：应用层解耦的维护说明、边界验证或可追溯证据。
+- [docs/APP_LAYER_RESULT.md](../docs/APP_LAYER_RESULT.md)：应用层解耦的维护说明、边界验证或可追溯证据。
+- [docs/APP_LAYER_VERIFICATION.txt](../docs/APP_LAYER_VERIFICATION.txt)：应用层解耦的维护说明、边界验证或可追溯证据。
+- [tests/conftest.py](../tests/conftest.py)：应用层解耦的维护说明、边界验证或可追溯证据。
+- [tests/tools/test_app_contract.py](../tests/tools/test_app_contract.py)：应用层解耦的维护说明、边界验证或可追溯证据。
+- [tools/ci_release.py](../tools/ci_release.py)：验证真实发行包摘要与解包启动。

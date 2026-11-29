@@ -1,3 +1,4 @@
+# 中文维护说明：验证应用边界及测试归属，保持应用与构建器导入隔离。
 """Application regressions extracted without changing assertions."""
 import asyncio
 from types import SimpleNamespace
