@@ -17,7 +17,7 @@ from .config import (
     staging_dir, target_extension_suffix, target_runtime_dir,
 )
 from .egg import (
-    EGG_DIR, EGG_NAME, egg_config, egg_loader_source, open_egg_archive, read_egg_meta,
+    EGG_DIR, EGG_NAME, EggConfig, egg_config, egg_loader_source, open_egg_archive, read_egg_meta,
 )
 from .egg_loader import MANIFEST_NAME, _safe_member
 from .manifest import read_manifest, validate_manifest

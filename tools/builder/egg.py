@@ -40,7 +40,6 @@ from .fs import unlink_missing
 import hashlib
 import io
 import json
-import os
 import re
 import shutil
 import zipfile
@@ -51,7 +50,7 @@ from .config import (
     APP, BUILD, BUNDLE_DIR, Target, builder_config, resolve_target_python,
 )
 from .egg_loader import (
-    BACKENDS, MAGIC2, MANIFEST_NAME, SALT_SIZE, TAG_SIZE, egg_tag,
+    BACKENDS, MAGIC2, MANIFEST_NAME, SALT_SIZE, egg_tag,
     keystream_xor,
 )
 

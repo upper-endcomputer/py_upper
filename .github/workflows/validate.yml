@@ -32,6 +32,11 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      # 仅 scope 执行一次；Ruff 是开发二进制，不进入应用依赖或目标解释器。
+      - name: Minimal syntax and undefined-name lint
+        run: |
+          python -m pip install ruff==0.17.6
+          ruff check --isolated --select E9,F app/src tools tests conftest.py
       - id: scope
         shell: python
         env:

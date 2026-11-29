@@ -589,7 +589,7 @@ def test_windows_extensions_are_named_for_the_target_not_the_build_host(tmp_path
 
 def test_source_selection_is_layout_agnostic(tmp_path, monkeypatch):
     """验证模块发现支持包和普通模块，并正确处理包初始化文件。"""
-    from builder.application_build import APP, extension_name, module_name, selected_sources
+    from builder.application_build import extension_name, module_name, selected_sources
 
     from builder import application_build
 

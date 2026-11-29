@@ -4,7 +4,6 @@
 # 维护索引：docs/FILE_MAINTENANCE_INDEX.md
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 import plistlib
-from pathlib import Path
 
 import pytest
 from builder import package, application_build

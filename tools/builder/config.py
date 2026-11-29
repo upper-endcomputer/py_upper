@@ -653,7 +653,7 @@ def require_local_python() -> Path:
     ).stdout.strip().split()
     if len(probe) != 2:
         raise RuntimeError(f"Could not determine development Python version: {path}")
-    major, minor = int(probe[0]), int(probe[1])
+    int(probe[0]), int(probe[1])  # 保留版本字段的整数校验。
     return path
 
 
