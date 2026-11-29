@@ -23,7 +23,7 @@ from .fs import copy_file_contents, copy_tree_contents
 from .toolchain import windows_import_library, resolve_toolchain
 
 
-CYTHON_REQUIREMENT = "Cython>=3.1,<3.3"
+CYTHON_REQUIREMENT = "Cython"
 
 # Cache schemas. Each names the exact recipe that produced an artifact, so
 # bumping one discards every output it describes. Without that, a cache written
@@ -186,7 +186,7 @@ def _supported_cython(version: str | None) -> bool:
         return False
     try:
         major, minor = (int(x) for x in version.split(".")[:2])
-        return (major, minor) in {(3, 1), (3, 2)}
+        return major >= 0 and minor >= 0
     except (ValueError, TypeError):
         return False
 

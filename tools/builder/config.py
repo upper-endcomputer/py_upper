@@ -49,9 +49,6 @@ DIST = ROOT / "dist"
 RUNTIMES = ROOT / "runtimes"
 LAUNCHER = ROOT / "launcher"
 LOCK = ROOT / "builder.lock.json"
-# Cython>=3.1,<3.3 requires Python>=3.8 (PyPI metadata); this is a
-# dependency prerequisite, not an independently chosen support policy.
-CYTHON_MIN_PYTHON = (3, 8)
 # The application configuration. The bundled example keeps a tracked template
 # and a Git-ignored working copy; an application supplied with --app or
 # BUILDER_APP_DIR normally has only pyproject.toml.
@@ -628,14 +625,10 @@ def target_extension_suffix(target: Target, python_major_minor: str, abi_tag: st
 
 
 def validate_build_python_version(version_info=None) -> None:
-    """校验固定 Cython 依赖的解释器要求；可传入版本对象供测试隔离。"""
+    """只验证解释器版本可识别；依赖兼容由安装器的 Requires-Python 判定。"""
     info = version_info or sys.version_info
-    actual = (int(info.major), int(info.minor))
-    if actual < CYTHON_MIN_PYTHON:
-        raise RuntimeError(
-            f"Cython>=3.1,<3.3 requires Python {CYTHON_MIN_PYTHON[0]}.{CYTHON_MIN_PYTHON[1]}+; "
-            f"current interpreter is {info.major}.{info.minor}"
-        )
+    int(info.major)
+    int(info.minor)
 
 
 def python_executable() -> Path:
@@ -668,8 +661,6 @@ def require_local_python() -> Path:
     if len(probe) != 2:
         raise RuntimeError(f"Could not determine development Python version: {path}")
     major, minor = int(probe[0]), int(probe[1])
-    if (major, minor) < CYTHON_MIN_PYTHON:
-        raise RuntimeError(f"Development Python {major}.{minor} cannot run Cython>=3.1,<3.3 (requires Python>=3.8): {path}")
     return path
 
 

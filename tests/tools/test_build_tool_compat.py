@@ -21,8 +21,10 @@ def test_build_python_minimum_and_toml_compatibility():
     from builder.config import validate_build_python_version
 
     validate_build_python_version(type("V", (), {"major": 3, "minor": 8})())
-    with pytest.raises(RuntimeError, match=r"Cython>=3.1,<3.3 requires Python 3.8"):
-        validate_build_python_version(type("V", (), {"major": 3, "minor": 7})())
+    for minor in (7, 8, 16, 99):
+        validate_build_python_version(type("V", (), {"major": 3, "minor": minor})())
+    import builder.config as config
+    assert not hasattr(config, "CYTHON_MIN_PYTHON")
     data = tomllib.loads('[tool.builder]\nentry = "main.py"\n')
     assert data["tool"]["builder"]["entry"] == "main.py"
 
@@ -325,27 +327,14 @@ def _workflow_triggers(text: str) -> dict[str, list[str] | None]:
     return triggers
 
 
-def test_ci_triggers_are_scoped_to_develop():
-    """验证 CI 自动触发仅限 develop 的推送和拉取请求，并允许手动执行。
+def test_ci_triggers_are_unfiltered():
+    """精确验证所有push/PR不设分支和tag过滤，完整验证仍有手动与定时入口。"""
+    import yaml
+    data = yaml.safe_load(VALIDATION_WORKFLOW.read_text(encoding="utf-8"))
+    triggers = data.get("on", data.get(True))
+    assert triggers == {"push": None, "pull_request": None,
+                        "workflow_dispatch": None, "schedule": [{"cron": "23 2 * * *"}]}
 
-    Only develop runs the matrix, and it runs it on the way in.
-
-    Development happens on feature_* / fix_* branches cut from develop and
-    merged back after self-testing; their intermediate commits are not
-    deliverable. A bare ``push:`` runs all fifteen jobs on every one of them.
-    ``pull_request`` is kept because the review request aimed at develop is part
-    of the merge, and it filters on the base branch.
-    """
-    triggers = _workflow_triggers(VALIDATION_WORKFLOW.read_text(encoding="utf-8"))
-    assert triggers["push"] == ["develop"]
-    assert triggers["pull_request"] == ["develop"]
-    # Manual re-runs stay available on any ref so a failing job can be
-    # reproduced without pushing an empty commit.
-    assert triggers["workflow_dispatch"] is None
-    assert set(triggers) == {"push", "pull_request", "workflow_dispatch", "schedule"}
-    text = VALIDATION_WORKFLOW.read_text(encoding="utf-8")
-    assert "    tags: ['v*']" in text
-    assert "    - cron: '23 2 * * *'" in text
 
 
 def test_ci_builds_the_oldest_supported_windows_runtime():
@@ -364,7 +353,7 @@ def test_ci_builds_the_oldest_supported_windows_runtime():
             runtime-python: '3.8.10'
             run: true""" in text
     assert "BUILDER_CI_RUNTIME_PYTHON: ${{ matrix.runtime-python || env.PYTHON_STABLE }}" in text
-    assert "dependencies: '[\"PySide2==5.15.2.1\"]'" in text
+    assert "dependencies: '[\"PySide2\"]'" in text
     assert "artifact: py38-compat-windows-x86_64" in text
 
 
@@ -745,7 +734,13 @@ def test_cython_supported_versions():
 
     assert _supported_cython("3.1.6")
     assert _supported_cython("3.2.4")
-    assert not _supported_cython("3.0.12")
+    assert _supported_cython("3.0.12")
+    assert _supported_cython("3.3.2")
+    assert _supported_cython("99.0.0a1")
+    assert not _supported_cython(None)
+    assert not _supported_cython("invalid")
+    from builder.application_build import CYTHON_REQUIREMENT
+    assert CYTHON_REQUIREMENT == "Cython"
 
 
 def test_supported_host_cython_ignores_stale_cache(monkeypatch, tmp_path):
@@ -790,7 +785,7 @@ def test_supported_cached_cython_is_added_once(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("existing_cache", [False, True])
-@pytest.mark.parametrize("installed_version", ["3.2.4", "3.0.12"])
+@pytest.mark.parametrize("installed_version", ["3.3.2", None])
 def test_cython_bootstrap_replaces_cache_and_checks_result(
     monkeypatch, tmp_path, existing_cache, installed_version,
 ):
@@ -808,12 +803,12 @@ def test_cython_bootstrap_replaces_cache_and_checks_result(
     def version(host, env):
         """根据是否执行安装返回前后版本，检查再次探测行为。"""
         probes.append(env.copy())
-        return installed_version if commands else "3.0.12"
+        return installed_version if commands else None
 
     monkeypatch.setattr(application_build, "_cython_version", version)
     monkeypatch.setattr(application_build, "_run", lambda cmd: commands.append(cmd))
     monkeypatch.setattr(application_build, "pip_transfer_args", lambda: [])
-    if installed_version == "3.0.12":
+    if installed_version is None:
         with pytest.raises(RuntimeError, match="Unable to bootstrap"):
             application_build._cython_env(Path("python"))
     else:

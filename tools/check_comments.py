@@ -11,7 +11,7 @@ import tokenize
 def main():
     """检查 Git 跟踪文件；缺少中文注释或索引条目时返回非零。"""
     root = Path(__file__).resolve().parents[1]
-    files = subprocess.check_output(['git', 'ls-files', '-z'], cwd=root).decode().split('\0')
+    files = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=root).decode().split('\0')
     index = (root / 'docs/FILE_MAINTENANCE_INDEX.md').read_text(encoding='utf-8')
     errors = []
     count = 0

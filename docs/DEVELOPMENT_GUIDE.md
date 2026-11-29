@@ -1024,3 +1024,10 @@ Python 新版本接入：从 [actions/python-versions 稳定版清单](https://r
 | Pending 队列 | 同一 concurrency group 的 `queue: max` 最多 100 个 pending；满后平台会取消新增排队运行 |
 
 上述两项支持决定已落实，不再作为待用户决定事项；既有 Windows Py3.8/PySide2 与 x86 工具链专项继续保留。
+
+
+### 第9轮策略变更（验收中）
+
+取消项目的分支/tag/路径触发过滤，push/PR均进入完整验证；取消串行concurrency group，使用GitHub账户并发配额。依赖声明不再钉住pip、pytest、Cython、tomli及CI应用依赖版本，解析器仍须遵守包的Requires-Python和wheel平台标签。旧的“固定Cython区间、不追Python3.7、仅稳定版本”政策由本轮新要求替代。
+
+官方清单存在Ubuntu22.04的Python3.7与3.16.0-alpha.2安装包，本轮加入强制测试，不代表已通过。既有3.8–3.15.2腿保留；所有版本仍跑完整tests和应用副本，失败不得skip或允许失败。Qt6当前上游Requires-Python仍为>=3.10,<3.16，默认GUI目标暂为可解析的3.15.2；这是依赖兼容范围，不代表宿主测试上界。最终成功或阻塞以本轮CI证据为准。
