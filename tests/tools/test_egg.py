@@ -381,7 +381,8 @@ def test_embedded_egg_loader_import_does_not_load_importlib_resources():
         [sys.executable, "-IS", "-c",
          "import sys; exec(compile(sys.stdin.read(), '<egg loader>', 'exec')); "
          "assert 'importlib.abc' not in sys.modules; "
-         "assert 'importlib.resources' not in sys.modules"],
+         "assert 'importlib.resources' not in sys.modules; "
+         "assert 'zipfile' not in sys.modules"],
         input=egg_loader_source(), capture_output=True, text=True, timeout=10,
     )
     assert result.returncode == 0, result.stderr

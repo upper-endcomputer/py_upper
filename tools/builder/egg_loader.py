@@ -50,7 +50,6 @@ import os
 import shutil
 import sys
 import threading
-import zipfile
 
 MAGIC2 = b'WBEGG02!'
 SALT_SIZE = 16
@@ -315,6 +314,8 @@ def _install_builtin_submodule_finder():
 class EncryptedEggImporter:
     # 验证归档清单并选择加载后端；可接收 launcher 已认证的 payload 以避免重复解密。
     def __init__(self, egg_path, key, backend='auto', *, _opened_egg=None):
+        # 旧版 zipfile 也会导入 importlib.util；初始化归档时才加载。
+        import zipfile
         backend = str(backend or 'auto').strip().lower()
         if backend not in BACKENDS:
             raise ValueError('egg backend must be one of: ' + ', '.join(BACKENDS))

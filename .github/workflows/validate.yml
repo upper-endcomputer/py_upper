@@ -91,6 +91,7 @@ jobs:
       - name: Run full Python version tests
         shell: bash
         run: |
+          # 每个版本跑完整测试树，旧版导入链/标准库差异不能只靠配置 smoke 覆盖。
           # setuptools is a real build dependency here: the Windows target
           # extensions are compiled by the setuptools driver the build writes,
           # and test_build_tool_compat exercises that driver directly. CPython
