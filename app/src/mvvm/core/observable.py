@@ -5,6 +5,8 @@ Observable property system for MVVM
 支持属性变化通知和数据绑定
 """
 
+from utils.diagnostics import report_exception
+
 from typing import Any, Callable, Optional, List, TypeVar, Generic
 
 
@@ -62,7 +64,7 @@ class ObservableProperty(Generic[T]):
             try:
                 listener(event)
             except Exception as e:
-                print(f"Error in property changed listener: {e}")
+                report_exception("Error in property changed listener", e)
     
     def subscribe(self, callback: Callable[[PropertyChangedEvent], None]) -> Callable[[], None]:
         """

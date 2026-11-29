@@ -731,30 +731,6 @@ def _find_target_include(sdk_root: Path) -> Path:
     raise RuntimeError(f"Target Python include directory not found under {sdk_root}")
 
 
-def resolve_target_python(target: Target) -> TargetPython:
-    """准备 SDK 并解析目标编译输入；校验目标版本后生成 ABI 和扩展后缀。"""
-    from .runtime import ensure_sdk, sdk_info
-
-    spec = runtime_spec(target)
-    ensure_sdk(target)
-    info = sdk_info(target)
-    # Both providers name this key the same way, so neither can hand back its
-    # release runtime where the compiler expects the SDK.
-    sdk_root = Path(str(info.get("sdk_root") or spec.sdk_root)).resolve()
-    executable = Path(str(info.get("python_executable") or ""))
-    if not executable.exists():
-        executable = _find_target_executable(spec.root, target)
-    include = Path(str(info.get("include_dir") or ""))
-    if not include.exists():
-        include = _find_target_include(sdk_root)
-    actual = str(info.get("python") or spec.python)
-    if actual != spec.python:
-        raise RuntimeError(f"Target Python {actual} does not match configured runtime Python {spec.python}")
-    major_minor = ".".join(actual.split(".")[:2])
-    abi = f"cp{major_minor.replace('.', '')}"
-    suffix = target_extension_suffix(target, major_minor, abi)
-    return TargetPython(target, sdk_root, executable, include, actual, major_minor, abi, suffix)
-
 
 def build_config() -> dict:
     """读取构建并发及增量缓存配置。"""

@@ -3,6 +3,8 @@
 """Application build: Cython generation, target extension compilation and staging."""
 from __future__ import annotations
 
+from .runtime import resolve_target_python
+
 from .diagnostics import redact
 
 from .fs import unlink_missing
@@ -16,12 +18,12 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from .fs import sha256
+from .fs import sha256, _is_current, _mark_current
 
 from .config import (
     APP, BUILD, BUNDLE_DIR, Target, build_jobs, cython_config,
     cython_merge_mode, incremental_build_enabled, pip_transfer_args,
-    require_local_python, resolve_target_python, staging_dir,
+    require_local_python, staging_dir,
 )
 from .fs import copy_file_contents, copy_tree_contents
 from .toolchain import windows_import_library, resolve_toolchain
@@ -232,31 +234,6 @@ def native_output_root(target: Target) -> Path:
 
     Where compiled target extensions live between builds."""
     return BUILD / "cache" / "native" / target.key
-
-
-def _stamp_path(artifact: Path) -> Path:
-    """返回产物旁记录输入摘要的 stamp 文件路径。"""
-    return artifact.with_name(artifact.name + ".stamp")
-
-
-def _is_current(artifact: Path, key: str) -> bool:
-    """仅在产物及 stamp 均存在且输入摘要一致时命中缓存。
-
-    True when ``artifact`` was produced by exactly the inputs in ``key``."""
-    if not artifact.is_file():
-        return False
-    stamp = _stamp_path(artifact)
-    if not stamp.is_file():
-        return False
-    try:
-        return stamp.read_text(encoding="utf-8").strip() == key
-    except OSError:
-        return False
-
-
-def _mark_current(artifact: Path, key: str) -> None:
-    """记录成功产物对应的输入摘要；只能在确认输出存在后调用。"""
-    _stamp_path(artifact).write_text(key + "\n", encoding="utf-8")
 
 
 # 缓存同时验证已解析依赖的内容和本地声明名称；外部新增同名声明的遮蔽仍是边界。
@@ -626,6 +603,20 @@ def _run_merged(cmd: list[str], label: str, env: dict[str, str] | None = None) -
         raise RuntimeError(redact(f"Command failed ({exc.returncode}): {label}")) from exc
 
 
+def _finish_merged(outputs, pending, root, env=None):
+    """统一执行失效合并组，确认输出后落 stamp；平台命令由调用者生成。"""
+    if not pending:
+        print(f"Compile: {len(outputs)} merged bundle(s) up to date")
+        return outputs
+    print(f"Compile: {len(pending)} of {len(outputs)} merged bundle(s) changed")
+    for cmd, artifact, key, group, count in pending:
+        _run_merged(cmd, f"merged {group} ({count} module(s)) -> {artifact.relative_to(root)}", env)
+        if not artifact.is_file():
+            raise RuntimeError(f"Compiler completed but did not produce {artifact}")
+        _mark_current(artifact, key)
+    return outputs
+
+
 def compile_merged_unix_extensions(
     target: Target,
     groups: dict[str, list[Path]],
@@ -650,16 +641,7 @@ def compile_merged_unix_extensions(
         if incremental and _is_current(artifact, key):
             continue
         pending.append((cmd, artifact, key, group, len(inputs)))
-    if not pending:
-        print(f"Compile: {len(outputs)} merged bundle(s) up to date")
-        return outputs
-    print(f"Compile: {len(pending)} of {len(outputs)} merged bundle(s) changed")
-    for cmd, artifact, key, group, count in pending:
-        _run_merged(cmd, f"merged {group} ({count} module(s)) -> {artifact.relative_to(root)}")
-        if not artifact.is_file():
-            raise RuntimeError(f"Compiler completed but did not produce {artifact}")
-        _mark_current(artifact, key)
-    return outputs
+    return _finish_merged(outputs, pending, root)
 
 
 def windows_merged_setup_script(
@@ -741,16 +723,7 @@ def compile_merged_windows_extensions_with_zig(
         if incremental and _is_current(artifact, key):
             continue
         pending.append((cmd, artifact, key, group, len(inputs)))
-    if not pending:
-        print(f"Compile: {len(outputs)} merged bundle(s) up to date")
-        return outputs
-    print(f"Compile: {len(pending)} of {len(outputs)} merged bundle(s) changed")
-    for cmd, artifact, key, group, count in pending:
-        _run_merged(cmd, f"merged {group} ({count} module(s)) -> {artifact.relative_to(root)}", tc.env)
-        if not artifact.is_file():
-            raise RuntimeError(f"Zig completed but produced no {artifact}")
-        _mark_current(artifact, key)
-    return outputs
+    return _finish_merged(outputs, pending, root, tc.env)
 
 
 def _compile_merged_windows_extensions_msvc(

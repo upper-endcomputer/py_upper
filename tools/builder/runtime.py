@@ -13,7 +13,8 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 
 from .config import (
     CACHE, Target, optimize_config, pbs_release, python_version, runtime_provider,
-    runtime_spec, target_runtime_dir,
+    runtime_spec, target_runtime_dir, TargetPython, target_extension_suffix,
+    _find_target_executable, _find_target_include,
 )
 from .fs import copy_tree_contents, sha256
 from .manifest import build_manifest, read_manifest, validate_manifest, write_manifest
@@ -290,3 +291,27 @@ def optimize_runtime_tree(root: Path, trim=None) -> dict[str, int]:
             removed_files += report.removed_files
             removed_dirs += report.removed_dirs
     return {"removed_files": removed_files, "removed_dirs": removed_dirs}
+
+
+def resolve_target_python(target: Target) -> TargetPython:
+    """准备 SDK 并解析目标编译输入；校验目标版本后生成 ABI 和扩展后缀。"""
+    spec = runtime_spec(target)
+    ensure_sdk(target)
+    info = sdk_info(target)
+    # Both providers name this key the same way, so neither can hand back its
+    # release runtime where the compiler expects the SDK.
+    sdk_root = Path(str(info.get("sdk_root") or spec.sdk_root)).resolve()
+    executable = Path(str(info.get("python_executable") or ""))
+    if not executable.exists():
+        executable = _find_target_executable(spec.root, target)
+    include = Path(str(info.get("include_dir") or ""))
+    if not include.exists():
+        include = _find_target_include(sdk_root)
+    actual = str(info.get("python") or spec.python)
+    if actual != spec.python:
+        raise RuntimeError(f"Target Python {actual} does not match configured runtime Python {spec.python}")
+    major_minor = ".".join(actual.split(".")[:2])
+    abi = f"cp{major_minor.replace('.', '')}"
+    suffix = target_extension_suffix(target, major_minor, abi)
+    return TargetPython(target, sdk_root, executable, include, actual, major_minor, abi, suffix)
+

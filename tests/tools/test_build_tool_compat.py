@@ -1733,7 +1733,7 @@ def test_target_python_smoke_does_not_write_bytecode_into_staging(tmp_path, monk
     assert captured["PYTHONDONTWRITEBYTECODE"] == "1"
 
 
-def test_windows_extensions_link_the_versioned_import_library(tmp_path, monkeypatch):
+def test_windows_extensions_link_the_versioned_import_library(tmp_path, monkeypatch, isolated_extension_build):
     """验证 Windows 扩展使用 SDK 的完整版本导入库，避免误用运行时目录。
 
     Link the versioned import library, from the SDK, never from the runtime.
@@ -1790,14 +1790,7 @@ def test_windows_extensions_link_the_versioned_import_library(tmp_path, monkeypa
         extension.parent.mkdir(parents=True, exist_ok=True)
         extension.write_bytes(b"")
 
-    monkeypatch.setattr(application_build, "APP", app_root)
-    monkeypatch.setattr(application_build, "BUILD", build)
-    monkeypatch.setattr(application_build, "require_local_python", lambda: Path("/fake/python3"))
-    monkeypatch.setattr(application_build, "cython_merge_mode", lambda: "none")
-    monkeypatch.setattr(application_build, "cythonize_to_c", lambda sources, host: {source: generated})
-    monkeypatch.setattr(application_build, "resolve_target_python", lambda value: target_python)
-    monkeypatch.setattr(application_build, "resolve_toolchain", lambda value: toolchain)
-    monkeypatch.setattr(application_build.subprocess, "run", fake_run)
+    isolated_extension_build(app_root, build, source, generated, target_python, toolchain, fake_run)
 
     # Neither the shim, nor the copy the runtime tree happens to carry, is an
     # import library this build can use.
@@ -1917,7 +1910,7 @@ def test_target_python_points_the_compiler_at_the_sdk(tmp_path, monkeypatch):
     runtime_root.mkdir(parents=True)
 
     spec = config.RuntimeSpec("pbs", "3.13.5", target, runtime_root, sdk)
-    monkeypatch.setattr(config, "runtime_spec", lambda value: spec)
+    monkeypatch.setattr(runtime, "runtime_spec", lambda value: spec)
     monkeypatch.setattr(runtime, "ensure_sdk", lambda value: sdk)
     monkeypatch.setattr(runtime, "sdk_info", lambda value: {
         "sdk_root": str(sdk),
@@ -1927,7 +1920,7 @@ def test_target_python_points_the_compiler_at_the_sdk(tmp_path, monkeypatch):
         "python": "3.13.5",
     })
 
-    resolved = config.resolve_target_python(target)
+    resolved = runtime.resolve_target_python(target)
 
     assert resolved.sdk_root == sdk
     assert resolved.include_dir == include

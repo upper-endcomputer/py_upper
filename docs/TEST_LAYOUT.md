@@ -20,11 +20,10 @@ BUILDER_E2E=1 python -m pytest tests/tools/test_e2e_local.py -q
 Windows PowerShell 启用 E2E 使用 `$env:BUILDER_E2E="1"`，再运行相同 pytest 命令。E2E 需要本机编译器及目标工具；Linux 原生重定位测试另需 patchelf。Windows 专属测试在其他平台跳过，Qt 未安装时 GUI 用例跳过。
 独立应用门禁只复制 app 与 tests/app，不携带 tools/launcher；禁止用缺基座 skip 掩盖耦合。收集回归核对磁盘模块与 collect-only 结果、重复 node id 和应用/工具集合。
 
-覆盖采集前必须将 COVERAGE_FILE 设置为仓库外的绝对文件路径，覆盖 .coveragerc 的旧默认路径；使用支持 subprocess patch 的 coverage。然后执行：
+覆盖采集前必须将 COVERAGE_FILE 设置为仓库外的绝对文件路径，不依赖仓库配置文件。然后执行：
 
 ```bash
-python -m coverage run -m pytest -q
-python -m coverage combine
+python -m coverage run --branch --source=app/src,tools -m pytest -q
 python -m coverage report
 ```
 

@@ -33,6 +33,8 @@ for size.
 """
 from __future__ import annotations
 
+from .runtime import resolve_target_python
+
 from .diagnostics import redact
 
 from .fs import unlink_missing
@@ -47,7 +49,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .config import (
-    APP, BUILD, BUNDLE_DIR, Target, builder_config, resolve_target_python,
+    APP, BUILD, BUNDLE_DIR, Target, builder_config,
 )
 from .egg_loader import (
     BACKENDS, MAGIC2, MANIFEST_NAME, SALT_SIZE, egg_tag,
@@ -435,7 +437,7 @@ def build_memimporter(target: Target, site: Path) -> Path:
     """
     if target.os != "windows":
         raise RuntimeError("_memimporter is only available for Windows targets")
-    from .application_build import _is_current, _mark_current
+    from .fs import _is_current, _mark_current
     from .fs import sha256
     from .toolchain import resolve_toolchain, windows_import_library
 

@@ -180,7 +180,7 @@ def test_incremental_build_can_be_switched_off(tmp_path, monkeypatch):
     assert len(commands) == 2
 
 
-def test_windows_unchanged_extension_skips_the_setuptools_driver(tmp_path, monkeypatch):
+def test_windows_unchanged_extension_skips_the_setuptools_driver(tmp_path, monkeypatch, isolated_extension_build):
     """验证 Windows 扩展缓存命中时不启动 setuptools 构建驱动。"""
     target = TARGETS["windows-x86_64"]
     sdk = tmp_path / "sdk"
@@ -212,14 +212,7 @@ def test_windows_unchanged_extension_skips_the_setuptools_driver(tmp_path, monke
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_bytes(b"")
 
-    monkeypatch.setattr(application_build, "APP", app_root)
-    monkeypatch.setattr(application_build, "BUILD", build)
-    monkeypatch.setattr(application_build, "require_local_python", lambda: Path("/fake/python3"))
-    monkeypatch.setattr(application_build, "cython_merge_mode", lambda: "none")
-    monkeypatch.setattr(application_build, "cythonize_to_c", lambda sources, host: {source: generated})
-    monkeypatch.setattr(application_build, "resolve_target_python", lambda value: target_python)
-    monkeypatch.setattr(application_build, "resolve_toolchain", lambda value: toolchain)
-    monkeypatch.setattr(application_build.subprocess, "run", fake_run)
+    isolated_extension_build(app_root, build, source, generated, target_python, toolchain, fake_run)
 
     first = application_build.build_target_extensions(target, [source])
     second = application_build.build_target_extensions(target, [source])

@@ -3,6 +3,8 @@
 """Packaging: build the launcher, assemble the bundle and record the release manifest."""
 from __future__ import annotations
 
+from .runtime import resolve_target_python
+
 import errno
 import hashlib
 import json
@@ -17,7 +19,7 @@ from pathlib import Path
 
 from .config import (
     APP, BUILD, DIST, LAUNCHER, Target, app_identifier, app_name, entry_source, host_target,
-    project_version, publish_dir, resolve_target_python, runtime_executable, staging_dir, target_runtime_dir,
+    project_version, publish_dir, runtime_executable, staging_dir, target_runtime_dir,
 )
 from .egg import EGG_DIR, EGG_NAME, egg_loader_source
 from .fs import (
