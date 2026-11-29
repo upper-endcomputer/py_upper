@@ -871,6 +871,8 @@ launcher 相关步骤一律带 `BUILDER_NO_DIALOG=1`：CI 里一次失败必须�
 
 原生构建宿主和汇总采用清单中最新可安装版本，当前 3.16.0-alpha.2。Windows 3.8.10 专项额外安装目标兼容的 Cython 翻译器：pip 按该解释器的 Requires-Python 解析，不设置 Cython 版本区间；主宿主仍为最新版本。默认 GUI runtime 按最新 PySide6 的 Requires-Python 解析，当前为 3.15.2。模板中的精确 runtime 是可编辑的构建输入，不是支持版本上限。
 
+<a id="dependency-policy"></a>
+
 依赖声明不固定 pip、pytest、Cython、setuptools、tomli、PySide6、pyserial、bleak、qasync 和 PySide2 的版本；pip 根据运行解释器、平台与上游元数据选可安装版本。PySide6 与 shiboken6 必须一致且等于安装元数据，GUI、qasync 事件循环、串口回环和 BLE API 冒烟不放行。应用模板不写 requires-python，不据此宣称任意 Python 可用。
 
 当前外部事实：PySide6 6.12.0 要求 Python `>=3.10,<3.16`，macOS wheel 要求 ≥14，Linux x64/ARM64 的 glibc 基线分别为 2.34/2.39，且无 win32 wheel。Windows x86 保留真实32位工具链/launcher/runtime验证，Qt5/Python3.8专项也保留。3.7 SDK 缺 PEP587 隔离初始化 API，因此不把3.7宿主测试通过当成3.7打包目标已可用。macOS13托管runner退役，macOS14最低系统实机验证未做，不能用新系统CI替代。
@@ -993,10 +995,53 @@ macOS 正式发布会在入 egg 前签名应用扩展，散落的可加载 Mach-
 
 原生构建宿主和汇总采用清单中最新可安装版本，当前 3.16.0-alpha.2。Windows 3.8.10 专项额外安装目标兼容的 Cython 翻译器：pip 按该解释器的 Requires-Python 解析，不设置 Cython 版本区间；主宿主仍为最新版本。默认 GUI runtime 按最新 PySide6 的 Requires-Python 解析，当前为 3.15.2。模板中的精确 runtime 是可编辑的构建输入，不是支持版本上限。
 
-依赖声明不固定 pip、pytest、Cython、setuptools、tomli、PySide6、pyserial、bleak、qasync 和 PySide2 的版本；pip 根据运行解释器、平台与上游元数据选可安装版本。PySide6 与 shiboken6 必须一致且等于安装元数据，GUI、qasync 事件循环、串口回环和 BLE API 冒烟不放行。应用模板不写 requires-python，不据此宣称任意 Python 可用。
+依赖解析策略见前文 [依赖策略](#dependency-policy)，此处不重复维护。
 
 当前外部事实：PySide6 6.12.0 要求 Python `>=3.10,<3.16`，macOS wheel 要求 ≥14，Linux x64/ARM64 的 glibc 基线分别为 2.34/2.39，且无 win32 wheel。Windows x86 保留真实32位工具链/launcher/runtime验证，Qt5/Python3.8专项也保留。3.7 SDK 缺 PEP587 隔离初始化 API，因此不把3.7宿主测试通过当成3.7打包目标已可用。macOS13托管runner退役，macOS14最低系统实机验证未做，不能用新系统CI替代。
 
 工作流不再设置 concurrency group 或 max-parallel，旧run不被新push取消；并发受账户配额和runner容量约束。托管job上限360分钟、公开仓库artifact上限90天仍由平台限制，不等于无限。移除group后，其100个pending的组内队列规则不再适用。fail-fast=false保留，避免失败腿取消其余验证；fetch-depth=0下载完整历史。
 
 HTTP超时/重试与缓存数量不再有项目默认上限；操作者可显式配置，磁盘和等待成本自行承担。安全输入验证、归档路径/摘要、ABI/架构、活跃缓存租约、依赖闭包、必须产出七目标的断言继续执行。它们保证正确性，不作为“外部配额”伪装，也不随解除调度/版本政策删除。
+
+
+## 本地质量与覆盖采集
+
+在仓库根运行；临时环境均位于 `.tmp/`，不需要 root，不改变应用依赖：
+
+```bash
+python -m venv .tmp/quality-venv
+.tmp/quality-venv/bin/python -m pip install pytest coverage ruff==0.17.6 Cython setuptools wheel PyYAML
+.tmp/quality-venv/bin/python -m pytest -q
+.tmp/quality-venv/bin/python tools/check_comments.py
+.tmp/quality-venv/bin/ruff check --isolated --select E9,F app/src tools tests conftest.py
+mkdir -p .tmp/optimization-audit/coverage-data
+.tmp/quality-venv/bin/python -m coverage run -m pytest -q
+.tmp/quality-venv/bin/python -m coverage combine
+.tmp/quality-venv/bin/python -m coverage report
+```
+
+Windows 使用该虚拟环境的 `Scripts/python.exe` / `Scripts/ruff.exe`。
+`.coveragerc` 启用 branch、parallel 与 subprocess patch，要求支持该 patch 的 coverage 7.x（本次验证 7.17.5）。
+coverage 必须安装到运行测试的虚拟环境；仅 `--target` 后加 PYTHONPATH 不会执行其启动 .pth，不能据此声称采集到了子进程。
+官方机制见 https://coverage.readthedocs.io/en/latest/subprocess.html 。
+单独入口需实际运行才能有覆盖；`-I`、清空环境、另一解释器、C++/Cython 产物不保证自动采集。
+分别报告 `covered_lines/num_statements` 和 `covered_branches/num_branches`，不能拿混合 percent_covered 当行覆盖。
+
+CI 仅 scope job 执行固定 Ruff 0.17.6 的 E9,F 检查，阻断语法、未定义名称与无用绑定。
+E402 不纳入，因为 build.py 必须先选择 app 再导入配置；E7xx 的格式和 lambda 偏好不是此次门禁目的。
+Ruff 是开发期独立二进制，不进入目标 Python 3.8–3.13 的 runtime；既有版本矩阵和真实编译测试继续验证兼容。
+未启用全仓 mypy/pyright strict。动态 Qt 代理、旧解释器和延迟导入需分模块试点，不通过升级最低版本或全仓 autofix 消除提示。
+
+## Linux GUI 宿主依赖与失败定位
+
+```bash
+ldd dist/Upper/site-packages/PySide6/QtWidgets.abi3.so
+ldd dist/Upper/site-packages/PySide6/Qt/lib/libQt6Gui.so.6
+PYTHONDONTWRITEBYTECODE=1 dist/Upper/runtime/bin/python3.13 -I -c 'import sys; sys.path.insert(0,"dist/Upper/site-packages"); from PySide6 import QtWidgets'
+```
+
+解释器文件名按实际产物调整。若缺 libEGL.so.1、libGL、libxkbcommon 等，offscreen 也不能绕过动态链接。
+无 root 时可在 `.tmp/` 下载目标系统/架构匹配的发行版 deb，`dpkg-deb -x package.deb .tmp/gui-libs`，
+仅对探针设置 `LD_LIBRARY_PATH` 指向解包的 lib 目录；先用 ldd 查缺项。不要复制不匹配架构的库进 dist。
+成功需同时满足退出码 0 和 `GUI OK offscreen`；失败退出耗时不是启动性能数据。
+readiness 表示窗口创建并处理事件，不代表真实显示器首帧、交互或完整桌面验收。

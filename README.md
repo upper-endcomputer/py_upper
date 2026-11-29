@@ -47,7 +47,7 @@ python tools/build.py --verify
 BUILDER_E2E=1 python -m pytest tests/tools/test_e2e_local.py -q
 ```
 
-根 `pytest.ini` 是唯一配置，`testpaths = tests`。`tests/app/` 保存应用测试和 fake Qt helper，`tests/tools/` 保存基座测试，launcher 专属模块在 `tests/tools/builder/`。根 `tests/conftest.py` 提供固定路径，不导入 builder。分别运行 `python -m pytest tests/app`、`python -m pytest tests/tools`；完整运行 `python -m pytest`。独立应用门禁只复制 app 与 tests/app，不使用缺基座 skip。详见 [测试布局](docs/TEST_LAYOUT.md)。构建实现包为中性名称 `tools/builder`；配置统一使用 `[tool.builder]`，环境变量使用 `BUILDER_*`，不提供旧版本兼容层。同一工作区构建使用互斥锁；多应用并行需要独立工作区。候选包通过检查后才替换旧包，发布不保证断电事务恢复。
+根 `pytest.ini` 是唯一配置；根 `conftest.py` 按 Git 项目文件归属发现测试（含未跟踪新文件），不设置目录白名单。收集契约以 [TEST_LAYOUT.md](docs/TEST_LAYOUT.md) 为唯一权威说明。`tests/app/` 保存应用测试和 fake Qt helper，`tests/tools/` 保存基座测试，launcher 专属模块在 `tests/tools/builder/`。根 `tests/conftest.py` 提供固定路径，不导入 builder。分别运行 `python -m pytest tests/app`、`python -m pytest tests/tools`；完整运行 `python -m pytest`。独立应用门禁只复制 app 与 tests/app，不使用缺基座 skip。详见 [测试布局](docs/TEST_LAYOUT.md)。构建实现包为中性名称 `tools/builder`；配置统一使用 `[tool.builder]`，环境变量使用 `BUILDER_*`，不提供旧版本兼容层。同一工作区构建使用互斥锁；多应用并行需要独立工作区。候选包通过检查后才替换旧包，发布不保证断电事务恢复。
 
 ## 加解密、签名与发布边界
 
