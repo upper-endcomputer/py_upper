@@ -163,3 +163,5 @@
 
 - [tools/builder/diagnostics.py](../tools/builder/diagnostics.py)：诊断 URL 与命令凭据脱敏。
 - [tests/tools/test_diagnostics.py](../tests/tools/test_diagnostics.py)：无网络重试及脱敏回归。
+- [.coveragerc](../.coveragerc)：主进程与子进程 Python 覆盖采集配置。
+- [tests/tools/test_input_lock_toolchain.py](../tests/tools/test_input_lock_toolchain.py)：输入漂移、工作区互斥、占用等待与离线工具链回归。

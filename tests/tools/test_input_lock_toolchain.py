@@ -1,0 +1,106 @@
+"""输入漂移与离线工具链拒绝回归；真实编译测试继续由原有模块执行。"""
+import json
+from types import SimpleNamespace
+
+import pytest
+from builder import input_lock as lock, toolchain, fs
+from builder.config import Target
+
+
+@pytest.fixture
+def locked_inputs(tmp_path, monkeypatch):
+    target = Target('linux', 'arm64', 'aarch64-linux-gnu')
+    runtime = tmp_path / 'runtime'
+    sdk = tmp_path / 'sdk'
+    wheels = tmp_path / 'wheels'
+    for p in (runtime, sdk, wheels):
+        p.mkdir()
+    (wheels / 'demo.whl').write_bytes(b'original')
+    (runtime / '.builder-runtime.json').write_text('{"tag":"v1"}')
+    (sdk / '.builder-sdk.json').write_text('{"tag":"v1"}')
+    monkeypatch.setattr(lock, 'LOCK', tmp_path / 'lock.json')
+    monkeypatch.setattr(lock, 'runtime_spec', lambda t: SimpleNamespace(root=runtime, sdk_root=sdk))
+    monkeypatch.setattr(lock, 'python_version', lambda: '3.13.5')
+    monkeypatch.setattr(lock, 'runtime_provider', lambda: 'pbs')
+    monkeypatch.setattr(lock, 'load_app_config', lambda: {'project': {'name': 'test'}})
+    monkeypatch.setattr(lock, 'read_manifest', lambda p: {'format': 1})
+    monkeypatch.setattr(lock, 'dependency_specs', lambda: ['demo'])
+    monkeypatch.setattr(lock, 'wheel_dir', lambda t: wheels)
+    lock.write_lock(target)
+    return target, runtime, sdk, wheels
+
+
+def test_lock_roundtrip_preserves_other_target(locked_inputs):
+    target, _, _, _ = locked_inputs
+    data = json.loads(lock.LOCK.read_text())
+    data['targets']['other'] = {'test': True}
+    lock.LOCK.write_text(json.dumps(data))
+    lock.write_lock(target)
+    assert 'other' in json.loads(lock.LOCK.read_text())['targets']
+    lock.verify_lock(target)
+
+
+@pytest.mark.parametrize('field,value,message', [
+    ('format', 0, 'Unsupported lock format'),
+    ('python', '0', 'Python/runtime'),
+    ('targets', {}, 'not present'),
+])
+def test_lock_rejects_contract_drift(locked_inputs, field, value, message):
+    target, _, _, _ = locked_inputs
+    data = json.loads(lock.LOCK.read_text()); data[field] = value
+    lock.LOCK.write_text(json.dumps(data))
+    with pytest.raises(RuntimeError, match=message):
+        lock.verify_lock(target)
+
+
+@pytest.mark.parametrize('change,message', [('wheel', 'checksum'), ('set', 'wheel set'), ('runtime', 'runtime mismatch'), ('sdk', 'cached PBS sdk'), ('requirements', 'requirements'), ('manifest', 'manifest checksum')])
+def test_lock_rejects_input_drift(locked_inputs, monkeypatch, change, message):
+    target, runtime, sdk, wheels = locked_inputs
+    if change == 'wheel': (wheels / 'demo.whl').write_bytes(b'changed')
+    elif change == 'set': (wheels / 'demo.whl').unlink()
+    elif change == 'runtime': (runtime / '.builder-runtime.json').write_text('{"tag":"v2"}')
+    elif change == 'sdk': (sdk / '.builder-sdk.json').unlink()
+    elif change == 'requirements': monkeypatch.setattr(lock, 'dependency_specs', lambda: ['other'])
+    else: monkeypatch.setattr(lock, 'read_manifest', lambda p: {'format': 2})
+    with pytest.raises(RuntimeError, match=message): lock.verify_lock(target)
+
+
+def test_workspace_lock_rejects_contention_and_releases(tmp_path):
+    with fs.workspace_lock(tmp_path):
+        with pytest.raises(RuntimeError, match='Another build'):
+            with fs.workspace_lock(tmp_path): pass
+    with fs.workspace_lock(tmp_path): pass
+
+
+def test_busy_file_wait_retries_then_succeeds(tmp_path, monkeypatch):
+    calls = []; waits = []
+    error = OSError('busy'); error.winerror = 32
+    monkeypatch.setattr(fs, '_busy', lambda e: e is error)
+    monkeypatch.setattr(fs.time, 'sleep', waits.append)
+    def step():
+        calls.append(1)
+        if len(calls) < 3: raise error
+    fs._housekeeping(step, path=tmp_path)
+    assert len(calls) == 3 and len(waits) == 2
+
+
+@pytest.mark.parametrize('target_os,host,message', [('windows','Linux','Windows/MSVC'), ('macos','Linux','macOS build host'), ('linux','Darwin','Linux build host')])
+def test_toolchain_rejects_cross_host(monkeypatch, target_os, host, message):
+    monkeypatch.setattr(toolchain.platform, 'system', lambda: host)
+    monkeypatch.delenv('BUILDER_WINDOWS_TOOLCHAIN', raising=False)
+    with pytest.raises(RuntimeError, match=message): toolchain.resolve_toolchain(Target(target_os,'arm64','unused'))
+
+
+@pytest.mark.parametrize('arch,available', [('arm64',True), ('x86_64',True), ('arm64',False)])
+def test_linux_offline_selection_and_missing_compiler(monkeypatch, arch, available):
+    monkeypatch.setattr(toolchain.platform, 'system', lambda: 'Linux')
+    monkeypatch.setattr(toolchain, '_host_arch', lambda: 'arm64')
+    monkeypatch.setattr(toolchain.shutil, 'which', lambda n: '/offline/'+n if available else None)
+    monkeypatch.setattr(toolchain, 'http_json', lambda *a: pytest.fail('must stay offline'))
+    target = Target('linux',arch,'unused')
+    if not available:
+        with pytest.raises(RuntimeError, match='compiler is unavailable'): toolchain.resolve_toolchain(target)
+    else:
+        tc = toolchain.resolve_toolchain(target)
+        assert tc.compiler == '/offline/'+('gcc' if arch=='arm64' else 'x86_64-linux-gnu-gcc')
+        assert tc.env['CC'] == tc.compiler
