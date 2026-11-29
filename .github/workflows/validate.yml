@@ -249,7 +249,21 @@ jobs:
           APPBUILD_HEADLESS: '1'
           APPBUILD_NO_DIALOG: '1'
           QT_QPA_PLATFORM: offscreen
-        run: python tools/build.py --release --target ${{ matrix.target }} --linux-format TGZ --linux-format DEB
+        shell: python
+        run: |
+          import subprocess
+          import sys
+          command = [sys.executable, "tools/build.py", "--release", "--target", "${{ matrix.target }}", "--linux-format", "TGZ", "--linux-format", "DEB"]
+          result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+          print(result.stdout)
+          if result.returncode:
+              lines = result.stdout.splitlines()
+              for index, line in enumerate(lines):
+                  if any(word in line.lower() for word in ("error", "cannot find", "no dependency", "not found")):
+                      message = "\n".join(lines[index:index + 5])
+                      message = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                      print("::error title=release-build::" + message)
+          raise SystemExit(result.returncode)
 
       - name: Verify release hashes and extracted launchers
         if: runner.os == 'Linux'
