@@ -393,6 +393,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+      # Qt升级验证必须先完成目标构建与原生闭包；未知DLL仍由门禁拒绝。
       - name: Verify Qt 6.12 and async dependency compatibility
         if: matrix.target != 'windows-x86' && !matrix.runtime-python
         run: python tools/ci_gui_dependencies.py ${{ matrix.target }}

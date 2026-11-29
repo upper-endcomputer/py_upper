@@ -472,6 +472,19 @@ def test_windows_installer_apis_are_system_provided(closure_workspace):
     assert bundle.bundle_native_dependencies(root, TARGETS["windows-x86_64"]) == []
 
 
+
+def test_windows_color_management_is_system_provided(closure_workspace):
+    """Qt 6.12 的色彩系统依赖由 Windows 提供，未知相似名称仍必须报错。"""
+    root = closure_workspace
+    plugin = root / "site-packages" / "PySide6" / "plugins" / "platforms" / "qwindows.dll"
+    _pe(plugin, ["MSCMS.dll"])
+    assert bundle.bundle_native_dependencies(root, TARGETS["windows-x86_64"]) == []
+    assert not deps._system_dependency("mscms.dll", TARGETS["linux-x86_64"])
+    _pe(plugin, ["mscms-private.dll"])
+    with pytest.raises(RuntimeError, match="mscms-private.dll"):
+        bundle.bundle_native_dependencies(root, TARGETS["windows-x86_64"])
+
+
 def test_closure_resolves_vc_runtime_from_bundled_python(closure_workspace):
     """验证依赖解析可以复用已随 Python 分发的 VC 运行库。"""
     root = closure_workspace

@@ -426,6 +426,8 @@ WINDOWS_HOST_LIBRARIES = frozenset({
     "dxgi.dll", "dxva2.dll", "evr.dll", "mf.dll", "mfplat.dll",
     "mfreadwrite.dll", "mmdevapi.dll", "avrt.dll", "winmm.dll",
     "fontsub.dll", "dwrite.dll",
+    # Qt 6.12 qwindows uses the Windows Color System (icm.h / Mscms.lib).
+    "mscms.dll",
     # Networking, diagnostics, security and data access.
     "ws2_32.dll", "winhttp.dll", "iphlpapi.dll", "dnsapi.dll", "dhcpcsvc.dll",
     "secur32.dll", "crypt32.dll", "dbghelp.dll", "imagehlp.dll", "pdh.dll",
