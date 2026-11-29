@@ -68,7 +68,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.8', '3.9', '3.10', '3.11', '3.12', '3.13']
+        python-version: ['3.8', '3.9', '3.10', '3.11', '3.12', '3.13', '3.14', '3.15']
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -186,7 +186,7 @@ jobs:
           # The application's own dependency set, unless the matrix entry
           # overrides it because no wheel of it exists for that target.
           BUILDER_CI_DEPENDENCIES: ${{ matrix.dependencies || '["PySide6==6.11.0", "pyserial==3.5", "bleak==3.0.2", "qasync==0.28.0"]' }}
-          # The template pins the newest supported runtime. The Windows 3.8
+          # The template pins a representative packaged runtime. The Windows 3.8
           # compatibility entry overrides it to exercise the older runtime line.
           BUILDER_CI_RUNTIME_PYTHON: ${{ matrix.runtime-python || '3.13.5' }}
         run: |

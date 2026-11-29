@@ -181,7 +181,7 @@ builder/
 [project]
 name = "builder"
 version = "0.17.37"
-requires-python = ">=3.8,<3.14"
+requires-python = ">=3.8"
 dependencies = ["PySide6==6.11.0", "pyserial==3.5"]
 
 [tool.builder]
@@ -864,7 +864,7 @@ launcher 相关步骤一律带 `BUILDER_NO_DIALOG=1`：CI 里一次失败必须�
 
 CI（`.github/workflows/validate.yml`）分两层：
 
-- develop push / 目标为 develop 的 PR：Python 3.8–3.13 六腿，每腿执行全量 pytest 与独立 app 副本测试；统一门禁 `CI / required` 必须成功。
+- develop push / 目标为 develop 的 PR：Python 3.8–3.15 八腿，每腿执行全量 pytest 与独立 app 副本测试；统一门禁 `CI / required` 必须成功。
 - workflow_dispatch、v* tag、nightly，以及 `.github/` 配置变更：执行上述快速检查，再执行原有八条原生腿与七目标汇总。平台支持与产物名称不变，包含 Windows x86/x64/ARM64、macOS x64/ARM64、Linux x64/ARM64 和独立 Windows Py3.8 兼容包。
 - 普通源码与纯文档变更不运行完整产物链；路径判断在 scope job 内完成，不使用会让整个必需 workflow 不出现的顶层 paths-ignore。
 - 完整模式保留原生 E2E、真实目标构建/静态验证/runtime与launcher冒烟、GUI readiness、Linux TGZ/DEB 解包冒烟。汇总真实下载七native及两发行artifact，还原路径并核对 SHA-256，仍断言七目标。
@@ -977,7 +977,7 @@ macOS 正式发布会在入 egg 前签名应用扩展，散落的可加载 Mach-
 
 ### CI 调度与重复工作
 
-同一 workflow 与 Git ref 的新运行取消旧运行，避免过时提交占用全平台 runner；不同 PR/ref 互不取消。Python 3.8–3.13 分别执行导入、全量 pytest 和独立应用副本测试，中文维护检查只在 Python 3.13 行执行一次。Linux 系统构建依赖与 libEGL 合并为一次 apt 安装；原生单元测试、真实 E2E、doctor、打包启动及七目标产物汇总保留。
+同一 workflow 与 Git ref 的新运行取消旧运行，避免过时提交占用全平台 runner；不同 PR/ref 互不取消。Python 3.8–3.15 分别执行导入、全量 pytest 和独立应用副本测试，中文维护检查只在 Python 3.13 行执行一次。Linux 系统构建依赖与 libEGL 合并为一次 apt 安装；原生单元测试、真实 E2E、doctor、打包启动及七目标产物汇总保留。
 
 对应模块回归使用 `test_wheels.py` 与 `test_release.py`；后者同时覆盖 Linux 安装包、macOS 公证和 Mach-O 签名。现有缓存按系统、架构、目标及配置摘要隔离，本轮不调整键以继续复用缓存。
 
@@ -997,4 +997,4 @@ macOS 正式发布会在入 egg 前签名应用扩展，散落的可加载 Mach-
 
 根 `pytest.ini` 是唯一配置，`testpaths = tests`。`tests/app/` 保存应用测试和 fake Qt helper，`tests/tools/` 保存基座测试，launcher 专属模块在 `tests/tools/builder/`。根 `tests/conftest.py` 提供固定路径，不导入 builder。分别运行 `python -m pytest tests/app`、`python -m pytest tests/tools`；完整运行 `python -m pytest`。独立应用门禁只复制 app 与 tests/app，不使用缺基座 skip。详见 [测试布局](TEST_LAYOUT.md)。
 
-Python 版本覆盖以每版 `pytest tests` 的 JUnit 为证；六版均上传 JUnit、pytest 日志和应用副本日志，保留 14 天。既有平台、可选 GUI、显式 E2E 条件用例的跳过须单列，不能声称六版均已完成真实 E2E。完整原生构建的宿主固定为 3.13，用于验证 OS、架构、目标 runtime 和打包链，不能替代六版宿主单测。构建工具支持 3.8+；当前 CI 验证 3.8–3.13，不把 3.13 作为支持上限，也不宣称更高版本已经验证。应用模板的 `requires-python = ">=3.8,<3.14"` 约束目标应用，本轮未放宽。
+Python 版本覆盖以每版 `pytest tests` 的 JUnit 为证；八版均上传 JUnit、pytest 日志和应用副本日志，保留 14 天。既有平台、可选 GUI、显式 E2E 条件用例的跳过须单列，不能声称八版均已完成真实 E2E。完整原生构建的宿主固定为 3.13，用于验证 OS、架构、目标 runtime 和打包链，不能替代八版宿主单测。构建工具支持 3.8+；当前 CI 验证 3.8–3.15，不把 3.13 作为支持上限，也不宣称更高版本已经验证。应用模板的 `requires-python = ">=3.8"` 约束目标应用，不设版本上限。
