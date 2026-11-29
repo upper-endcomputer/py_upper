@@ -239,5 +239,3 @@ def _is_current(artifact: Path, key: str) -> bool:
 def _mark_current(artifact: Path, key: str) -> None:
     """记录成功产物对应的输入摘要；只能在确认输出存在后调用。"""
     _stamp_path(artifact).write_text(key + "\n", encoding="utf-8")
-
-

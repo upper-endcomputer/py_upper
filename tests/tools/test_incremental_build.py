@@ -11,6 +11,9 @@ module reuses its artifact, a changed one does not, and the two layers chain
 """
 from __future__ import annotations
 
+from build_fixtures import isolated_extension_build as isolated_extension_build
+
+
 
 
 from pathlib import Path

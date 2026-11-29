@@ -63,3 +63,38 @@ def test_desktop_probe(monkeypatch,tmp_path,exposed):
     assert mod.main()==(0 if exposed else 1)
     result=json.loads((tmp_path/'result.json').read_text())
     assert ('error' in result) != exposed
+
+
+def test_ci_release_hashes_and_smoke(monkeypatch,tmp_path,capsys):
+    """模拟解包器和 launcher，核对两格式摘要与 CI 输出，不构建安装包。"""
+    import hashlib
+    from tools import ci_release as mod
+    monkeypatch.setattr(mod,'BUILD',tmp_path/'build')
+    monkeypatch.setattr(mod,'__file__',str(tmp_path/'tools/ci_release.py'))
+    monkeypatch.setattr(mod,'app_name',lambda:'Upper')
+    monkeypatch.setattr(sys,'argv',['probe','linux-arm64'])
+    release=tmp_path/'dist/releases/linux-arm64';release.mkdir(parents=True)
+    for name in ('upper.tar.gz','upper.deb'):(release/name).write_bytes(b'package-content')
+    def unpack(destination):
+        launcher=Path(destination)/'opt/upper/Upper';launcher.parent.mkdir(parents=True);launcher.touch()
+    class Archive:
+        def __enter__(self):return self
+        def __exit__(self,*args):pass
+        def extractall(self,destination,**kwargs):
+            assert kwargs['filter']=='data'
+            unpack(destination)
+    monkeypatch.setattr(mod.tarfile,'open',lambda *a:Archive())
+    def run(command,**kwargs):
+        if command[0]=='dpkg-deb':unpack(command[-1])
+        else:
+            assert kwargs['env']['BUILDER_HEADLESS']=='1'
+            assert 'PYTHONPATH' not in kwargs['env']
+        return SimpleNamespace(stdout='GUI OK offscreen',returncode=0)
+    monkeypatch.setattr(mod.subprocess,'run',run)
+    # CI entry uses the latest host; emulate file_digest on old test interpreters.
+    monkeypatch.setattr(mod.hashlib,'file_digest',lambda stream,algorithm:hashlib.sha256(stream.read()),raising=False)
+    output=tmp_path/'outputs';monkeypatch.setenv('GITHUB_OUTPUT',str(output))
+    assert mod.main()==0
+    logs=capsys.readouterr().out
+    assert logs.count(hashlib.sha256(b'package-content').hexdigest())==4
+    assert 'tgz=' in output.read_text() and 'deb=' in output.read_text()

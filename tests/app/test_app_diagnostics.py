@@ -5,6 +5,7 @@ from utils.diagnostics import redact, report_exception
 
 @pytest.mark.parametrize('text,secret', [
     ('token=abc status=503','abc'), ('password: "a b" code=42','a b'),
+    ('Authorization=Bearer bearer-secret status=503','bearer-secret'),
     ('api_key=hello','hello'), ('api key: hello','hello'),
     ('Cookie: sid=abc; session=def','abc'), ('Authorization: Bearer xyz','xyz'),
     ('{"token": "json-secret"}', 'json-secret'),

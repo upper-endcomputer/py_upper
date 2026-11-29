@@ -153,4 +153,4 @@
 - [tests/app/test_app_diagnostics.py](../tests/app/test_app_diagnostics.py)：诊断或隔离回归测试与共享准备。
 - [tests/tools/test_toolchain_branches.py](../tests/tools/test_toolchain_branches.py)：诊断或隔离回归测试与共享准备。
 - [tests/tools/test_entrypoints.py](../tests/tools/test_entrypoints.py)：诊断或隔离回归测试与共享准备。
-- [tests/tools/conftest.py](../tests/tools/conftest.py)：诊断或隔离回归测试与共享准备。
+- [tests/tools/build_fixtures.py](../tests/tools/build_fixtures.py)：诊断或隔离回归测试与共享准备。

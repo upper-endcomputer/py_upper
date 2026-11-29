@@ -7,6 +7,7 @@ import traceback
 
 _FIELD = re.compile(r'''(?ix)(?<![\w-])((?:["']?)(?:token|password|passwd|api[_\ -]?key|cookie|authorization)(?:["']?)\s*[:=]\s*)("[^"\n]*"|'[^'\n]*'|[^\s,;&]+)''')
 _HEADER = re.compile(r'(?im)\b(authorization|cookie)\s*:\s*[^\r\n]+')
+_BEARER = re.compile(r'(?i)(\bauthorization\s*=\s*)(?:Bearer|Basic)\s+[^\s,;]+')
 _HOME = re.compile(r'(?i)(?:/home/[^/\s]+|/Users/[^/\s]+|[A-Z]:[\\/]Users[\\/][^\\/\s]+)(?=[\\/]|\s|$)')
 
 
@@ -14,6 +15,7 @@ def redact(value):
     """隐藏敏感字段及用户目录前缀，保留非敏感错误码与路径尾部。"""
     text = str(value).replace(str(Path.home()), '~')
     text = _HOME.sub('~', text)
+    text = _BEARER.sub(lambda m: m[1] + '***', text)
     text = _HEADER.sub(lambda m: m[1] + ': ***', text)
     return _FIELD.sub(lambda m: m[1] + '***', text)
 

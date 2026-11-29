@@ -314,4 +314,3 @@ def resolve_target_python(target: Target) -> TargetPython:
     abi = f"cp{major_minor.replace('.', '')}"
     suffix = target_extension_suffix(target, major_minor, abi)
     return TargetPython(target, sdk_root, executable, include, actual, major_minor, abi, suffix)
-

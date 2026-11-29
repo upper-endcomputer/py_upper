@@ -3,6 +3,9 @@
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 from __future__ import annotations
 
+from build_fixtures import isolated_extension_build as isolated_extension_build
+
+
 
 
 import ast
