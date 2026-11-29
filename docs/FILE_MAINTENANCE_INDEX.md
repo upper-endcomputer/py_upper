@@ -156,3 +156,5 @@
 - [tests/conftest.py](../tests/conftest.py)：固定共享 ROOT、tools 与 app/src 导入路径，不导入 builder。
 - [tests/tools/test_test_layout.py](../tests/tools/test_test_layout.py)：磁盘测试模块归属、真实收集集合与重复节点门禁。
 - [tests/tools/builder/test_launcher_contract.py](../tests/tools/builder/test_launcher_contract.py)：无需编译器的 CMake、编译定义与嵌入入口/smoke 生成契约。
+
+| [tools/ci_gui_dependencies.py](../tools/ci_gui_dependencies.py) | 使用目标解释器验证裁剪后 Qt/qasync 事件循环、pyserial 回环及 BLE 导入；不代替硬件实测。 | 文件内中文说明 |

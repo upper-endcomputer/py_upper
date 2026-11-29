@@ -42,7 +42,7 @@ Application run
 核心原则：
 
 - 应用目录的 `src/` 直接就是应用源码，不再套额外项目包名；默认示例是 `app/src/`，自有 `app` 可以用 `--app` 指向任意目录。
-- Build Tool Python 与最终 Target Python 完全独立；Build Tool 最低支持 Python 3.8。解压 PBS runtime 时，构建解释器必须包含 `tarfile.data_filter` 安全更新；缺少此能力会明确报错，避免退回不安全的解包方式。
+- Build Tool Python 与最终 Target Python 完全独立；Build Tool 不设独立支持下限；当前固定 Cython 依赖要求 Python ≥3.8，更旧版本未通过完整验证。解压 PBS runtime 时，构建解释器必须包含 `tarfile.data_filter` 安全更新；缺少此能力会明确报错，避免退回不安全的解包方式。
 - 应用自己的 Python 模块默认 Cython 化；`__init__.py` 保留为 package marker。
 - 应用模块增量编译：只有内容变化的模块重新 Cython 化并编译，其余复用 `build/cache/` 里的产物；多个模块并行编译（`[tool.builder.build]`）。
 - 第三方依赖不 Cython 化，而是根据 Target 的 wheel compatibility tags 安装目标 wheel。
@@ -199,12 +199,12 @@ python tools/build.py --release
 
 ## Target Python / PBS
 
-PBS 模式只需要配置一个精确的目标 Python 版本。Windows 目标的发布 runtime 用 python.org 官方 embeddable ZIP，PBS full SDK 只用于编译与依赖解析；其他平台继续用 PBS `install_only_stripped` runtime。精确版本必须同时有对应官方 ZIP 与 PBS SDK（模板用 `3.13.5`；`3.11.13` 没有官方 ZIP）。
+PBS 模式只需要配置一个精确的目标 Python 版本。Windows 目标的发布 runtime 用 python.org 官方 embeddable ZIP，PBS full SDK 只用于编译与依赖解析；其他平台继续用 PBS `install_only_stripped` runtime。精确版本必须同时有对应官方 ZIP 与 PBS SDK（模板用 `3.15.2`；`3.11.13` 没有官方 ZIP）。
 
 ```toml
 [tool.builder.runtime]
 provider = "pbs"
-python = "3.13.5"
+python = "3.15.2"
 ```
 
 `[tool.builder.pbs].release` 可选。省略时，builder 使用精确版本 metadata 获取对应 PBS build tag，再读取该 release 的公开 `SHA256SUMS` 清单选择 full SDK 并验证下载。指定 release 时，runtime 与 SDK 都从同一份清单选择。整个过程不调用 GitHub API，不需要登录 GitHub、安装 `gh` 或配置 token。
@@ -231,7 +231,7 @@ Windows 新机器可直接运行 `python tools/build.py`。若旧版本在下载
 ```toml
 [project]
 dependencies = [
-    "PySide6==6.11.2",
+    "PySide6==6.12.0",
     "requests==...",
 ]
 ```
@@ -476,7 +476,7 @@ provider = "pbs"
 python = "3.13.15"
 ```
 
-开发 Python 可以是 3.8+ 的另一个独立解释器（CI 验收矩阵 3.8–3.15）。选择顺序：
+开发 Python 可以使用另一个独立解释器；当前固定 Cython 依赖要求 ≥3.8，CI 验收矩阵为 3.8–3.15。选择顺序：
 
 1. `BUILDER_PYTHON`
 2. 应用目录的 `.venv`（默认示例是 `app/.venv`）

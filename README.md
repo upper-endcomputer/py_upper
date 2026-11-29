@@ -6,7 +6,7 @@
 
 ## 快速开始
 
-构建工具需要 Python 3.8+（CI 验收矩阵 3.8–3.15），以及目标平台的 C/C++ 编译工具；安全解包需要带 `tarfile.data_filter` 更新的 Python。首次使用时复制配置模板（已有本机配置时不要覆盖）：
+构建工具的当前实测矩阵为 Python 3.8–3.15（不声明任意版本均支持），以及目标平台的 C/C++ 编译工具；安全解包需要带 `tarfile.data_filter` 更新的 Python。首次使用时复制配置模板（已有本机配置时不要覆盖）：
 
 ```bash
 python -c "import shutil; shutil.copyfile('app/pyproject.toml.example', 'app/pyproject.toml')"
@@ -96,11 +96,11 @@ TGZ/DEB 位于 `dist/releases/<target>/`。TGZ 解压后从 `opt/<应用名>/` �
 全部七平台产物、Windows Py3.8 兼容包及 SHA-256 汇总保留在手动、tag、nightly 和 CI 配置变更的完整验证中；发布前必须通过完整验证。
 nightly 需 workflow 存在于默认分支 main，当前 develop 部署不自动启用 main 的定时任务。详见 [开发指南](docs/DEVELOPMENT_GUIDE.md#11-验证与-ci)。
 
-八个版本各自上传全量测试的 JUnit、pytest 日志和应用副本日志。平台、可选 GUI 和显式 E2E 条件用例的未执行项会单列；完整原生构建继续承担真实 E2E 和目标 runtime 验证。构建工具支持 Python 3.8+，不设上限；具体版本是否已验证，以矩阵和真实运行证据为准。应用模板使用 `requires-python = ">=3.8"`，不设版本上限。
+八个版本各自上传全量测试的 JUnit、pytest 日志和应用副本日志。平台、可选 GUI 和显式 E2E 条件用例的未执行项会单列；完整原生构建继续承担真实 E2E 和目标 runtime 验证。构建工具不声明任意 Python 均支持；具体版本是否已验证，以矩阵和真实运行证据为准。应用模板不写 `requires-python`，不以元数据限定版本；依赖与实际验证结果仍约束可用范围。
 
 
 Python 新版本接入：从 [actions/python-versions 稳定版清单](https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json) 排除 alpha/beta/rc，仅采用 stable=true 的正式版本。本轮查得最新稳定版 **3.15.2**，显式矩阵为 **3.8、3.9、3.10、3.11、3.12、3.13、3.14、3.15.2**。[本轮完整验证](https://github.com/upper-endcomputer/py_upper/actions/runs/46226000225) 的终态与逐版 JUnit 为验收依据。
 
 新增 Python 次版本时只加一条 `matrix.python-version` 项，复用完整测试树、独立应用副本和证据上传；先检查 runner 预编译包，再修复真实兼容问题并验收完整 CI。不要把浮动 `3.x` 放入 develop 必需门禁；若第三方依赖阻塞，先说明包版本和替代方案，再批准升级，不能删腿或允许失败。原生宿主、汇总和注释门禁统一引用 PYTHON_STABLE（本次核实为 3.15.2）；打包目标 runtime 与宿主独立，目标依赖的真实版本限制必须单独审计。历史审计的版本与run链接保留用于复现，不作为当前覆盖说明。
 
-本轮限制重审：workflow 的 `PYTHON_STABLE` 是经官方稳定清单核实的唯一精确版本来源，矩阵末项使用 YAML alias，native/aggregate 与注释门禁引用同一值；升级时更新此值并追加新 minor，避免多处漂移。job 超时放宽至托管 runner 的 360 分钟上限。打包示例仍用目标 runtime 3.13.5：现有固定 PySide6 6.11.0 的 Requires-Python 为 `>=3.10,<3.15`，无法在不升级依赖的前提下将 GUI 目标升级至 3.15；这不限制构建宿主。禁止修改依赖 pin 的约束继续生效。
+本轮限制重审：workflow 的 `PYTHON_STABLE` 是经官方稳定清单核实的唯一精确版本来源，矩阵末项使用 YAML alias，native/aggregate 与注释门禁引用同一值；升级时更新此值并追加新 minor，避免多处漂移。job 超时放宽至托管 runner 的 360 分钟上限。GUI 依赖升级为 PySide6 6.12.0（Essentials 强制匹配 shiboken6 6.12.0），默认 CI 目标跟随 `PYTHON_STABLE`；Windows 3.8 回归仍用 PySide2，x86 仍验证 pyserial/32位工具链，不能声称支持 Qt6 GUI。PySide6 6.12 wheel 要求 Python `>=3.10,<3.16`、macOS ≥14；macOS13托管runner已退役，旧系统未实测，发布支持取舍须单独确认。仅 Qt pin 获准升级，其它依赖约束保持原样。

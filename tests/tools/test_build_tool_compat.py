@@ -21,6 +21,8 @@ def test_build_python_minimum_and_toml_compatibility():
     from builder.config import validate_build_python_version
 
     validate_build_python_version(type("V", (), {"major": 3, "minor": 8})())
+    with pytest.raises(RuntimeError, match=r"Cython>=3.1,<3.3 requires Python 3.8"):
+        validate_build_python_version(type("V", (), {"major": 3, "minor": 7})())
     data = tomllib.loads('[tool.builder]\nentry = "main.py"\n')
     assert data["tool"]["builder"]["entry"] == "main.py"
 
@@ -347,7 +349,7 @@ def test_ci_triggers_are_scoped_to_develop():
 
 
 def test_ci_builds_the_oldest_supported_windows_runtime():
-    """验证 CI 保留最低受支持 Python 运行时的实际构建任务。
+    """验证 CI 保留历史 Windows 运行时的实际构建及稳定版默认目标。
 
     Windows Python 3.8-3.12 embeddable runtimes ship ``_msi.pyd``.
 
@@ -361,7 +363,7 @@ def test_ci_builds_the_oldest_supported_windows_runtime():
             target: windows-x86_64
             runtime-python: '3.8.10'
             run: true""" in text
-    assert "BUILDER_CI_RUNTIME_PYTHON: ${{ matrix.runtime-python || '3.13.5' }}" in text
+    assert "BUILDER_CI_RUNTIME_PYTHON: ${{ matrix.runtime-python || env.PYTHON_STABLE }}" in text
     assert "dependencies: '[\"PySide2==5.15.2.1\"]'" in text
     assert "artifact: py38-compat-windows-x86_64" in text
 

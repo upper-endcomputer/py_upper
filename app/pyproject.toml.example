@@ -23,9 +23,10 @@ build-backend = "setuptools.build_meta"
 name = "py_upper"
 version = "0.17.37"
 description = "py_upper standalone Python application"
-requires-python = ">=3.8"
+# No project-level version bound: tested versions and dependency constraints
+# are documented separately; omission does not promise arbitrary Python support.
 # Runtime dependencies of your application, as requirement strings, e.g.
-# "PySide6==6.11.0", "pyserial==3.5", "bleak==3.0.2", "qasync==0.28.0".
+# "PySide6==6.12.0", "pyserial==3.5", "bleak==3.0.2", "qasync==0.28.0".
 # The template ships none: a fork must not inherit the pins of whoever cloned
 # first. Declare yours in the working copy; builder resolves the matching
 # wheels for every target and installs them into the bundle.
@@ -54,7 +55,7 @@ provider = "pbs"
 # and the matching PBS full SDK only for compiling. This exact version is
 # available as all three Windows embeddable ZIPs and across all seven PBS SDKs.
 # Python 3.11.13 is PBS-only: python.org has no 3.11.13 embeddable ZIP.
-python = "3.13.5"
+python = "3.15.2"
 
 [tool.builder.dependencies]
 # PySide6 ships manylinux_2_34 (x86_64) and manylinux_2_39 (aarch64) wheels, so

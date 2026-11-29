@@ -49,7 +49,9 @@ DIST = ROOT / "dist"
 RUNTIMES = ROOT / "runtimes"
 LAUNCHER = ROOT / "launcher"
 LOCK = ROOT / "builder.lock.json"
-MIN_BUILD_PYTHON = (3, 8)
+# Cython>=3.1,<3.3 requires Python>=3.8 (PyPI metadata); this is a
+# dependency prerequisite, not an independently chosen support policy.
+CYTHON_MIN_PYTHON = (3, 8)
 # The application configuration. The bundled example keeps a tracked template
 # and a Git-ignored working copy; an application supplied with --app or
 # BUILDER_APP_DIR normally has only pyproject.toml.
@@ -626,12 +628,12 @@ def target_extension_suffix(target: Target, python_major_minor: str, abi_tag: st
 
 
 def validate_build_python_version(version_info=None) -> None:
-    """校验构建解释器最低版本；可传入版本对象供测试隔离。"""
+    """校验固定 Cython 依赖的解释器要求；可传入版本对象供测试隔离。"""
     info = version_info or sys.version_info
     actual = (int(info.major), int(info.minor))
-    if actual < MIN_BUILD_PYTHON:
+    if actual < CYTHON_MIN_PYTHON:
         raise RuntimeError(
-            f"builder build tool requires Python {MIN_BUILD_PYTHON[0]}.{MIN_BUILD_PYTHON[1]}+; "
+            f"Cython>=3.1,<3.3 requires Python {CYTHON_MIN_PYTHON[0]}.{CYTHON_MIN_PYTHON[1]}+; "
             f"current interpreter is {info.major}.{info.minor}"
         )
 
@@ -655,7 +657,7 @@ def python_executable() -> Path:
 
 
 def require_local_python() -> Path:
-    """运行开发解释器探针并检查最低版本；路径或版本无效时阻止构建。"""
+    """运行开发解释器探针并检查 Cython 的外部版本要求。"""
     path = python_executable()
     if not path.exists():
         raise RuntimeError(f"Development Python not found: {path}")
@@ -666,8 +668,8 @@ def require_local_python() -> Path:
     if len(probe) != 2:
         raise RuntimeError(f"Could not determine development Python version: {path}")
     major, minor = int(probe[0]), int(probe[1])
-    if (major, minor) < MIN_BUILD_PYTHON:
-        raise RuntimeError(f"Development Python {major}.{minor} is too old; Python 3.8+ is required: {path}")
+    if (major, minor) < CYTHON_MIN_PYTHON:
+        raise RuntimeError(f"Development Python {major}.{minor} cannot run Cython>=3.1,<3.3 (requires Python>=3.8): {path}")
     return path
 
 

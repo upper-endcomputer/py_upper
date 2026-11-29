@@ -2,8 +2,8 @@
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 """Compatibility helpers for the builder build tool.
 
-The build tool supports Python 3.8+ independently of the Python runtime that
-will eventually be bundled into the application.
+The build host is tested independently of the Python runtime that will
+eventually be bundled into the application; dependency requirements still apply.
 """
 from __future__ import annotations
 

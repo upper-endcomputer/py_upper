@@ -11,7 +11,7 @@
 先建立三个概念，后面所有内容都围绕它们：
 
 ```
-宿主 Python（Build Tool 运行的解释器，3.8+）
+宿主 Python（Build Tool 运行的解释器，当前实测 3.8–3.15）
         │  只负责：解析配置、跑 Cython、调 pip、调编译器
         ▼
 Target Contract（目标契约：OS / 架构 / Python 版本 / ABI / wheel 标签 / 扩展后缀）
@@ -60,7 +60,7 @@ Target Contract（目标契约：OS / 架构 / Python 版本 / ABI / wheel 标�
 
 ### 2.2 开发 Python（Build Tool 的解释器）
 
-最低 **3.8**，推荐 3.10+。选择顺序：
+不设项目声明下限；当前固定 Cython 依赖要求 Python ≥3.8，实测范围为 3.8–3.15。选择顺序：
 
 1. `BUILDER_PYTHON`
 2. 应用目录的 `.venv`（默认示例是 `app/.venv`）
@@ -116,8 +116,8 @@ app/src/
 
 # 2. 声明依赖与目标
 #    app/pyproject.toml（本地副本，改了不进 Git）
-#    [project] dependencies = ["PySide6==6.11.0"]
-#    [tool.builder.runtime] provider = "pbs"  python = "3.13.5"
+#    [project] dependencies = ["PySide6==6.12.0"]
+#    [tool.builder.runtime] provider = "pbs"  python = "3.15.2"
 
 # 3. 构建 + 运行
 python tools/build.py --run
@@ -181,8 +181,8 @@ builder/
 [project]
 name = "builder"
 version = "0.17.37"
-requires-python = ">=3.8"
-dependencies = ["PySide6==6.11.0", "pyserial==3.5"]
+# requires-python 未设置；兼容范围由依赖与实测证据确定。
+dependencies = ["PySide6==6.12.0", "pyserial==3.5"]
 
 [tool.builder]
 entry = "main.py"                 # app/src 下的入口文件
@@ -193,7 +193,7 @@ identifier = "com.example.pyupper" # macOS bundle identifier
 
 [tool.builder.runtime]
 provider = "pbs"                  # pbs | local
-python = "3.13.5"                # 目标 Python 精确版本（同时有 Windows 官方 embed ZIP 与 7 个 PBS SDK）
+python = "3.15.2"                # 目标 Python 精确版本（同时有 Windows 官方 embed ZIP 与 7 个 PBS SDK）
 # provider = "local" 时改为：
 # runtime = "runtimes/{target}/{python}"
 # sdk     = "build/local-sdk/{target}/{python}"
@@ -977,7 +977,7 @@ macOS 正式发布会在入 egg 前签名应用扩展，散落的可加载 Mach-
 
 ### CI 调度与重复工作
 
-同一 workflow 与 Git ref 的新运行取消旧运行，避免过时提交占用全平台 runner；不同 PR/ref 互不取消。Python 3.8–3.15 分别执行导入、全量 pytest 和独立应用副本测试，中文维护检查只在 PYTHON_STABLE 对应行执行一次。Linux 系统构建依赖与 libEGL 合并为一次 apt 安装；原生单元测试、真实 E2E、doctor、打包启动及七目标产物汇总保留。
+同一 workflow 与 Git ref 保留正在运行的旧任务，并以 `queue: max` 保留最多 100 个 pending；不同 PR/ref 独立。队列满后新任务仍会被平台取消，保留旧任务会增加排队和 runner 使用。Python 3.8–3.15 分别执行导入、全量 pytest 和独立应用副本测试，中文维护检查只在 PYTHON_STABLE 对应行执行一次。Linux 系统构建依赖与 libEGL 合并为一次 apt 安装；原生单元测试、真实 E2E、doctor、打包启动及七目标产物汇总保留。
 
 对应模块回归使用 `test_wheels.py` 与 `test_release.py`；后者同时覆盖 Linux 安装包、macOS 公证和 Mach-O 签名。现有缓存按系统、架构、目标及配置摘要隔离，本轮不调整键以继续复用缓存。
 
@@ -997,11 +997,11 @@ macOS 正式发布会在入 egg 前签名应用扩展，散落的可加载 Mach-
 
 根 `pytest.ini` 是唯一配置，`testpaths = tests`。`tests/app/` 保存应用测试和 fake Qt helper，`tests/tools/` 保存基座测试，launcher 专属模块在 `tests/tools/builder/`。根 `tests/conftest.py` 提供固定路径，不导入 builder。分别运行 `python -m pytest tests/app`、`python -m pytest tests/tools`；完整运行 `python -m pytest`。独立应用门禁只复制 app 与 tests/app，不使用缺基座 skip。详见 [测试布局](TEST_LAYOUT.md)。
 
-Python 版本覆盖以每版 `pytest tests` 的 JUnit 为证；八版均上传 JUnit、pytest 日志和应用副本日志，保留 14 天。既有平台、可选 GUI、显式 E2E 条件用例的跳过须单列，不能声称八版均已完成真实 E2E。完整原生构建的宿主由 workflow 的 PYTHON_STABLE 单一来源指定，用于验证 OS、架构、目标 runtime 和打包链，不能替代八版宿主单测。构建工具支持 3.8+；当前 CI 验证 3.8–3.15，不设版本上限，具体版本验收以真实运行证据为准。应用模板的 `requires-python = ">=3.8"` 约束目标应用，不设版本上限。
+Python 版本覆盖以每版 `pytest tests` 的 JUnit 为证；八版均上传 JUnit、pytest 日志和应用副本日志，保留 90 天（仍受平台/仓库设置约束）。既有平台、可选 GUI、显式 E2E 条件用例的跳过须单列，不能声称八版均已完成真实 E2E。完整原生构建的宿主由 workflow 的 PYTHON_STABLE 单一来源指定，用于验证 OS、架构、目标 runtime 和打包链，不能替代八版宿主单测。构建工具不设独立的版本支持边界；当前 CI 验证 3.8–3.15，不设版本上限，具体版本验收以真实运行证据为准。应用模板省略 `requires-python`；这不意味着任意 Python 都能运行依赖。
 
 
 Python 新版本接入：从 [actions/python-versions 稳定版清单](https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json) 排除 alpha/beta/rc，仅采用 stable=true 的正式版本。本轮查得最新稳定版 **3.15.2**，显式矩阵为 **3.8、3.9、3.10、3.11、3.12、3.13、3.14、3.15.2**。[本轮完整验证](https://github.com/upper-endcomputer/py_upper/actions/runs/46226000225) 的终态与逐版 JUnit 为验收依据。
 
 新增 Python 次版本时只加一条 `matrix.python-version` 项，复用完整测试树、独立应用副本和证据上传；先检查 runner 预编译包，再修复真实兼容问题并验收完整 CI。不要把浮动 `3.x` 放入 develop 必需门禁；若第三方依赖阻塞，先说明包版本和替代方案，再批准升级，不能删腿或允许失败。原生宿主、汇总和注释门禁统一引用 PYTHON_STABLE（本次核实为 3.15.2）；打包目标 runtime 与宿主独立，目标依赖的真实版本限制必须单独审计。历史审计的版本与run链接保留用于复现，不作为当前覆盖说明。
 
-本轮限制重审：workflow 的 `PYTHON_STABLE` 是经官方稳定清单核实的唯一精确版本来源，矩阵末项使用 YAML alias，native/aggregate 与注释门禁引用同一值；升级时更新此值并追加新 minor，避免多处漂移。job 超时放宽至托管 runner 的 360 分钟上限。打包示例仍用目标 runtime 3.13.5：现有固定 PySide6 6.11.0 的 Requires-Python 为 `>=3.10,<3.15`，无法在不升级依赖的前提下将 GUI 目标升级至 3.15；这不限制构建宿主。禁止修改依赖 pin 的约束继续生效。
+本轮限制重审：workflow 的 `PYTHON_STABLE` 是经官方稳定清单核实的唯一精确版本来源，矩阵末项使用 YAML alias，native/aggregate 与注释门禁引用同一值；升级时更新此值并追加新 minor，避免多处漂移。job 超时放宽至托管 runner 的 360 分钟上限。GUI 依赖升级为 PySide6 6.12.0（Essentials 强制匹配 shiboken6 6.12.0），默认 CI 目标跟随 `PYTHON_STABLE`；Windows 3.8 回归仍用 PySide2，x86 仍验证 pyserial/32位工具链，不能声称支持 Qt6 GUI。PySide6 6.12 wheel 要求 Python `>=3.10,<3.16`、macOS ≥14；macOS13托管runner已退役，旧系统未实测，发布支持取舍须单独确认。仅 Qt pin 获准升级，其它依赖约束保持原样。
