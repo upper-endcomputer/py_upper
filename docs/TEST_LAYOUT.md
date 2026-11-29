@@ -12,7 +12,7 @@
 - [x] 完整旧新映射、路径/导入/数据审计，迁移的 25 个测试模块 AST 与起点一致。
 - [x] pytest、CI、编辑器、活跃文档与维护索引同步。
 - [x] 全量测试、Qt offscreen、独立 app 实测及原始输出；文档门禁见下方提交记录。
-- [ ] 分阶段本地提交及最终干净状态，无 MERGE_HEAD。
+- [x] 第一阶段提交后工作树干净、无 MERGE_HEAD；第二阶段仅记录交付证据，提交后复核结果见 `.tmp/test-consolidation/final-state.txt`。
 
 ## 布局与合并方法
 
@@ -88,3 +88,5 @@
 第二阶段：补齐提交编号与最终核验记录。均不 push、不打 tag、不改 remote。
 
 文档门禁：`python tools/check_comments.py` 输出 `检查 142 个跟踪文件，发现 0 个问题`，退出 0。原始日志在 `.tmp/test-consolidation/`；入 Git 的汇总仅去除行尾空白以满足 diff --check，内容与退出码保留。
+
+第一阶段本地提交：`e338772` — `refactor: consolidate all regression tests under app/tests`。第二阶段为本说明的提交记录与证据收尾，最终 SHA 由 `git log -2 --oneline` 给出，避免自引用提交哈希。

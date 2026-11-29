@@ -425,3 +425,18 @@ Raw logs retained under .tmp/test-consolidation; this tracked transcript strips 
 $ python tools/check_comments.py
 检查 142 个跟踪文件，发现 0 个问题
 exit=0
+
+$ git log -1 --oneline
+e338772 refactor: consolidate all regression tests under app/tests
+exit=0
+
+$ git status --porcelain
+ M docs/TEST_LAYOUT.md
+exit=0
+
+$ git diff --check
+exit=0
+
+$ git rev-parse -q --verify MERGE_HEAD
+exit=1
+The status entry above includes only the second-stage report edit in progress; final clean-state verification is saved after the documentation commit in .tmp/test-consolidation/final-state.txt. MERGE_HEAD exit=1 means no merge in progress.
