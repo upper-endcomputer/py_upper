@@ -1,12 +1,12 @@
 # 中文维护说明：复现合并模式构建与 headless 启动采样；会生成 UpperCloseout 产物，运行时需独占工作区。
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-import json,os,re,shutil,subprocess,time,statistics,math
+import json,os,re,shutil,subprocess,time,statistics,math,sys
 from pathlib import Path
 root=Path.cwd();work=root/'.tmp/closeout';app=work/'app';app.mkdir(exist_ok=True)
 shutil.copytree(root/'app/src',app/'src',dirs_exist_ok=True)
 if (root/'app/resources').exists(): shutil.copytree(root/'app/resources',app/'resources',dirs_exist_ok=True)
 original=(root/'app/pyproject.toml').read_text().replace('name = "Upper"','name = "UpperCloseout"')
-python=root/'runtimes/linux-arm64/3.13.5/bin/python3'
+python=Path(sys.executable)
 results=[]
 for mode in ['all','directory','none']:
  (app/'pyproject.toml').write_text(re.sub(r'^merge = ".*"$',f'merge = "{mode}"',original,flags=re.M))
