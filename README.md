@@ -6,7 +6,7 @@
 
 ## 快速开始
 
-构建工具的当前实测矩阵为 Python 3.8–3.15（不声明任意版本均支持），以及目标平台的 C/C++ 编译工具；安全解包需要带 `tarfile.data_filter` 更新的 Python。首次使用时复制配置模板（已有本机配置时不要覆盖）：
+构建工具的当前实测矩阵为 Python 3.8–3.15.2（不声明任意版本均支持），以及目标平台的 C/C++ 编译工具；安全解包需要带 `tarfile.data_filter` 更新的 Python。首次使用时复制配置模板（已有本机配置时不要覆盖）：
 
 ```bash
 python -c "import shutil; shutil.copyfile('app/pyproject.toml.example', 'app/pyproject.toml')"
@@ -34,7 +34,7 @@ python tools/build.py --app /path/to/app
 | macOS | Intel、ARM64 | headless readiness |
 | Linux | x86_64、ARM64 | x86_64 headless；ARM64 integration 不带 --run，但发行 job 解包 TGZ/DEB 后执行 offscreen GUI |
 
-本次审计只在 Linux ARM64 执行本地验证；Windows/macOS 真机及远端 CI 未在本次触发。CI 的构建与 headless 检查不代替正式签名、公证、真实桌面或安装升级验收。应用源码默认 Cython 化；第三方 wheel 保持原形。egg 增加直接读取成本，不承担密钥保管或授权安全职责。
+Windows/macOS/Linux 原生构建已有远端 CI 验收证据，具体运行链接与验证边界见下文。CI 的构建与 headless 检查不代替正式签名、公证、真实桌面或安装升级验收。应用源码默认 Cython 化；第三方 wheel 保持原形。egg 增加直接读取成本，不承担密钥保管或授权安全职责。
 
 ## 开发与验证
 
@@ -99,8 +99,27 @@ nightly 需 workflow 存在于默认分支 main，当前 develop 部署不自动
 八个版本各自上传全量测试的 JUnit、pytest 日志和应用副本日志。平台、可选 GUI 和显式 E2E 条件用例的未执行项会单列；完整原生构建继续承担真实 E2E 和目标 runtime 验证。构建工具不声明任意 Python 均支持；具体版本是否已验证，以矩阵和真实运行证据为准。应用模板不写 `requires-python`，不以元数据限定版本；依赖与实际验证结果仍约束可用范围。
 
 
-Python 新版本接入：从 [actions/python-versions 稳定版清单](https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json) 排除 alpha/beta/rc，仅采用 stable=true 的正式版本。本轮查得最新稳定版 **3.15.2**，显式矩阵为 **3.8、3.9、3.10、3.11、3.12、3.13、3.14、3.15.2**。[本轮完整验证](https://github.com/upper-endcomputer/py_upper/actions/runs/46226000225) 的终态与逐版 JUnit 为验收依据。
+Python 新版本接入：从 [actions/python-versions 稳定版清单](https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json) 排除 alpha/beta/rc，仅采用 stable=true 的正式版本。本轮查得最新稳定版 **3.15.2**，显式矩阵为 **3.8、3.9、3.10、3.11、3.12、3.13、3.14、3.15.2**。[Qt6.12 与 Python3.15.2 完整验收](https://github.com/upper-endcomputer/py_upper/actions/runs/46230001006) 的终态与逐版 JUnit 为验收依据。
 
 新增 Python 次版本时只加一条 `matrix.python-version` 项，复用完整测试树、独立应用副本和证据上传；先检查 runner 预编译包，再修复真实兼容问题并验收完整 CI。不要把浮动 `3.x` 放入 develop 必需门禁；若第三方依赖阻塞，先说明包版本和替代方案，再批准升级，不能删腿或允许失败。原生宿主、汇总和注释门禁统一引用 PYTHON_STABLE（本次核实为 3.15.2）；打包目标 runtime 与宿主独立，目标依赖的真实版本限制必须单独审计。历史审计的版本与run链接保留用于复现，不作为当前覆盖说明。
 
-本轮限制重审：workflow 的 `PYTHON_STABLE` 是经官方稳定清单核实的唯一精确版本来源，矩阵末项使用 YAML alias，native/aggregate 与注释门禁引用同一值；升级时更新此值并追加新 minor，避免多处漂移。job 超时放宽至托管 runner 的 360 分钟上限。GUI 依赖升级为 PySide6 6.12.0（Essentials 强制匹配 shiboken6 6.12.0），默认 CI 目标跟随 `PYTHON_STABLE`；Windows 3.8 回归仍用 PySide2，x86 仍验证 pyserial/32位工具链，不能声称支持 Qt6 GUI。PySide6 6.12 wheel 要求 Python `>=3.10,<3.16`、macOS ≥14；macOS13托管runner已退役，旧系统未实测，发布支持取舍须单独确认。仅 Qt pin 获准升级，其它依赖约束保持原样。
+本轮限制重审：workflow 的 `PYTHON_STABLE` 是经官方稳定清单核实的唯一精确版本来源，矩阵末项使用 YAML alias，native/aggregate 与注释门禁引用同一值；升级时更新此值并追加新 minor，避免多处漂移。job 超时放宽至托管 runner 的 360 分钟上限。GUI 依赖升级为 PySide6 6.12.0（Essentials 强制匹配 shiboken6 6.12.0），默认 CI 目标跟随 `PYTHON_STABLE`；Windows 3.8 回归仍用 PySide2，x86 仍验证 pyserial/32位工具链，不能声称支持 Qt6 GUI。PySide6 6.12 wheel 要求 Python `>=3.10,<3.16`、macOS ≥14；已接受 Qt6 GUI 产物最低 macOS ≥14；macOS13托管runner已退役，未做实机验证，不声明支持。仅 Qt pin 获准升级，其它依赖约束保持原样。
+
+
+### 已确定的支持边界
+
+构建宿主当前验证矩阵覆盖 **Python 3.8–3.15.2**，各版本执行完整测试树与独立应用副本。项目声明已取消 3.8 下限，但固定的 `Cython>=3.1,<3.3` 要求 Python ≥3.8，因此 **Python 3.7 不在支持范围，本轮不追溯支持**。未来若要支持 3.7，需更换 Cython 方案并重新验收，属于尚未批准的独立变更。
+
+**Qt6 GUI 产物最低系统已确定为 macOS ≥14**，保持 PySide6/shiboken6 6.12.0；这是 wheel 的系统要求。[macOS 13 托管 runner 已退役](https://github.blog/changelog/2025-09-19-github-actions-macos-13-runner-image-is-closing-down/)，未进行 macOS 13 实机验证，也不声明支持 macOS 13。macOS 15 runner 的成功不能替代 macOS 14 最低系统实机验收。
+
+“不限制”不等于没有外部边界：
+
+| 外部约束 | 当前边界 |
+| --- | --- |
+| Runner 可用性 | 依赖 GitHub 当前提供的 OS/架构镜像与解释器预编译包；退役镜像不算已验证 |
+| Wheel 系统要求 | Qt6 macOS ≥14；Linux wheel 分别要求 manylinux_2_34（x64）/manylinux_2_39（ARM64）；无 Windows x86 Qt6 wheel |
+| 依赖 Requires-Python | 固定 Cython 要求 ≥3.8；PySide6/shiboken6 6.12.0 要求 `>=3.10,<3.16`，属于目标 GUI 依赖约束 |
+| Artifact 保留期 | 公开仓库上限 90 天，仍受平台/仓库设置约束，不是无限保留 |
+| Pending 队列 | 同一 concurrency group 的 `queue: max` 最多 100 个 pending；满后平台会取消新增排队运行 |
+
+上述两项支持决定已落实，不再作为待用户决定事项；既有 Windows Py3.8/PySide2 与 x86 工具链专项继续保留。

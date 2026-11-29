@@ -1,4 +1,6 @@
 # 中文维护说明：验证 develop 的宿主兼容与原生目标；headless 检查不代替签名公证和真实桌面验收。
+# 支持决定：固定 Cython 依赖使宿主实测起点仍为3.8；3.7不在支持范围。
+# Qt6 GUI采用PySide6/shiboken6 6.12.0，macOS最低14；不声明macOS13支持。
 name: builder validation
 
 # 日常提交快速验证；发布、手动、nightly 和 CI 配置变更执行完整产物链。
