@@ -1,8 +1,0 @@
-F821 Undefined name `AUDIT_UNDEFINED_NAME`
- --> .tmp/optimization-audit/lint-negative.py:1:7
-  |
-1 | print(AUDIT_UNDEFINED_NAME)
-  |       ^^^^^^^^^^^^^^^^^^^^
-
-Found 1 error.
-negative_rc=1

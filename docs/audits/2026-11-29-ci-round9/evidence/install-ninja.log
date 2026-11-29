@@ -1,8 +1,0 @@
-Collecting ninja
-  Downloading ninja-1.13.2-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (5.4 kB)
-Downloading ninja-1.13.2-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (177 kB)
-Installing collected packages: ninja
-Successfully installed ninja-1.13.2
-
-[notice] A new release of pip is available: 26.2.2 -> 26.3
-[notice] To update, run: /home/agent/shared_workspace/pc/py_upper/.tmp/ci-audit/venv/bin/python -m pip install --upgrade pip

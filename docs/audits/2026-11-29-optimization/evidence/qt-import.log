@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import sys; sys.path.insert(0,"dist/Upper/site-packages"); from PySide6 import QtWidgets
-                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-ImportError: libEGL.so.1: cannot open shared object file: No such file or directory

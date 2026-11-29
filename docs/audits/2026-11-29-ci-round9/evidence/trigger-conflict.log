@@ -1,8 +1,0 @@
-Traceback (most recent call last):
-  File "/home/agent/shared_workspace/pc/py_upper/.tmp/ci-audit/round9/reproduce_conflict.py", line 10, in <module>
-    m.test_ci_triggers_are_scoped_to_develop()
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
-  File "/home/agent/shared_workspace/pc/py_upper/tests/tools/test_build_tool_compat.py", line 340, in test_ci_triggers_are_scoped_to_develop
-    assert triggers["push"] == ["develop"]
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError

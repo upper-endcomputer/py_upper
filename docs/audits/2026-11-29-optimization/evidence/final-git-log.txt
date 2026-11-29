@@ -1,8 +1,0 @@
-aa8d13c perf: add reproducible rootless startup and provenance measurements
-2059989 docs: align test discovery and explain lint coverage and GUI prerequisites
-6e9396a test: cover input drift and offline toolchains with subprocess coverage
-fecd314 fix: resolve EggConfig annotation and gate E9 F lint once in CI
-92b9073 fix: redact credentials in build and network diagnostics
-50fbd4c ci: remove serial loopback probe deadline without changing assertions
-9eca356 ci: remove implicit pip transfer limits and finalize coverage docs
-0c31ecf fix: recognize Windows directory collisions when publishing rebuilt caches

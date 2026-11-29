@@ -1,9 +1,0 @@
-/home/agent/shared_workspace/pc/py_upper/tools/check_app_tests.py:18: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
-  old_string = getattr(ast, 'Str', None)
-/home/agent/shared_workspace/pc/py_upper/tools/check_app_tests.py:19: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
-  return node.s if old_string is not None and isinstance(node, old_string) else None
-....s.........................................................           [100%]
-=========================== short test summary info ============================
-SKIPPED [1] tests/app/test_app.py:78: PySide6 is only required for the packaged application
-61 passed, 1 skipped in 0.41s
-app-only: passed=61, skipped=1, errors=0, failures=0, forbidden_skip=False

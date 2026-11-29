@@ -1,8 +1,0 @@
-检查 152 个项目文件，发现 0 个问题
-....s.........................................................           [100%]
-=========================== short test summary info ============================
-SKIPPED [1] tests/app/test_app.py:78: PySide6 is only required for the packaged application
-61 passed, 1 skipped in 0.59s
-app-only: passed=61, skipped=1, errors=0, failures=0, forbidden_skip=False
-/home/agent/shared_workspace/pc/py_upper/.tmp/optimization-audit/audit-deps/coverage/control.py:964: CoverageWarning: No data was collected. (no-data-collected); see https://coverage.readthedocs.io/en/7.17.5/messages.html#warning-no-data-collected
-  self._warn("No data was collected.", slug="no-data-collected")

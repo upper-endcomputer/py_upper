@@ -1,8 +1,0 @@
-{"target": "macos-arm64", "files": 1262, "archive_bytes": 62822011, "archive_sha256": "sha256:6e87bb67a713f2a1fb463476c4ec9fa8339ebd1eb2d78c678de64fbef014b1a9", "all_hashes_match": true}
-{"target": "macos-x86_64", "files": 1262, "archive_bytes": 64581345, "archive_sha256": "sha256:93edb88403d51b8931ee7cd3e980d1490f2a108ecb39aab957bdac161466e4d5", "all_hashes_match": true}
-{"target": "linux-x86_64", "files": 4718, "archive_bytes": 122853890, "archive_sha256": "sha256:e4c3281b5dc948acf9a370d3fc34674d00251596228d8668e972ef39516815ad", "all_hashes_match": true}
-{"target": "windows-x86", "files": 77, "archive_bytes": 12855067, "archive_sha256": "sha256:a977726facebafb4af508e5cf70a226b16748107fc0c8310d147430cd875370d", "all_hashes_match": true}
-{"target": "windows-arm64", "files": 379, "archive_bytes": 33521456, "archive_sha256": "sha256:eb379814be6491f888c26832a84f09ce15942b20998a0538ceb6173f3331837c", "all_hashes_match": true}
-{"target": "windows-x86_64", "files": 382, "archive_bytes": 44074351, "archive_sha256": "sha256:ba17dc10475f812b67614aa2ac6744ae57f24a34e61e7a2d3d0985ed20f0756c", "all_hashes_match": true}
-{"target": "linux-arm64", "files": 4718, "archive_bytes": 106413086, "archive_sha256": "sha256:c92ad0bcafb09fbb4d91891a744ad8c90c97561f5c7567307aac6dbc1ac8bc4a", "all_hashes_match": true}
-ALL 7 TARGETS VERIFIED 12798

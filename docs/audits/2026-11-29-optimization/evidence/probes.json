@@ -1,7 +1,0 @@
-{
-  "annotation": {
-    "function": "_stage_egg_config",
-    "error": "name 'EggConfig' is not defined"
-  },
-  "synthetic_log": "Network request failed for https://example.invalid/input?token=AUDIT_SYNTHETIC_TOKEN: <urlopen error simulated>; retrying in 1s (1/None)\n"
-}
