@@ -60,11 +60,7 @@ CACHE_PREFIX = 'egg-'
 # Merged bundles are consumed by the launcher before this loader runs.
 BUNDLE_PREFIX = 'builder_bundles/'
 CACHE_MARKER = '.complete'
-CACHE_ATTEMPTS = 3
-# Cache entries for other builds are removed once this one is published. A new
-# release changes the tag, so without this every version ever installed left its
-# own ~1 MB directory behind forever. The previous entry is kept so a rollback
-# to the previous build still starts warm.
+# 默认不淘汰历史缓存。显式设置数量时仍须通过活跃租约检查。
 CACHE_KEEP = None
 # Chunk size for hashing cached files: large enough to stay in the fast path of
 # hashlib, small enough that a bundle-sized file is never held twice in memory.
@@ -232,7 +228,7 @@ def _cache_lease(path, exclusive=False):
 
 
 # 淘汰旧版本前检查活跃租约；锁文件本身保留，防止不同进程锁住不同 inode。
-# 保留当前及最近版本；旧项仅在取得独占租约后删除，清理失败不阻断启动。
+# 只有显式配置缓存数量才清理；旧项须取得独占租约，失败不阻断启动。
 def _prune_cache(cache_root, keep_name):
     if CACHE_KEEP is None:
         return
@@ -422,22 +418,23 @@ class EncryptedEggImporter:
                 return False
         return True
 
-    # 以有界 rename 重试发布完整解包目录，允许另一进程先完成同一缓存。
+    # 重试目录发布竞争，不用固定次数截断；真实文件系统错误保留。
     def _publish(self, staging, final, marker):
-        for _ in range(CACHE_ATTEMPTS):
+        while True:
             if os.path.isfile(marker):
                 shutil.rmtree(staging, ignore_errors=True)
                 return
             try:
                 os.replace(staging, final)
                 return
-            except OSError:
+            except OSError as error:
                 if os.path.isfile(marker):
                     shutil.rmtree(staging, ignore_errors=True)
                     return
-                shutil.rmtree(final, ignore_errors=True)
-        shutil.rmtree(staging, ignore_errors=True)
-        raise RuntimeError('cannot publish egg cache: ' + final)
+                if error.errno not in (errno.EEXIST, errno.ENOTEMPTY):
+                    shutil.rmtree(staging, ignore_errors=True)
+                    raise
+                shutil.rmtree(final)
 
     # 解包到临时目录并注册退出清理；异常时立即移除半成品。
     def _extract_temporary(self):

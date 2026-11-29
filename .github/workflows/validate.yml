@@ -28,7 +28,7 @@ jobs:
       host: ${{ steps.scope.outputs.host }}
       runtime: ${{ steps.scope.outputs.runtime }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@main
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -76,11 +76,11 @@ jobs:
         python-version: ${{ fromJSON(needs.scope.outputs.versions) }}
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@main
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@main
         with:
           python-version: ${{ matrix.python-version }}
           allow-prereleases: true
@@ -105,16 +105,18 @@ jobs:
           # >= 3.12 no longer ships setuptools with the interpreter, so it has
           # to be installed explicitly.
           python -m pip install -U pip setuptools pytest wheel Cython PyYAML importlib-metadata
-          python -m pytest tests -q -rs --junitxml=python-results.xml | tee python-tests.log
+          python -m pip list --format=json > resolved-dependencies.json
+          python -m pytest -q -rs --junitxml=python-results.xml | tee python-tests.log
       - name: Test copied app for this Python version
         shell: bash
         run: python tools/check_app_tests.py | tee app-tests.log
       - name: Upload Python test evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@main
         with:
           name: python-tests-${{ matrix.python-version }}
           path: |
+            resolved-dependencies.json
             imports.log
             python-results.xml
             python-tests.log
@@ -124,7 +126,6 @@ jobs:
 
   native-integration:
     needs: scope
-    if: needs.scope.outputs.full == 'true'
     timeout-minutes: 360
     strategy:
       fail-fast: false
@@ -171,21 +172,27 @@ jobs:
             run: true
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@main
         with:
           persist-credentials: false
           fetch-depth: 0
 
       # Cython的目标C ABI能力由其Requires-Python决定；旧目标翻译器单独安装，宿主仍用最新版本。
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@main
         if: matrix.runtime-python
         id: cython-python
         with:
           python-version: ${{ matrix.runtime-python }}
       - name: Install target-compatible Cython translator
         if: matrix.runtime-python
-        run: python -m pip install --upgrade Cython
-      - uses: actions/setup-python@v6
+        shell: python
+        run: |
+          import json, subprocess, sys
+          subprocess.run([sys.executable, '-m', 'pip', 'install', '--upgrade', 'Cython'], check=True)
+          from importlib.metadata import metadata, version
+          from pathlib import Path
+          Path('translator.json').write_text(json.dumps(dict(python=sys.version, cython=version('Cython'), requires_python=metadata('Cython')['Requires-Python'])), encoding='utf-8')
+      - uses: actions/setup-python@main
         with:
           python-version: ${{ needs.scope.outputs.host }}
           allow-prereleases: true
@@ -237,7 +244,7 @@ jobs:
           PY
 
       - name: Cache builder build inputs
-        uses: actions/cache@v4
+        uses: actions/cache@main
         with:
           path: |
             .cache/pbs
@@ -269,7 +276,7 @@ jobs:
 
       # 每个平台与目标配置都执行完整测试；专项继续保留。
       - name: Unit tests
-        run: python -m pytest tests -q --junitxml=unit-results.xml
+        run: python -m pytest -q --junitxml=unit-results.xml
 
       - name: Test copied app without the base
         run: python tools/check_app_tests.py
@@ -372,7 +379,7 @@ jobs:
 
       - name: Upload TGZ release
         if: matrix.target == 'linux-arm64'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@main
         with:
           # 发行包已压缩，外层 artifact 无需再次压缩。
           compression-level: 0
@@ -383,7 +390,7 @@ jobs:
 
       - name: Upload DEB release
         if: matrix.target == 'linux-arm64'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@main
         with:
           # 发行包已压缩，外层 artifact 无需再次压缩。
           compression-level: 0
@@ -393,7 +400,7 @@ jobs:
           retention-days: 90
 
       - name: Upload packaged artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@main
         with:
           name: ${{ matrix.artifact || format('py-upper-{0}', matrix.target) }}
           # 保留发行摘要，安装包单独上传；汇总下载后还原相同相对路径。
@@ -405,16 +412,17 @@ jobs:
           retention-days: 90
 
       # Qt升级验证必须先完成目标构建与原生闭包；未知DLL仍由门禁拒绝。
-      - name: Verify Qt 6.12 and async dependency compatibility
+      - name: Verify resolved Qt and async dependency compatibility
         if: matrix.target != 'windows-x86' && !matrix.runtime-python
         run: python tools/ci_gui_dependencies.py ${{ matrix.target }}
 
       - name: Upload native test evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@main
         with:
           name: native-tests-${{ matrix.artifact || matrix.target }}
           path: |
+            translator.json
             unit-results.xml
             run.log
             gui-dependencies.log
@@ -426,12 +434,12 @@ jobs:
     needs: [scope, native-integration]
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@main
         with:
           persist-credentials: false
           fetch-depth: 0
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@main
         with:
           python-version: ${{ needs.scope.outputs.host }}
           allow-prereleases: true
@@ -442,20 +450,20 @@ jobs:
         run: python -c "import shutil; shutil.copyfile('app/pyproject.toml.example', 'app/pyproject.toml')"
 
       - name: Download all native artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@main
         with:
           pattern: py-upper-*
           path: collected
           merge-multiple: false
 
       - name: Download Linux ARM64 TGZ release
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@main
         with:
           name: release-tgz-linux-arm64
           path: collected/py-upper-linux-arm64/releases/linux-arm64
 
       - name: Download Linux ARM64 DEB release
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@main
         with:
           name: release-deb-linux-arm64
           path: collected/py-upper-linux-arm64/releases/linux-arm64
@@ -513,7 +521,7 @@ jobs:
           PY
 
       - name: Upload aggregate validation artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@main
         with:
           name: py-upper-release-manifest
           path: collected/release-manifest.json
@@ -537,6 +545,6 @@ jobs:
           results = json.loads(os.environ['RESULTS'])
           for job in ('scope', 'build-tool-compat'):
               assert results[job]['result'] == 'success', (job, results[job]['result'])
-          expected = 'success' if results['scope']['outputs']['full'] == 'true' else 'skipped'
+          assert results['scope']['outputs']['full'] == 'true', 'partial validation is not allowed'
           for job in ('native-integration', 'aggregate-artifacts'):
-              assert results[job]['result'] == expected, (job, results[job]['result'], expected)
+              assert results[job]['result'] == 'success', (job, results[job]['result'])

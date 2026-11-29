@@ -1,3 +1,5 @@
+第9轮更新：目录白名单已解除。根 conftest.py 按Git项目文件归属全仓发现测试（包含未跟踪新增文件）；pytest.ini不再设置testpaths。完整pytest收集结果仍须与磁盘模块集合严格相等且无重复。下面的数字及迁移过程为历史证据，不作为当前覆盖上限。
+
 当前审计补充（2026-11-29）：README/egg 路径校验修复后全量 520 passed / 4 skipped，应用 62 passed，工具 458 passed / 4 skipped；新增 4 个密钥/Windows 归档路径参数化场景，34 个测试模块不变。下面的 516/4 等数字是 a9b7164 及之前测试布局迁移的历史基线。
 
 当前命名更新：基座包为 tools/builder，启动器测试子目录为 tests/tools/builder；本轮移除旧表拒绝测试，517/4 回到 516/4，34 模块；其他断言不变。以下覆盖表保留上轮验证边界；本轮命令原文见 TEST_LAYOUT_VERIFICATION.txt。
@@ -22,7 +24,7 @@
 ## 目录、配置与防遗漏契约
 
 ```text
-pytest.ini                   testpaths = tests；唯一配置
+pytest.ini / conftest.py     全仓项目测试收集；唯一配置
 app/                         应用源码、资源与应用配置；不再携带测试
 tests/conftest.py            ROOT、ROOT/tools、ROOT/app/src；不 import builder
 tests/app/conftest.py        固定 ROOT/app/src，保留 install_fake_binding
@@ -36,7 +38,7 @@ CI 的兼容性测试、全量单测和 E2E 路径已同步；独立应用门禁
 没有软链接、转发模块或双重 testpaths。fake Qt helper 仍归应用 conftest，基座测试不依赖它。
 
 `tests/tools/test_test_layout.py` 从 Git 未忽略的工作树文件中发现全部 test_*.py，包含新增未跟踪文件，
-检查其属于 tests/app、tests/tools 或 tests/tools/builder，并禁止 app/src、tools、launcher 内出现测试。
+不再限定目录，任意Git项目路径中的测试都必须被真实收集。
 它另起 pytest --collect-only -q 进程，用实际 node id 推导模块集合，要求与磁盘集合相等且 node id 不重复。
 因此空测试模块、误放模块、被收集配置漏掉的模块都会失败；没有人工模块清单。
 范围排除 Git 忽略的 `.tmp`、runtime、构建产物及第三方测试缓存，这些不是仓库维护测试。

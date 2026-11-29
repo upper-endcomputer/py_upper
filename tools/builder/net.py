@@ -28,7 +28,7 @@ def _env_int(name: str, default: int, minimum: int = 0, maximum: int | None = No
     return max(minimum, value) if maximum is None else max(minimum, min(maximum, value))
 
 
-def _env_float(name: str, default: float, minimum: float = 1.0, maximum: float | None = None) -> float:
+def _env_float(name: str, default: float, minimum: float = 0.0, maximum: float | None = None) -> float:
     """读取正数环境选项，不设数值上限；解析失败使用默认值。"""
     try:
         value = float(os.environ.get(name, str(default)))
@@ -58,7 +58,7 @@ def open_url(request: urllib.request.Request) -> BinaryIO:
 
     for attempt in itertools.count():
         try:
-            return urllib.request.urlopen(request, timeout=timeout)
+            return urllib.request.urlopen(request, timeout=timeout or None)
         except urllib.error.HTTPError as exc:
             last_error = exc
             if exc.code not in RETRYABLE_HTTP_STATUS or (retries is not None and attempt >= retries):

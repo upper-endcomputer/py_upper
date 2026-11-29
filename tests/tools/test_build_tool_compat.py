@@ -282,51 +282,6 @@ VALIDATION_WORKFLOW = Path(__file__).parents[2] / ".github" / "workflows" / "val
 VSCODE_SETTINGS = Path(__file__).parents[2] / ".vscode" / "settings.json"
 
 
-def _workflow_triggers(text: str) -> dict[str, list[str] | None]:
-    """提取工作流触发分支，避免依赖完整 YAML 解析器。
-
-    Read the `on:` block of the validation workflow.
-
-    The build tool reads TOML and JSON only, so the repository ships no YAML
-    parser and this test does not add one. What follows understands exactly the
-    shape the trigger policy uses -- ``<trigger>:`` with an optional ``branches``
-    list beneath it, inline or as ``- `` entries -- and raises on anything else,
-    so a workflow that grows a construct this test cannot read fails here instead
-    of passing on a stale reading. ``None`` means the trigger carries no branch
-    filter.
-    """
-    lines = text.splitlines()
-    triggers: dict[str, list[str] | None] = {}
-    current = None
-    for line in lines[lines.index("on:") + 1 :]:
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
-            continue
-        indent = len(line) - len(line.lstrip())
-        if indent == 0:
-            break
-        if indent == 2 and stripped.endswith(":"):
-            current = stripped[:-1]
-            triggers[current] = None
-        elif indent == 4 and stripped.startswith("branches:") and current is not None:
-            inline = stripped[len("branches:") :].strip()
-            if inline.startswith("[") and inline.endswith("]"):
-                triggers[current] = [entry.strip() for entry in inline[1:-1].split(",") if entry.strip()]
-            elif not inline:
-                triggers[current] = []
-            else:
-                raise AssertionError(f"unreadable `branches:` value in: {line!r}")
-        elif indent == 4 and stripped.startswith("tags:") and current == "push":
-            assert stripped == "tags: ['v*']"
-        elif indent == 4 and stripped.startswith("- cron:") and current == "schedule":
-            assert stripped == "- cron: '23 2 * * *'"
-        elif indent == 6 and stripped.startswith("- ") and triggers[current] is not None:
-            triggers[current].append(stripped[2:].strip())
-        else:
-            raise AssertionError(f"unhandled line in the workflow `on:` block: {line!r}")
-    return triggers
-
-
 def test_ci_triggers_are_unfiltered():
     """精确验证所有push/PR不设分支和tag过滤，完整验证仍有手动与定时入口。"""
     import yaml

@@ -17,7 +17,7 @@ EXECUTE_BITS = stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH
 
 # Windows refuses to rename or delete a directory tree while any handle inside
 # it is open, and it reports that refusal as a bare "access denied" on the tree
-# itself. The holders are ordinary and short-lived -- the packaged application
+# itself. The holders may be short-lived -- the packaged application
 # the developer is still closing after an earlier ``--run``, an editor or
 # indexer that resolved and executed ``dist/**/python``, an antivirus scan of a
 # freshly written payload -- so a tree that cannot be retired yet is a retry,
@@ -45,7 +45,7 @@ Run one filesystem step, waiting out a tree another process still holds.
     failure is indistinguishable from it at the call site: Windows answers
     "access denied" whether the file is unreadable or merely open elsewhere.
     Retrying the short-lived holders covers the common case; the attempt count
-    keeps a locked tree from stalling the build forever; and the message names
+    can be explicitly set by the caller; and the message names
     the only things the user can actually act on.
     """
     for attempt in itertools.count(1):

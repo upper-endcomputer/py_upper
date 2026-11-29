@@ -117,12 +117,12 @@ def _parse_windows_environment(text: str) -> dict[str, str]:
     return env
 
 
-def _output_tail(*streams: str, limit: int = 40) -> str:
+def _output_tail(*streams: str, limit: int | None = None) -> str:
     """保留各输出流末尾的非空行，控制失败诊断长度。
 
     Last ``limit`` non-empty lines of the captured output, for diagnostics."""
     lines = [line for stream in streams for line in stream.splitlines() if line.strip()]
-    return "\n".join(lines[-limit:]) or "(no output)"
+    return "\n".join(lines if limit is None else lines[-limit:]) or "(no output)"
 
 
 def _msvc_environment(bat: Path, vc_target: str) -> dict[str, str]:

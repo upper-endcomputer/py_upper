@@ -9,7 +9,7 @@ import tokenize
 
 
 def main():
-    """检查 Git 跟踪文件；缺少中文注释或索引条目时返回非零。"""
+    """检查全部Git项目文件（含未跟踪新增文件）；不按目录或扩展名白名单筛选。"""
     root = Path(__file__).resolve().parents[1]
     files = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=root).decode().split('\0')
     index = (root / 'docs/FILE_MAINTENANCE_INDEX.md').read_text(encoding='utf-8')
@@ -32,7 +32,7 @@ def main():
         elif path.suffix in {'.c', '.cpp', '.h'}:
             if not re.search(r'/\*\*.*?@brief[^\n]*[\u4e00-\u9fff].*?\*/', text, re.S):
                 errors.append(f'{name}: 缺少中文 Doxygen 文件说明')
-    print(f'检查 {count} 个跟踪文件，发现 {len(errors)} 个问题')
+    print(f'检查 {count} 个项目文件，发现 {len(errors)} 个问题')
     for error in errors:
         print(error)
     return bool(errors)

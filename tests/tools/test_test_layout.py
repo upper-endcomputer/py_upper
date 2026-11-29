@@ -12,9 +12,6 @@ def test_disk_modules_match_real_collection():
     paths = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard'], cwd=ROOT, text=True).splitlines()
     disk = {p for p in paths if Path(p).name.startswith('test_') and p.endswith('.py') and (ROOT / p).exists()}
     assert disk
-    assert all(Path(p).parent.as_posix() in ('tests/app', 'tests/tools', 'tests/tools/builder') for p in disk)
-    for directory in ('app/src', 'tools', 'launcher'):
-        assert not list((ROOT / directory).rglob('test_*.py')), directory
     assert not (ROOT / 'app/tests').exists()
     assert not (ROOT / 'app/pytest.ini').exists()
     result = subprocess.run([sys.executable, '-m', 'pytest', '--collect-only', '-q'], cwd=ROOT, capture_output=True, text=True)
@@ -84,7 +81,7 @@ def test_ci_required_gate_rejects_missing_validation(monkeypatch, full, failed):
     if failed:
         results[failed]['result'] = 'failure'
     monkeypatch.setenv('RESULTS', json.dumps(results))
-    if failed:
+    if failed or not full:
         with pytest.raises(AssertionError):
             exec(compile(code, 'required-gate', 'exec'), {})
     else:
