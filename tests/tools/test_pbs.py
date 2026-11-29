@@ -105,10 +105,11 @@ def test_release_checksums_reject_corruption(checksums):
 def test_release_download_failure_is_visible_without_api_fallback():
     """验证公开清单下载失败保留原 HTTP 错误，不偷偷切换 API。"""
     from builder.pbs import resolve_pbs_inputs
+    from io import BytesIO
 
     def fail_download(url):
         """模拟公开下载地址返回禁止访问错误。"""
-        raise urllib.error.HTTPError(url, 403, "Forbidden", {}, None)
+        raise urllib.error.HTTPError(url, 403, "Forbidden", {}, BytesIO(b"Forbidden"))
 
     with pytest.raises(urllib.error.HTTPError) as error:
         resolve_pbs_inputs(
@@ -116,14 +117,11 @@ def test_release_download_failure_is_visible_without_api_fallback():
             "20250723", _target(), "3.13.5", fetch_text=fail_download,
         )
     assert error.value.code == 403
-    # `HTTPError.url` only exists when urllib attached a response body: the
-    # attribute comes from the addinfourl base, which Python 3.8 skips for
-    # `fp=None`. `filename` is set by HTTPError itself on every supported
-    # version, so assert on it first; versions that also expose `.url` must
-    # agree with it.
+    # 使用真实 HTTP 响应形态的流，让全部支持版本初始化 addinfourl；
+    # Python 3.8/3.9 在 fp=None 时不会生成 .url，不能用该假对象断言响应 URL。
     assert error.value.filename.endswith("/20250723/SHA256SUMS")
-    if sys.version_info >= (3, 9):
-        assert error.value.url.endswith("/20250723/SHA256SUMS")
+    assert error.value.url.endswith("/20250723/SHA256SUMS")
+    assert error.value.read() == b"Forbidden"
 
 
 def test_explicit_release_never_substitutes_a_different_version():

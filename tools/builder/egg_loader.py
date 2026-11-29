@@ -44,7 +44,6 @@ import errno
 import hashlib
 import hmac
 import importlib.machinery
-import importlib.util
 import io
 import json
 import os
@@ -538,6 +537,8 @@ class EncryptedEggImporter:
         kind, arcname = self._find(fullname)
         if kind is None:
             return None
+        # Python 3.8/3.9 的 util 会导入 abc；只在真正加载归档模块时支付该开销。
+        import importlib.util
         if kind == 'ns':
             origin = self.egg_path + '/' + fullname.replace('.', '/')
             spec = importlib.util.spec_from_loader(fullname, self, origin=origin)

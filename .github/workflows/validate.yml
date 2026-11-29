@@ -430,7 +430,9 @@ jobs:
           import hashlib
           import json
           from pathlib import Path
-          import tomllib
+          import sys
+          sys.path.insert(0, str(Path('tools').resolve()))
+          from builder.compat import tomllib
 
           root = Path('collected')
           project = tomllib.loads(Path('app/pyproject.toml').read_text(encoding='utf-8'))['project']
@@ -448,7 +450,7 @@ jobs:
               assert hashlib.sha256(payload.read_bytes()).hexdigest() == item['sha256'], f'release hash mismatch: {payload}'
           entries = []
           for artifact in sorted(p for p in root.iterdir() if p.is_dir()):
-              target = artifact.name.removeprefix('py-upper-')
+              target = artifact.name[len('py-upper-'):] if artifact.name.startswith('py-upper-') else artifact.name
               dist = artifact / 'dist'
               if not dist.exists():
                   dist = artifact
