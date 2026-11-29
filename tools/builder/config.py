@@ -44,7 +44,29 @@ def _default_app_dir() -> Path:
 
 APP = selected_app_dir(_default_app_dir())
 CACHE = ROOT / ".cache"
-BUILD = ROOT / "build"
+
+
+def build_root() -> Path:
+    """解析唯一构建根；相对覆盖路径以仓库为基准。"""
+    value = os.environ.get("BUILDER_BUILD_ROOT")
+    path = Path(value) if value else Path(os.environ.get("TMPDIR") or "/tmp") / "py_upper-build"
+    return path if path.is_absolute() else ROOT / path
+
+
+def validate_build_root(path: Path) -> Path:
+    """拒绝系统根、用户目录、仓库祖先和发布树，包含符号链接别名。"""
+    resolved = path.resolve()
+    protected = (ROOT.resolve(), Path.home().resolve(), (ROOT / "dist").resolve())
+    system_roots = {Path(p).resolve() for p in ("/tmp", "/usr", "/etc", "/var", "/opt", "/bin", "/lib")}
+    system_roots.add(Path(os.environ.get("TMPDIR") or "/tmp").resolve())
+    if (resolved == Path(resolved.anchor) or resolved in system_roots or
+            any(resolved == item or resolved in item.parents for item in protected) or
+            protected[2] in resolved.parents):
+        raise RuntimeError(f"Unsafe build root: {path}")
+    return resolved
+
+
+BUILD = build_root()
 DIST = ROOT / "dist"
 RUNTIMES = ROOT / "runtimes"
 LAUNCHER = ROOT / "launcher"

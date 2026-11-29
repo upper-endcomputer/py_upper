@@ -1,5 +1,8 @@
 # builder 开发使用指南
 
+
+构建根：`BUILDER_BUILD_ROOT` 覆盖，默认 `${TMPDIR:-/tmp}/py_upper-build`；相对覆盖值以仓库为基准。下文构建子目录均相对该根，旧 `build/` 不自动清理。持久缓存请使用持久目录；`/tmp` 不保证跨重启/容器重建保留。
+
 本文是 `builder` 的完整开发与使用手册：从环境准备、日常开发、打包发布，到 Qt 应用处理、依赖管理和排错。README 讲的是"是什么"，本文讲的是"怎么用、为什么这么设计、出问题怎么查"。
 
 当前稳定线：**0.17.37**。各层职责与生命周期约定见 [框架总览](ARCHITECTURE.md)。
@@ -73,7 +76,7 @@ Target Contract（目标契约：OS / 架构 / Python 版本 / ABI / wheel 标�
 python tools/build.py --doctor
 ```
 
-Build Tool 不需要预装 Cython：缺失时会自动装到 `build/host-tools/cython-py<X>_<Y>/`，不会污染你的开发环境。
+Build Tool 不需要预装 Cython：缺失时会自动装到 `$BUILDER_BUILD_ROOT/host-tools/cython-py<X>_<Y>/`，不会污染你的开发环境。
 
 ### 2.3 网络
 
@@ -126,7 +129,7 @@ python tools/build.py --run
 python tools/build.py
 ```
 
-`app/` 只是示例。自有应用只要是“`pyproject.toml` + `src/`”的目录即可，用 `--app DIR` 或 `BUILDER_APP_DIR=DIR` 指定；`--app` 在导入配置前生效，适用于 `build/run/verify/lock/clean/doctor` 全部命令。仓库根目录本身带 `[tool.builder]` 的 `pyproject.toml` 时，即使没有 `app/` 也会自动把根目录当应用。应用目录可以有可选的 `resources/` 和开发用 `.venv/`；`build/`、`dist/` 与锁文件仍写在构建工具仓库。
+`app/` 只是示例。自有应用只要是“`pyproject.toml` + `src/`”的目录即可，用 `--app DIR` 或 `BUILDER_APP_DIR=DIR` 指定；`--app` 在导入配置前生效，适用于 `build/run/verify/lock/clean/doctor` 全部命令。仓库根目录本身带 `[tool.builder]` 的 `pyproject.toml` 时，即使没有 `app/` 也会自动把根目录当应用。应用目录可以有可选的 `resources/` 和开发用 `.venv/`；构建根使用 `BUILDER_BUILD_ROOT`，`dist/` 与输入锁文件仍写在构建工具仓库。
 
 产物：
 
@@ -165,7 +168,7 @@ builder/
 │   └── builder/             # 构建工具实现（见 §15）
 ├── runtimes/                 # 本地 runtime 缓存（git 忽略）
 ├── .cache/                   # PBS / pip 缓存（git 忽略）
-├── build/                    # 中间产物（git 忽略）
+├── build/                    # 仅旧缓存或显式覆盖时存在（git 忽略）
 └── dist/                     # 最终产物（git 忽略）
 ```
 
@@ -320,7 +323,7 @@ BUILDER_E2E=1 python -m pytest tests -q  # 额外跑真实端到端（较慢，�
 
 ### 6.4 增量编译
 
-构建工具把每个应用模块的 Cython 产物与目标扩展缓存在 `build/cache/`，并按内容判定是否需要重建：
+构建工具把每个应用模块的 Cython 产物与目标扩展缓存在 `$BUILDER_BUILD_ROOT/cache/`，并按内容判定是否需要重建：
 
 - 生成的 `.c` 由源码、模块路径、Cython 版本与应用内 `.pxd/.pxi/.h/.hpp` 内容决定；当前声明文件采用保守全体失效策略；
 - 目标扩展由**完整的编译命令行**（编译器、架构、ABI 后缀、SDK include 目录、优化开关）与**被编译的 `.c` 内容**决定。
@@ -331,7 +334,7 @@ BUILDER_E2E=1 python -m pytest tests -q  # 额外跑真实端到端（较慢，�
 
 Cython 与编译器调用都在线程池里并发执行，并行度由 `[tool.builder.build].jobs` 控制（默认 `0` = 每 CPU 一个任务）。
 
-缓存是纯产物，随应用增长：`python tools/build.py --clean` 会连同 `build/` 一起删掉。需要强制全量重编译时用 `incremental = false` 或先 `--clean`。
+缓存是纯产物，随应用增长：`python tools/build.py --clean` 只删除解析后的构建根，保留 `dist/`。需要强制全量重编译时用 `incremental = false` 或先 `--clean`。
 
 ---
 
@@ -345,7 +348,7 @@ python tools/build.py --doctor        # 打印宿主/目标/工具链信息
 python tools/build.py --lock          # 解析并写入 builder.lock.json
 python tools/build.py --locked        # 只使用锁文件与本地缓存构建
 python tools/build.py --release       # 构建 + 签名（+ macOS 公证）
-python tools/build.py --clean         # 清空 build/ 与 dist/
+python tools/build.py --clean         # 清空解析后的构建根，保留 dist/
 python tools/build.py --target linux-arm64     # 指定目标
 ```
 
@@ -652,7 +655,7 @@ compression = "deflated"  # deflated | stored | lzma
 后端：
 
 - `memory`：仅 Windows。扩展用 vendored `_memimporter` 从内存映射，需要 PATH
-  里能找到 Zig，`build/cache/memimporter/<target>/_memimporter.pyd` 会缓存。
+  里能找到 Zig，`$BUILDER_BUILD_ROOT/cache/memimporter/<target>/_memimporter.pyd` 会缓存。
 - `extract`：所有平台。启动时解密到按内容寻址的缓存目录并插入 `sys.path`。
   目录名是认证 TAG：首次启动解压一次并写入 `.complete` 标记，后续启动直接复用；
   egg 内容变化时目录名随之变化，不存在的缓存会重新解压。
@@ -939,7 +942,7 @@ macOS 正式发布会在入 egg 前签名应用扩展，散落的可加载 Mach-
 | Windows 上从 cmd 运行看不到输出 | GUI 子系统没有自己的控制台 | ≥0.17.5 自动 `AttachConsole` 到父控制台（已有重定向优先）；要无条件控制台用 `BUILDER_LAUNCHER_CONSOLE=1` 重新构建 |
 | Windows 目标机报缺 `VCRUNTIME140.dll` | launcher 动态链接 CRT | ≥0.17.5 launcher 使用静态 CRT（`/MT`） |
 | 非 ASCII 安装路径下应用起不来 | 窄字符路径按 ANSI 代码页解释 | ≥0.17.5 入口/路径全程 UTF-8，`std::filesystem` 走 `u8path` |
-| 改了 `[tool.builder.app].name` 但产物还是旧名，或 `dist/` 里旧名 bundle 还在 | 名字是构建期编译进 launcher 的，且构建不会清理 `dist/` 里的旧产物 | ≥0.17.11 用 `python tools/build.py --clean`（连同 `build/`、`dist/` 一起清掉）重新构建，或手工删掉 `dist/` 下的旧 bundle；只改配置文件不重新构建不生效，见 README「App 名称」 |
+| 改了 `[tool.builder.app].name` 但产物还是旧名，或 `dist/` 里旧名 bundle 还在 | 名字是构建期编译进 launcher 的，且构建不会清理 `dist/` 里的旧产物 | ≥0.17.11 用 `python tools/build.py --clean`（仅清构建根，保留 `dist/`）重新构建，或手工删掉 `dist/` 下的旧 bundle；只改配置文件不重新构建不生效，见 README「App 名称」 |
 | 改了代码但该模块没有重新编译 | 增量缓存命中（源码文本与上次一致） | 确认文件内容真的变了；强制全量用 `[tool.builder.build].incremental = false` 或 `--clean` |
 | Windows 编译扩展报 `Import library of target Python ... not found under the SDK tree` | 导库是编译器输入，只从 SDK 取；发布 runtime 是嵌入形状，没有 `libs/` | ≥0.17.8 已从 SDK 取；SDK 缓存不完整时删 `.cache/pbs-sdk/<target>/<python>` 重新下载 |
 

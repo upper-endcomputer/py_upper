@@ -12,7 +12,7 @@ from pathlib import Path
 import tempfile
 import shutil
 import subprocess
-from .config import ROOT, BUILD, DIST, app_name, project_version
+from .config import BUILD, DIST, app_name, project_version
 from .native.inspect import inspect
 
 
@@ -61,7 +61,7 @@ def sign_release(target, identity=None, notary_profile=None, *, output=None) -> 
     subprocess.run([codesign, "--force", "--timestamp", "--options", "runtime", "--sign", ident, str(app)], check=True)
     subprocess.run([codesign, "--verify", "--deep", "--strict", "--verbose=2", str(app)], check=True)
     if notary_profile:
-        temporary_root = ROOT / ".tmp"
+        temporary_root = BUILD / "notary"
         temporary_root.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="notary-", dir=str(temporary_root)) as work:
             archive = Path(work) / (app.name + ".zip")

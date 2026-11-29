@@ -1,5 +1,8 @@
 # 配置与构建参考
 
+
+构建根：`BUILDER_BUILD_ROOT` 覆盖，默认 `${TMPDIR:-/tmp}/py_upper-build`；相对覆盖值以仓库为基准。下文构建子目录均相对该根，旧 `build/` 不自动清理。持久缓存请使用持久目录；`/tmp` 不保证跨重启/容器重建保留。
+
 `builder` 是一个面向 Windows、macOS、Linux 的独立 Python 应用运行时与打包工程。
 
 当前稳定开发线：**0.17.37**。
@@ -44,11 +47,11 @@ Application run
 - 应用目录的 `src/` 直接就是应用源码，不再套额外项目包名；默认示例是 `app/src/`，自有 `app` 可以用 `--app` 指向任意目录。
 - Build Tool Python 与最终 Target Python 完全独立；Build Tool 不设独立支持下限；Cython不设项目版本范围，pip依据上游元数据解析；宿主矩阵含3.7和最新预发布，完整验收结果见CI章节。解压 PBS runtime 时，构建解释器必须包含 `tarfile.data_filter` 安全更新；缺少此能力会明确报错，避免退回不安全的解包方式。
 - 应用自己的 Python 模块默认 Cython 化；`__init__.py` 保留为 package marker。
-- 应用模块增量编译：只有内容变化的模块重新 Cython 化并编译，其余复用 `build/cache/` 里的产物；多个模块并行编译（`[tool.builder.build]`）。
+- 应用模块增量编译：只有内容变化的模块重新 Cython 化并编译，其余复用 `$BUILDER_BUILD_ROOT/cache/` 里的产物；多个模块并行编译（`[tool.builder.build]`）。
 - 第三方依赖不 Cython 化，而是根据 Target 的 wheel compatibility tags 安装目标 wheel。
 - 应用目录 `src/` 下的 `.dylib/.so/.dll/.pyd` 是正式应用输入，会参加 native dependency closure。
 - `runtimes/` 是机器本地 Runtime 缓存，不进入 Git。
-- bundle 在 `build/publish/<target>.<pid>/` 组装完成后再通过 rename 发布到 `dist/`，不会在发布路径上原地删改。替换已有版本时，先将旧包移入组装目录暂存，新包发布成功后才清理旧包；新包 rename 报错时恢复旧包。两次 rename 之间发布路径会短暂不存在，这不是无间隙的原子交换，也不保证进程被强制终止时自动恢复。发布路径上的 runtime 可能被编辑器等外部进程执行，因此清理始终在移出发布路径后进行。
+- bundle 在 `$BUILDER_BUILD_ROOT/publish/<target>.<pid>/` 组装完成后再发布到 `dist/`（同文件系统 rename，跨文件系统复制后删除），不会在发布路径上原地删改。替换已有版本时，先将旧包移入组装目录暂存，新包发布成功后才清理旧包；新包复制或 rename 报错时恢复旧包。替换期间发布路径会短暂不存在，跨文件系统复制期间可能可见部分新包，这不是无间隙的原子交换，也不保证进程被强制终止时自动恢复。发布路径上的 runtime 可能被编辑器等外部进程执行，因此清理始终在移出发布路径后进行。
 - 最终验证不仅检查文件存在，还会用 bundled Target Python 真正 import 应用和直接声明的第三方依赖。
 - Linux 本机构建在 runtime 裁剪完成后，用目标解释器预编译标准库为 checked-hash 字节码，减少每次启动时的源码编译。源码仍保留，launcher 仍禁止运行时写缓存；这会增加少量包体积和构建耗时。跨架构构建不执行目标解释器，保持原流程。
 
@@ -78,7 +81,7 @@ builder/
 │   ├── build.py              # 唯一公共构建入口
 │   └── builder/             # 构建工具实现（模块清单见开发指南 §15）
 ├── .github/workflows/
-├── build/                    # Git ignored
+├── build/                    # 仅旧缓存或显式覆盖时存在（Git ignored）
 └── dist/                     # Git ignored
 ```
 
@@ -113,7 +116,7 @@ BUILDER_APP_DIR=../myapp python tools/build.py --doctor
 
 `--app` 可以和其他命令组合，例如 `python tools/build.py --app ../myapp --run`。如果仓库根目录本身就是应用（根 `pyproject.toml` 带 `[tool.builder]`），删掉 `app/` 后也会自动识别根目录，不必额外传参。
 
-`build/`、`dist/` 和 `builder.lock.json` 仍属于构建工具所在的仓库；应用目录只提供源码、配置、可选资源和开发 `.venv`。构建工具与跨层测试位于 `tests/tools`，启动器专属测试位于 `tests/tools/builder`，应用测试位于 `tests/app`；替换示例时只调整应用测试，完整验证用 `python -m pytest`。
+构建根使用 `BUILDER_BUILD_ROOT`，`dist/` 和 `builder.lock.json` 仍属于构建工具所在的仓库；应用目录只提供源码、配置、可选资源和开发 `.venv`。构建工具与跨层测试位于 `tests/tools`，启动器专属测试位于 `tests/tools/builder`，应用测试位于 `tests/app`；替换示例时只调整应用测试，完整验证用 `python -m pytest`。
 
 ## 首次使用
 
@@ -144,7 +147,7 @@ identifier = "com.example.pyupper"   # macOS bundle id，与名字无关
 1. 改上面那一行 `name = "..."`——默认示例的 `app/pyproject.toml`（工作副本）和 `app/pyproject.toml.example`（入库模板）各有一份，两边都改，否则新克隆的人得到的还是旧名；自有应用只改自己的 `pyproject.toml`；
 2. 先清理 `python tools/build.py --clean`，再执行 `python tools/build.py` 重新构建。
 
-**旧产物不会自动删除**：构建只写当前名字的产物，`dist/` 里从 `MyApp` 时代的 `MyApp.app`（或 `MyApp/`）会留着，双击旧的那个跑的还是旧包。`--clean` 是唯一会替你清理的开关，它把 `build/` 和 `dist/` 整个删掉；不想全量重建就手工删 `dist/` 下的旧 bundle。
+**旧产物不会自动删除**：构建只写当前名字的产物，`dist/` 里从 `MyApp` 时代的 `MyApp.app`（或 `MyApp/`）会留着，双击旧的那个跑的还是旧包。`--clean` 仅删除构建根，保留 `dist/`；旧 bundle 需要手工删除。
 
 ### `name` 决定什么
 
@@ -180,7 +183,7 @@ python tools/build.py --release
 
 `--run` 只允许运行当前宿主平台目标；交叉目标可以正常 build/verify，但不会冒充在当前机器运行。
 
-`build/cache/` 保存上一次构建的 Cython 产物与目标扩展，只有变化的模块会重新编译。`[tool.builder.build]` 的 `jobs`（默认 `0` = 每 CPU 一个任务）控制并行度，`incremental = false` 强制全量重编译，`--clean` 会连同缓存一起清掉。
+`$BUILDER_BUILD_ROOT/cache/` 保存上一次构建的 Cython 产物与目标扩展，只有变化的模块会重新编译。`[tool.builder.build]` 的 `jobs`（默认 `0` = 每 CPU 一个任务）控制并行度，`incremental = false` 强制全量重编译，`--clean` 会连同缓存一起清掉。
 
 ## 换电脑部署
 
@@ -415,7 +418,7 @@ compression = "deflated"  # deflated / stored / lzma
 后端有三档：
 
 - `memory`：仅 Windows。扩展模块通过 vendored `_memimporter` 直接从内存映射，
-  需要 Zig 工具链；编译产物缓存在 `build/cache/memimporter/<target>/`。
+  需要 Zig 工具链；编译产物缓存在 `$BUILDER_BUILD_ROOT/cache/memimporter/<target>/`。
 - `extract`：所有平台。启动时解密到按内容寻址的缓存目录（目录名由认证 TAG
   派生）并插入 `sys.path`；首次启动解压一次，之后直接复用，重新构建的 egg 会
   自然切换到新目录。缓存是明文，所以复用前会按归档清单逐个核对 SHA-256，被改

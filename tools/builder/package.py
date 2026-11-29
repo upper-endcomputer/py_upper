@@ -3,6 +3,7 @@
 """Packaging: build the launcher, assemble the bundle and record the release manifest."""
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import os
@@ -350,17 +351,33 @@ def _optimize_runtime(path: Path, trim=None) -> dict[str, int]:
     return optimize_runtime_tree(path, trim)
 
 
-# 先移走旧目录，再发布新目录；失败恢复只覆盖 rename 异常，不构成断电事务。
-def _publish(assembly: Path, source: Path, destination: Path) -> Path:
-    """移走旧版本并发布候选目录；新目录 rename 失败时恢复旧目录，不保证断电恢复。
+def _move_published_tree(source: Path, destination: Path) -> None:
+    """优先 rename；跨文件系统复制成功后删除源，失败清理不完整副本。"""
+    try:
+        os.replace(source, destination)
+    except OSError as exc:
+        if exc.errno != errno.EXDEV:
+            raise
+        try:
+            shutil.copytree(source, destination, symlinks=True)
+        except Exception:
+            shutil.rmtree(destination, ignore_errors=True)
+            raise
+        shutil.rmtree(source)
 
-Move a finished bundle to its published path in a single rename.
+
+# 先移走旧目录，再发布新目录；复制/rename 失败恢复旧包，不构成断电事务。
+def _publish(assembly: Path, source: Path, destination: Path) -> Path:
+    """移走旧版本并发布候选目录；新目录发布失败时恢复旧目录，不保证断电恢复。
+
+Move a finished bundle; cross-filesystem publication copies before removing.
 
     ``dist/`` is the path the editor watches: it resolves every ``python`` under
     the workspace by running it, so a bundle assembled there is mutated by a
     foreign process while the build is still writing it, and the cleanup fails
     on the entry that writer recreated. Assembling elsewhere and renaming at the
-    end keeps the published path either absent or complete.
+    end keeps the published path either absent or complete on one filesystem;
+    cross-filesystem copying can expose a partial destination until it finishes.
     """
     destination.parent.mkdir(parents=True, exist_ok=True)
     previous = assembly / f".previous-{destination.name}"
@@ -368,12 +385,12 @@ Move a finished bundle to its published path in a single rename.
     if had_previous:
         if not destination.is_dir() or destination.is_symlink():
             raise RuntimeError(f"Not a directory tree: {destination}")
-        _housekeeping(lambda: os.replace(destination, previous), path=destination)
+        _housekeeping(lambda: _move_published_tree(destination, previous), path=destination)
     try:
-        os.replace(source, destination)
-    except OSError:
+        _move_published_tree(source, destination)
+    except Exception:
         if had_previous:
-            _housekeeping(lambda: os.replace(previous, destination), path=previous)
+            _housekeeping(lambda: _move_published_tree(previous, destination), path=previous)
         raise
     # Delete the previous bundle only after the new one has been published.
     retire_tree(assembly, trash=BUILD / "retired")

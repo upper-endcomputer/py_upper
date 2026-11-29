@@ -248,6 +248,15 @@ jobs:
           Path('app/pyproject.toml').write_text(text, encoding='utf-8')
           PY
 
+      - name: Resolve builder cache root
+        shell: python
+        run: |
+          import os, sys
+          sys.path.insert(0, 'tools')
+          from builder.config import BUILD
+          with open(os.environ['GITHUB_ENV'], 'a') as output:
+              output.write(f'BUILDER_BUILD_ROOT={BUILD}\n')
+
       - name: Cache builder build inputs
         uses: actions/cache@main
         with:
@@ -255,7 +264,7 @@ jobs:
             .cache/pbs
             .cache/python.org
             .cache/pip
-            build/wheels
+            ${{ env.BUILDER_BUILD_ROOT }}/wheels
           key: py-upper-v0.17.9-${{ runner.os }}-${{ runner.arch }}-${{ matrix.target }}-${{ hashFiles('app/pyproject.toml', 'app/pyproject.toml.example') }}
 
       - name: Install Python build tools

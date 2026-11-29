@@ -9,6 +9,7 @@ import os
 import shutil
 import stat
 import time
+import tempfile
 from pathlib import Path
 
 
@@ -179,9 +180,11 @@ Content hash used by runtime/SDK/wheel/release integrity checks.
 @contextmanager
 def workspace_lock(root: Path):
     """持有工作区独占文件锁直到退出上下文；冲突抛出 RuntimeError，异常退出也释放句柄。"""
-    directory = root / '.tmp'
+    # 锁放在独立临时目录，clean 删除构建根时不能删除仍持有的锁。
+    directory = Path(tempfile.gettempdir()) / 'py_upper-locks'
     directory.mkdir(parents=True, exist_ok=True)
-    with (directory / 'build.lock').open('a+b') as stream:
+    key = hashlib.sha256(str(root.resolve()).encode()).hexdigest()
+    with (directory / (key + '.lock')).open('a+b') as stream:
         stream.seek(0)
         stream.write(b'0')
         stream.flush()

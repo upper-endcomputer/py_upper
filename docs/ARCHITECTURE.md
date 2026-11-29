@@ -1,5 +1,8 @@
 # builder 框架总览
 
+
+构建根：`BUILDER_BUILD_ROOT` 覆盖，默认 `${TMPDIR:-/tmp}/py_upper-build`；相对覆盖值以仓库为基准。下文构建子目录均相对该根，旧 `build/` 不自动清理。持久缓存请使用持久目录；`/tmp` 不保证跨重启/容器重建保留。
+
 这份文档把构建工具、原生启动器和示例应用放在同一张职责图上。配置细节与命令参数仍以 [开发使用指南](DEVELOPMENT_GUIDE.md) 为准，模板在 `app/pyproject.toml.example`。
 
 ## 三个层次与公共入口
@@ -26,7 +29,7 @@ MVVMQtApplication → MVVMApplication → Model / Service / ViewModel / View
 | 原生启动 | `launcher/src/PyUpper.cpp` | 定位自身与 bundle、装载 libpython、配置隔离解释器、注册 Cython 合并模块、执行内嵌入口 |
 | 应用骨架 | `app/src/application.py` 装配对象图 | 示例可替换；业务代码不反向导入构建工具；MVVM 不是打包器的强制依赖 |
 
-配置只从当前应用的 `pyproject.toml` 读取。仓库模板不隐式替代本地配置；`--app` 选择应用目录，`build/` 和 `dist/` 仍属于构建工程。应用名称和安装根在打包运行时由 launcher 导出，源码开发时由 `utils.paths` 回退解析。
+配置只从当前应用的 `pyproject.toml` 读取。仓库模板不隐式替代本地配置；`--app` 选择应用目录，构建根使用 `BUILDER_BUILD_ROOT`，`dist/` 仍属于构建工程。应用名称和安装根在打包运行时由 launcher 导出，源码开发时由 `utils.paths` 回退解析。
 
 ## 构建链路的接合点
 

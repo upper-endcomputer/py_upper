@@ -12,7 +12,7 @@ import sys
 import tarfile
 import tempfile
 
-from builder.config import app_name
+from builder.config import BUILD, app_name
 
 
 def main():
@@ -20,8 +20,8 @@ def main():
     target = sys.argv[1]
     root = Path(__file__).resolve().parents[1]
     release = root / "dist" / "releases" / target
-    temporary = root / ".tmp"
-    temporary.mkdir(exist_ok=True)
+    temporary = BUILD / "release-smoke"
+    temporary.mkdir(parents=True, exist_ok=True)
     for kind, pattern in (("tgz", "*.tar.gz"), ("deb", "*.deb")):
         files = list(release.glob(pattern))
         assert len(files) == 1, (kind, files)

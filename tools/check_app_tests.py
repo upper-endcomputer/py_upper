@@ -1,6 +1,8 @@
 """复制纯应用及其独立测试，拒绝旧布局、基座导入和通过跳过掩盖的依赖。"""
 from __future__ import annotations
 
+from builder.config import BUILD
+
 import argparse
 import ast
 from pathlib import Path
@@ -45,8 +47,8 @@ def main():
                     continue
                 print('FAIL: base dependency in', path)
                 return 1
-    temporary = Path(__file__).resolve().parents[1] / '.tmp'
-    temporary.mkdir(exist_ok=True)
+    temporary = BUILD / 'app-selftest'
+    temporary.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='app-selftest-', dir=temporary) as directory:
         copy = Path(directory)
         for name in ('app', 'tests/app'):
@@ -54,7 +56,7 @@ def main():
         shutil.copyfile(root / 'tests/conftest.py', copy / 'tests/conftest.py')
         (copy / 'pytest.ini').write_text('[pytest]\ntestpaths = tests/app\n', encoding='utf-8')
         report = copy / 'results.xml'
-        result = subprocess.run([sys.executable, '-m', 'pytest', '-q', '-rs', '--basetemp=' + str(copy / '.tmp'), '--junitxml=' + str(report)], cwd=copy)
+        result = subprocess.run([sys.executable, '-m', 'pytest', '-q', '-rs', '--basetemp=' + str(copy / 'pytest-temp'), '--junitxml=' + str(report)], cwd=copy)
         if result.returncode:
             return result.returncode
         cases = list(ET.parse(report).iter('testcase'))

@@ -377,6 +377,7 @@ def _run_build(repo: Path, *args: str) -> subprocess.CompletedProcess:
     env = dict(os.environ)
     env["BUILDER_PYTHON"] = sys.executable
     env["BUILDER_E2E"] = "1"
+    env["BUILDER_BUILD_ROOT"] = str(repo / "build")
     # --run must not wait for a window server.
     env["BUILDER_HEADLESS"] = "1"
     return subprocess.run(

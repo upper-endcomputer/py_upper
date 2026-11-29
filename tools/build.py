@@ -30,7 +30,7 @@ from builder.package import _publish, build_launcher, package, write_release_man
 from builder.application_build import build_python_package
 from builder.runtime import ensure_runtime, ensure_sdk
 from builder.release import sign_release
-from builder.fs import retire_tree
+from builder.config import validate_build_root
 from builder.verify import run_launcher_smoke, run_packaged_launcher, run_target_python_smoke
 from builder.toolchain import describe_toolchain
 from builder.wheels import resolve_wheels
@@ -53,13 +53,11 @@ def _run_app(out: Path, target) -> int:
 
 
 def _clean() -> int:
-    # dist/ carries a working interpreter that environment discovery tools
-    # execute, so deleting it in place races with the bytecode they write.
-    """先退役 dist 再删除 build，降低运行中解释器与目录删除的竞争。"""
-    retire_tree(DIST, trash=BUILD / "retired")
-    if BUILD.exists():
-        shutil.rmtree(BUILD)
-    print("Cleaned build/ and dist/")
+    """仅删除解析后的构建根，保留所有 dist 交付物。"""
+    root = validate_build_root(BUILD)
+    if root.exists():
+        shutil.rmtree(root)
+    print("Cleaned build root:", root)
     return 0
 
 
@@ -117,7 +115,8 @@ def main(argv=None) -> int:
         return _main(argv)
     from builder.fs import workspace_lock
     try:
-        with workspace_lock(ROOT):
+        validate_build_root(BUILD)
+        with workspace_lock(ROOT), workspace_lock(BUILD):
             return _main(argv)
     except RuntimeError as exc:
         print("ERROR:", redact(exc))
