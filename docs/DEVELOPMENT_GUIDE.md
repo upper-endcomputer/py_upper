@@ -862,12 +862,15 @@ UTF-8，避免 Linux 的默认 C locale 把中文安装路径按 ASCII 编码；
 
 launcher 相关步骤一律带 `BUILDER_NO_DIALOG=1`：CI 里一次失败必须是退出码，而不是一个没人能点的对话框。
 
-CI（`.github/workflows/validate.yml`）在**每个原生平台**都跑：
+CI（`.github/workflows/validate.yml`）分两层：
 
-```
-单元测试 → 本地端到端构建（第三方 wheel、应用自带 native 库、lock/--locked）
-→ doctor → 一次完整 PBS 构建（支持 GUI 的目标用 --run 在构建后直接运行，断言 GUI OK）
-```
+- develop push / 目标为 develop 的 PR：Python 3.8–3.13 六腿兼容检查，加 Linux/Python3.13 全量单测与独立 app 副本测试；统一门禁 `CI / required` 必须成功。
+- workflow_dispatch、v* tag、nightly，以及 `.github/` 配置变更：执行上述快速检查，再执行原有八条原生腿与七目标汇总。平台支持与产物名称不变，包含 Windows x86/x64/ARM64、macOS x64/ARM64、Linux x64/ARM64 和独立 Windows Py3.8 兼容包。
+- 普通源码与纯文档变更不运行完整产物链；路径判断在 scope job 内完成，不使用会让整个必需 workflow 不出现的顶层 paths-ignore。
+- 完整模式保留原生 E2E、真实目标构建/静态验证/runtime与launcher冒烟、GUI readiness、Linux TGZ/DEB 解包冒烟。汇总真实下载七native及两发行artifact，还原路径并核对 SHA-256，仍断言七目标。
+- Windows x86/Py3.8 的宿主公共测试由默认x64承接，差异专项与目标构建保留。日常快速测试不替代完整平台验证，发布前必须运行完整模式。
+
+GitHub 的 schedule 只从默认分支加载；当前默认分支为 main。本次只部署 develop，因此 nightly **需维护者将该workflow正常合入main后才生效**，不能把develop上的cron当已运行。手动触发：`gh workflow run validate.yml --ref develop`。本仓库仅启用触发器，不自动创建tag或发布release。
 
 原生集成 job 从模板生成 `app/pyproject.toml` 时会把仓库自身示例应用的依赖集合填进 `[project] dependencies`（模板里是空列表），否则集成运行没有 PySide6 可用；纯测试与聚合 job 只需要文件存在，直接复制模板。E2E 夹具同样自己重写这一段依赖。
 
@@ -877,7 +880,9 @@ POSIX 测试把复制的安装目录设为只读；Windows 测试保留 `_pth` �
 迁移启动还设置 `LC_ALL=C`、`PYTHONUTF8=0`，确认隔离解释器不依赖宿主的 UTF-8 配置。
 用 `BUILDER_E2E=1 python -m pytest tests/tools/test_e2e_local.py -q` 运行这组验证。
 
-触发范围只有 develop：`push` 与 `pull_request` 都带 `branches: [develop]`（`pull_request` 过滤的是 base 分支），`workflow_dispatch` 保留给失败重跑。`feature_*` / `fix_*` 临时分支上的中间提交不跑矩阵——它们的验证由合并后的 develop 承担，一次功能开发不会在临时分支上白烧十几轮全平台 job。确实要单独验证某个分支时用 `gh workflow run validate.yml --ref <branch>` 手动触发。
+必需检查建议：develop 的 branch protection/ruleset 只要求 `CI / required`（GitHub Actions app）。该门禁必须等待兼容/单测成功；完整模式还必须等待八腿和汇总成功，任何失败/取消都不会通过。
+
+切换顺序：先部署workflow并确认一次完整run中旧检查和新 `CI / required` 全部成功，再由管理员把develop旧必需检查集合替换为新门禁，再合入普通代码/文档触发快速模式。旧平台显示名保留在完整模式，不伪造旧平台成功状态。无管理员权限的环境应交付API命令，不声称已更新保护规则。
 
 ---
 

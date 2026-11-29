@@ -88,3 +88,10 @@ TGZ/DEB 位于 `dist/releases/<target>/`。TGZ 解压后从 `opt/<应用名>/` �
 构建器只读取 `[tool.builder]`；其他工具表按普通未知 TOML 段忽略，没有专用识别、拒绝或迁移逻辑。缺失的新配置项使用现有默认值，之后仍可能因普通构建前提不满足而失败。
 
 命名迁移还包括 `builder.lock.json`、`builder_bundles` 和缓存命名空间；旧缓存不迁移，需重建整套产物。工作区互斥锁仍为 `.tmp/build.lock`（POSIX flock / Windows msvcrt），不能与输入锁文件混淆。PowerShell 启用 E2E 时使用 `$env:BUILDER_E2E="1"`，再运行同一 pytest 命令。
+
+
+### CI 验证频率
+
+日常 develop push/PR 运行 Python 3.8–3.13 兼容检查及 Linux 全量单测，门禁为 `CI / required`。
+全部七平台产物、Windows Py3.8 兼容包及 SHA-256 汇总保留在手动、tag、nightly 和 CI 配置变更的完整验证中；发布前必须通过完整验证。
+nightly 需 workflow 存在于默认分支 main，当前 develop 部署不自动启用 main 的定时任务。详见 [开发指南](docs/DEVELOPMENT_GUIDE.md#11-验证与-ci)。
