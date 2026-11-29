@@ -6,7 +6,7 @@
 
 ## 快速开始
 
-构建工具需要 Python 3.8–3.13，以及目标平台的 C/C++ 编译工具；安全解包需要带 `tarfile.data_filter` 更新的 Python。首次使用时复制配置模板（已有本机配置时不要覆盖）：
+构建工具需要 Python 3.8+（当前 CI 实测 3.8–3.13），以及目标平台的 C/C++ 编译工具；安全解包需要带 `tarfile.data_filter` 更新的 Python。首次使用时复制配置模板（已有本机配置时不要覆盖）：
 
 ```bash
 python -c "import shutil; shutil.copyfile('app/pyproject.toml.example', 'app/pyproject.toml')"
@@ -92,6 +92,8 @@ TGZ/DEB 位于 `dist/releases/<target>/`。TGZ 解压后从 `opt/<应用名>/` �
 
 ### CI 验证频率
 
-日常 develop push/PR 运行 Python 3.8–3.13 兼容检查及 Linux 全量单测，门禁为 `CI / required`。
+日常 develop push/PR 运行 Python 3.8–3.13 每版全量 pytest 与独立应用副本测试，门禁为 `CI / required`。
 全部七平台产物、Windows Py3.8 兼容包及 SHA-256 汇总保留在手动、tag、nightly 和 CI 配置变更的完整验证中；发布前必须通过完整验证。
 nightly 需 workflow 存在于默认分支 main，当前 develop 部署不自动启用 main 的定时任务。详见 [开发指南](docs/DEVELOPMENT_GUIDE.md#11-验证与-ci)。
+
+六个版本各自上传全量测试的 JUnit、pytest 日志和应用副本日志。平台、可选 GUI 和显式 E2E 条件用例的未执行项会单列；完整原生构建继续承担真实 E2E 和目标 runtime 验证。3.13 不是构建工具的支持上限，更高版本未经过本矩阵验证时不宣称已通过。应用模板的 `requires-python` 属于目标应用约束，本轮未修改。
