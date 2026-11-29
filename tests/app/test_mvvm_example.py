@@ -395,7 +395,7 @@ def test_run_gui_headless_uses_the_same_assembly(fake_qt, monkeypatch, capsys):
     """验证无显示入口使用相同对象装配并能清理窗口。"""
     from application import run_gui
 
-    monkeypatch.setenv("APPBUILD_HEADLESS", "1")
+    monkeypatch.setenv("BUILDER_HEADLESS", "1")
     monkeypatch.delenv("QT_QPA_PLATFORM", raising=False)
 
     assert run_gui() == 0
@@ -463,7 +463,7 @@ def test_run_gui_enters_the_loop_the_binding_ships(fake_qt5, monkeypatch):
     """
     from application import run_gui
 
-    monkeypatch.delenv("APPBUILD_HEADLESS", raising=False)
+    monkeypatch.delenv("BUILDER_HEADLESS", raising=False)
 
     assert run_gui() == 0
     assert fake_qt5["applications"][-1].loops == 1

@@ -17,12 +17,12 @@ import pytest
 
 def test_build_python_minimum_and_toml_compatibility():
     """验证构建解释器满足最低版本并能解析工具 TOML 配置。"""
-    from appbuild.compat import tomllib
-    from appbuild.config import validate_build_python_version
+    from builder.compat import tomllib
+    from builder.config import validate_build_python_version
 
     validate_build_python_version(type("V", (), {"major": 3, "minor": 8})())
-    data = tomllib.loads('[tool.appbuild]\nentry = "main.py"\n')
-    assert data["tool"]["appbuild"]["entry"] == "main.py"
+    data = tomllib.loads('[tool.builder]\nentry = "main.py"\n')
+    assert data["tool"]["builder"]["entry"] == "main.py"
 
 
 def test_every_build_tool_module_imports():
@@ -39,10 +39,10 @@ def test_every_build_tool_module_imports():
     import importlib
     import pkgutil
 
-    import appbuild
+    import builder
 
-    names = sorted(module.name for module in pkgutil.walk_packages(appbuild.__path__, appbuild.__name__ + "."))
-    assert "appbuild.application_build" in names and "appbuild.pbs" in names
+    names = sorted(module.name for module in pkgutil.walk_packages(builder.__path__, builder.__name__ + "."))
+    assert "builder.application_build" in names and "builder.pbs" in names
     for name in names:
         importlib.import_module(name)
 
@@ -90,7 +90,7 @@ def test_every_source_module_defers_its_annotations():
     """
     builtin_generics = {"dict", "frozenset", "list", "set", "tuple", "type"}
     root = Path(__file__).resolve().parents[2]
-    from appbuild.config import APP
+    from builder.config import APP
 
     offenders: list[str] = []
     for package in (APP / "src", root / "tests", Path(__file__).parent, root / "tools"):
@@ -110,7 +110,7 @@ def test_every_source_module_defers_its_annotations():
 
 def test_msvc_host_target_pairs_cover_every_combination():
     """验证 MSVC 主机与目标架构的环境脚本参数映射。"""
-    from appbuild.toolchain import VC_HOST_COMPONENT, VCVARSALL_HOST_TARGET
+    from builder.toolchain import VC_HOST_COMPONENT, VCVARSALL_HOST_TARGET
 
     for host in ("x86", "x86_64", "arm64"):
         assert host in VC_HOST_COMPONENT
@@ -127,7 +127,7 @@ def test_host_arch_normalizes_windows_and_linux_spellings(monkeypatch):
     """验证不同系统的架构名称归一化为统一目标键。
 
     platform.machine() reports AMD64/ARM64 on Windows and x86_64/aarch64 on Linux."""
-    from appbuild import toolchain
+    from builder import toolchain
 
     for machine, expected in (
         ("AMD64", "x86_64"),
@@ -152,7 +152,7 @@ def test_windows_environment_parser_keeps_only_variable_assignments():
     search path is ``Path`` there, while ``os.environ`` and every caller spell it
     ``PATH``.
     """
-    from appbuild import toolchain
+    from builder import toolchain
 
     parsed = toolchain._parse_windows_environment(
         "\n".join(
@@ -184,7 +184,7 @@ def test_windows_environment_parser_reports_its_own_output_on_failure():
     """验证失败诊断保留有限长度的有效输出尾部。
 
     A failed ``vcvarsall`` run must describe itself; the exit code cannot."""
-    from appbuild import toolchain
+    from builder import toolchain
 
     assert toolchain._output_tail("", "") == "(no output)"
     assert toolchain._output_tail("first\n\nsecond") == "first\nsecond"
@@ -198,8 +198,8 @@ def test_tracked_pyproject_template_is_complete():
     A fresh clone copies this file, so it must be buildable on its own."""
     import re
 
-    from appbuild.compat import tomllib
-    from appbuild.config import APP_CONFIG_EXAMPLE
+    from builder.compat import tomllib
+    from builder.config import APP_CONFIG_EXAMPLE
 
     assert APP_CONFIG_EXAMPLE.is_file()
     data = tomllib.loads(APP_CONFIG_EXAMPLE.read_text(encoding="utf-8"))
@@ -208,7 +208,7 @@ def test_tracked_pyproject_template_is_complete():
     # whoever cloned first. The integration job materializes its own working
     # copy for the build, so an empty list here still builds.
     assert data["project"]["dependencies"] == []
-    tool = data["tool"]["appbuild"]
+    tool = data["tool"]["builder"]
     assert tool["entry"].endswith(".py")
     assert tool["app"]["name"] and tool["app"]["identifier"]
     assert tool["runtime"]["provider"] in {"pbs", "local"}
@@ -229,11 +229,11 @@ def test_template_drops_the_pyside_arm64_orphan():
     of shipping a bundle that cannot load. Both bindings are listed because the
     Python 3.8 compatibility job builds against PySide2.
     """
-    from appbuild.compat import tomllib
-    from appbuild.config import APP_CONFIG_EXAMPLE
+    from builder.compat import tomllib
+    from builder.config import APP_CONFIG_EXAMPLE
 
     data = tomllib.loads(APP_CONFIG_EXAMPLE.read_text(encoding="utf-8"))
-    exclude = data["tool"]["appbuild"]["native"]["exclude"]
+    exclude = data["tool"]["builder"]["native"]["exclude"]
     assert "PySide6/vccorlib140.dll" in exclude
     assert "shiboken6/vccorlib140.dll" in exclude
     assert "PySide2/vccorlib140.dll" in exclude
@@ -255,11 +255,11 @@ def test_template_drops_the_32_bit_ucrt_orphan():
     bundle that cannot load. Both bindings are listed because the Python 3.8
     compatibility job builds against PySide2.
     """
-    from appbuild.compat import tomllib
-    from appbuild.config import APP_CONFIG_EXAMPLE
+    from builder.compat import tomllib
+    from builder.config import APP_CONFIG_EXAMPLE
 
     data = tomllib.loads(APP_CONFIG_EXAMPLE.read_text(encoding="utf-8"))
-    exclude = data["tool"]["appbuild"]["native"]["exclude"]
+    exclude = data["tool"]["builder"]["native"]["exclude"]
     assert "PySide6/ucrtbase.dll" in exclude
     assert "shiboken6/ucrtbase.dll" in exclude
     assert "PySide2/ucrtbase.dll" in exclude
@@ -354,7 +354,7 @@ def test_ci_builds_the_oldest_supported_windows_runtime():
             target: windows-x86_64
             runtime-python: '3.8.10'
             run: true""" in text
-    assert "APPBUILD_CI_RUNTIME_PYTHON: ${{ matrix.runtime-python || '3.13.5' }}" in text
+    assert "BUILDER_CI_RUNTIME_PYTHON: ${{ matrix.runtime-python || '3.13.5' }}" in text
     assert "dependencies: '[\"PySide2==5.15.2.1\"]'" in text
     assert "artifact: py38-compat-windows-x86_64" in text
 
@@ -389,7 +389,7 @@ def test_vscode_never_watches_the_built_trees():
 
 def test_missing_local_configuration_points_at_the_template(tmp_path, monkeypatch):
     """验证缺少本机配置时提示可复制的模板位置。"""
-    from appbuild import config
+    from builder import config
 
     monkeypatch.setattr(config, "APP_CONFIG", tmp_path / "pyproject.toml")
     monkeypatch.setattr(config, "APP_CONFIG_EXAMPLE", tmp_path / "pyproject.toml.example")
@@ -410,7 +410,7 @@ def test_missing_local_configuration_survives_a_foreign_drive(tmp_path, monkeypa
     Windows drives, which is what happens when the working copy lives on D: and
     the temporary configuration on C:.
     """
-    from appbuild import config
+    from builder import config
 
     def cross_drive(*_args, **_kwargs):
         """模拟无法计算跨盘相对路径的 Path 行为。"""
@@ -435,13 +435,13 @@ name = "probe"
 version = "1.2.3"
 dependencies = []
 
-[tool.appbuild]
+[tool.builder]
 entry = "main.py"
 
-[tool.appbuild.app]
+[tool.builder.app]
 name = "{name}"
 
-[tool.appbuild.runtime]
+[tool.builder.runtime]
 python = "3.13.5"
 ''',
         encoding="utf-8",
@@ -452,15 +452,15 @@ python = "3.13.5"
 def test_application_directory_can_live_outside_the_framework(tmp_path):
     """验证构建工具能使用框架目录之外的应用源码和配置。
 
-    A fork can point at its app without editing any appbuild module."""
+    A fork can point at its app without editing any builder module."""
     app = _write_probe_app(tmp_path)
     code = (
         "import sys; sys.path.insert(0, 'tools'); "
-        "from appbuild.config import APP, APP_CONFIG, app_name, entry_module; "
+        "from builder.config import APP, APP_CONFIG, app_name, entry_module; "
         "print(APP); print(APP_CONFIG); print(app_name()); print(entry_module())"
     )
     env = os.environ.copy()
-    env["APPBUILD_APP_DIR"] = str(app)
+    env["BUILDER_APP_DIR"] = str(app)
     result = subprocess.run(
         [sys.executable, "-c", code],
         cwd=Path(__file__).parents[2],
@@ -477,7 +477,7 @@ def test_application_directory_can_live_outside_the_framework(tmp_path):
 
 def test_app_directory_option_is_applied_before_config_import(tmp_path):
     """验证应用目录参数在首次读取配置之前生效。"""
-    from appbuild import appdir
+    from builder import appdir
 
     app = _write_probe_app(tmp_path)
     env_name = appdir.APP_DIR_ENV
@@ -500,10 +500,10 @@ def test_root_application_is_discovered_without_an_app_child(tmp_path, monkeypat
     """验证可直接识别根目录应用布局，无需固定 app 子目录。
 
     Copying tools/ into an app repository should not require an app/ folder."""
-    from appbuild import config
+    from builder import config
 
     (tmp_path / "pyproject.toml").write_text(
-        "[tool.appbuild]\nentry = \"main.py\"\n", encoding="utf-8"
+        "[tool.builder]\nentry = \"main.py\"\n", encoding="utf-8"
     )
     monkeypatch.setattr(config, "ROOT", tmp_path)
     assert config._default_app_dir() == tmp_path
@@ -520,7 +520,7 @@ def test_build_cli_documents_the_app_directory_option():
         check=True,
     )
     assert "--app DIR" in result.stdout
-    assert "APPBUILD_APP_DIR" in result.stdout
+    assert "BUILDER_APP_DIR" in result.stdout
 
 
 def test_build_cli_selects_an_external_app_before_config_load(tmp_path):
@@ -537,8 +537,8 @@ def test_build_cli_selects_an_external_app_before_config_load(tmp_path):
 
 def test_target_matrix_and_platform_contract(monkeypatch):
     """验证目标矩阵及可配置 manylinux 基线的轮子平台标签。"""
-    from appbuild import config
-    from appbuild.config import TARGETS
+    from builder import config
+    from builder.config import TARGETS
 
     assert set(TARGETS) == {
         "windows-x86", "windows-x86_64", "windows-arm64",
@@ -558,7 +558,7 @@ def test_target_matrix_and_platform_contract(monkeypatch):
 
 def test_manylinux_baselines_are_validated(monkeypatch):
     """验证不合法的 manylinux 基线配置会被拒绝。"""
-    from appbuild import config
+    from builder import config
 
     for value in ("manylinux_2_17", ["manylinux_2_28"], "manylinux2014"):
         monkeypatch.setattr(config, "dependency_config", lambda value=value: {"manylinux": value})
@@ -581,7 +581,7 @@ def test_manylinux_baselines_are_validated(monkeypatch):
 
 def test_extension_suffixes_follow_target_import_conventions():
     """验证扩展命名使用目标平台的 CPython ABI 后缀。"""
-    from appbuild.config import TARGETS, target_extension_suffix
+    from builder.config import TARGETS, target_extension_suffix
 
     assert target_extension_suffix(TARGETS["windows-x86_64"], "3.13", "cp313") == ".cp313-win_amd64.pyd"
     assert target_extension_suffix(TARGETS["macos-arm64"], "3.13", "cp313") == ".cpython-313-darwin.so"
@@ -604,8 +604,8 @@ def test_windows_extensions_are_named_for_the_target_not_the_build_host(tmp_path
     import setuptools
     from setuptools.dist import Distribution
 
-    from appbuild.config import APP
-    from appbuild.application_build import module_name, windows_setup_script
+    from builder.config import APP
+    from builder.application_build import module_name, windows_setup_script
 
     source = APP / "src" / "utils" / "paths.py"
     module = module_name(source)
@@ -636,9 +636,9 @@ def test_windows_extensions_are_named_for_the_target_not_the_build_host(tmp_path
 
 def test_source_selection_is_layout_agnostic(tmp_path, monkeypatch):
     """验证模块发现支持包和普通模块，并正确处理包初始化文件。"""
-    from appbuild.application_build import APP, extension_name, module_name, selected_sources
+    from builder.application_build import APP, extension_name, module_name, selected_sources
 
-    from appbuild import application_build
+    from builder import application_build
 
     for relative in ("main.py", "application.py", "utils/paths.py", "mvvm/__init__.py"):
         path = tmp_path / "src" / relative
@@ -663,7 +663,7 @@ def test_source_selection_is_layout_agnostic(tmp_path, monkeypatch):
 
 def test_cython_cache_is_keyed_by_development_python(monkeypatch, tmp_path):
     """验证 Cython 工具缓存按构建解释器版本隔离。"""
-    from appbuild import application_build
+    from builder import application_build
 
     monkeypatch.setattr(application_build, "BUILD", tmp_path / "build")
     calls = []
@@ -680,17 +680,17 @@ def test_cython_cache_is_keyed_by_development_python(monkeypatch, tmp_path):
 
 def test_pip_transfer_args_are_configurable(monkeypatch):
     """验证 pip 超时与重试次数的默认值和覆盖规则。"""
-    from appbuild import config
+    from builder import config
 
     monkeypatch.setattr(config, "dependency_config", lambda: {})
-    monkeypatch.delenv("APPBUILD_PIP_TIMEOUT", raising=False)
-    monkeypatch.delenv("APPBUILD_PIP_RETRIES", raising=False)
+    monkeypatch.delenv("BUILDER_PIP_TIMEOUT", raising=False)
+    monkeypatch.delenv("BUILDER_PIP_RETRIES", raising=False)
     assert config.pip_transfer_args() == ["--timeout", "120", "--retries", "10"]
 
     monkeypatch.setattr(config, "dependency_config", lambda: {"timeout": 300, "retries": 3})
     assert config.pip_transfer_args() == ["--timeout", "300", "--retries", "3"]
 
-    monkeypatch.setenv("APPBUILD_PIP_TIMEOUT", "45")
+    monkeypatch.setenv("BUILDER_PIP_TIMEOUT", "45")
     monkeypatch.setattr(config, "dependency_config", lambda: {})
     assert config.pip_transfer_args() == ["--timeout", "45", "--retries", "10"]
 
@@ -699,8 +699,8 @@ def test_native_wheel_resolution_uses_the_target_interpreter(tmp_path, monkeypat
     """验证本机构建由目标解释器解析 wheel 标签。
 
     pip evaluates environment markers against the interpreter that runs it."""
-    from appbuild import wheels
-    from appbuild.config import TARGETS
+    from builder import wheels
+    from builder.config import TARGETS
 
     target = TARGETS["macos-arm64"]
     runtime_python = tmp_path / "bin" / "python3.10"
@@ -717,8 +717,8 @@ def test_native_wheel_resolution_uses_the_target_interpreter(tmp_path, monkeypat
 
 def test_cross_target_resolution_keeps_the_host_interpreter(tmp_path, monkeypatch):
     """验证交叉构建使用主机 pip 并显式传入目标标签。"""
-    from appbuild import wheels
-    from appbuild.config import TARGETS
+    from builder import wheels
+    from builder.config import TARGETS
 
     target = TARGETS["windows-x86_64"]
     host_python = tmp_path / "host-python"
@@ -732,7 +732,7 @@ def test_cross_target_resolution_keeps_the_host_interpreter(tmp_path, monkeypatc
 
 def test_cython_supported_versions():
     """验证 Cython 版本接受范围与最低支持版本边界。"""
-    from appbuild.application_build import _supported_cython
+    from builder.application_build import _supported_cython
 
     assert _supported_cython("3.1.6")
     assert _supported_cython("3.2.4")
@@ -741,7 +741,7 @@ def test_cython_supported_versions():
 
 def test_supported_host_cython_ignores_stale_cache(monkeypatch, tmp_path):
     """验证主机已有可用 Cython 时不被旧缓存遮蔽。"""
-    from appbuild import application_build
+    from builder import application_build
 
     cache = tmp_path / "cython-cache"
     cache.mkdir()
@@ -765,7 +765,7 @@ def test_supported_host_cython_ignores_stale_cache(monkeypatch, tmp_path):
 
 def test_supported_cached_cython_is_added_once(monkeypatch, tmp_path):
     """验证可用 Cython 缓存路径只加入搜索路径一次。"""
-    from appbuild import application_build
+    from builder import application_build
 
     cache = tmp_path / "cython-cache"
     cache.mkdir()
@@ -786,7 +786,7 @@ def test_cython_bootstrap_replaces_cache_and_checks_result(
     monkeypatch, tmp_path, existing_cache, installed_version,
 ):
     """验证引导安装升级旧缓存，并重新探测安装结果。"""
-    from appbuild import application_build
+    from builder import application_build
 
     cache = tmp_path / "cython-cache"
     if existing_cache:
@@ -818,7 +818,7 @@ def test_cython_bootstrap_replaces_cache_and_checks_result(
 
 def test_package_copy_does_not_replay_source_metadata(tmp_path, monkeypatch):
     """验证发布复制不继承源码的只读或多余执行权限。"""
-    from appbuild import fs
+    from builder import fs
 
     source = tmp_path / "src"
     destination = tmp_path / "dst"
@@ -843,7 +843,7 @@ def test_copy_preserves_execute_bits_without_replaying_restrictive_modes(tmp_pat
     """验证可执行文件保留执行位，普通文件不被错误设置执行位。
 
     A copied interpreter must stay runnable; 0444 sources must not be replayed."""
-    from appbuild import fs
+    from builder import fs
 
     source = tmp_path / "src"
     destination = tmp_path / "dst"
@@ -865,7 +865,7 @@ def test_copy_preserves_execute_bits_without_replaying_restrictive_modes(tmp_pat
 
 def test_package_copy_can_reject_collisions(tmp_path):
     """验证要求禁止覆盖时，复制遇到目标冲突明确失败。"""
-    from appbuild.fs import copy_file_contents, copy_tree_contents
+    from builder.fs import copy_file_contents, copy_tree_contents
 
     source = tmp_path / "src"
     destination = tmp_path / "dst"
@@ -884,7 +884,7 @@ def test_optional_resource_tree_is_skipped_when_absent(tmp_path):
     """验证资源目录缺失时跳过，存在时复制其内容。
 
     app/resources is optional: a project without it must still package."""
-    from appbuild.fs import copy_optional_tree, copy_tree_contents
+    from builder.fs import copy_optional_tree, copy_tree_contents
 
     source = tmp_path / "resources"
     destination = tmp_path / "out" / "resources"
@@ -914,7 +914,7 @@ def test_launcher_uses_global_python_symbols_and_smoke_switch():
     # the assertion is about the flags, not the spacing.
     compact = "".join(text.split())
     assert "RTLD_NOW|RTLD_GLOBAL" in compact
-    assert "APPBUILD_SMOKE" in text
+    assert "BUILDER_SMOKE" in text
     assert "RTLD_LOCAL" not in text
     # PyConfig_InitIsolatedConfig ignores PYTHONDONTWRITEBYTECODE, so the
     # launcher must disable bytecode caching through the config field. Writing
@@ -922,13 +922,13 @@ def test_launcher_uses_global_python_symbols_and_smoke_switch():
     assert "config.write_bytecode=0;" in compact
     # A hand-made launcher still resolves its entry from a file next to it, so
     # the rename-safe fallback name has to stay in the binary.
-    assert "_appbuild_static.int" in text
+    assert "_builder_static.int" in text
     # A fatal error in a GUI-subsystem launcher has nowhere to print, so the
     # dialog is the report channel and the env switch is the way out of it.
-    assert "APPBUILD_NO_DIALOG" in text
+    assert "BUILDER_NO_DIALOG" in text
     # The application name is compiled in: a renamed executable must still
     # report the configured name, not its own filename.
-    assert "APPBUILD_APP_NAME" in text
+    assert "BUILDER_APP_NAME" in text
     # SetEnvironmentVariableW updates the process block but not the CRT copy
     # Python snapshots into os.environ, so the bootstrap republishes every
     # exported value inside the interpreter.
@@ -940,9 +940,9 @@ def test_launcher_uses_global_python_symbols_and_smoke_switch():
     # The packaged entry programs are compiled in, which is what lets a bundle
     # ship no .int sidecar at all. The define is what tells the launcher the
     # generated symbols exist, and the accessors are what resolve them.
-    assert "APPBUILD_HAS_EMBEDDED_SOURCE" in text
-    assert "appbuild_embedded::kEntry" in text
-    assert "appbuild_embedded::kSmoke" in text
+    assert "BUILDER_HAS_EMBEDDED_SOURCE" in text
+    assert "builder_embedded::kEntry" in text
+    assert "builder_embedded::kSmoke" in text
     # The egg key is rebuilt at run time from a masked pair, so the shipped
     # binary has no readable hexadecimal key for `strings` to find.
     assert "kEggKeyMasked" in text
@@ -950,15 +950,15 @@ def test_launcher_uses_global_python_symbols_and_smoke_switch():
     assert "kEggKeyLength" in text
     # A packaged launcher refuses an archive with no authentication tag.
     assert "pyupper::read_egg(egg, embedded_egg_key())" in text
-    assert 'globals().pop("_appbuild_opened_egg")' in text
+    assert 'globals().pop("_builder_opened_egg")' in text
     # Authentication is mandatory: the bootstrap carries no switch that could
     # turn the tag check off.
     assert "embedded_egg_requires_auth()" not in text
     assert "EGG_REQUIRE_AUTH" not in text
     cmake = (launcher.parents[1] / "CMakeLists.txt").read_text(encoding="utf-8")
-    assert "APPBUILD_APP_NAME" in cmake
-    assert "APPBUILD_EMBEDDED_SOURCE" in cmake
-    assert "APPBUILD_HAS_EMBEDDED_SOURCE" in cmake
+    assert "BUILDER_APP_NAME" in cmake
+    assert "BUILDER_EMBEDDED_SOURCE" in cmake
+    assert "BUILDER_HAS_EMBEDDED_SOURCE" in cmake
 
 
 def test_launcher_egg_reader_verifies_the_authentication_tag():
@@ -966,7 +966,7 @@ def test_launcher_egg_reader_verifies_the_authentication_tag():
 
     The C++ reader and the Python loader must agree on the v2 format.
 
-    If the launcher trusted an untagged archive, replacing bundle/appbuild.dat
+    If the launcher trusted an untagged archive, replacing bundle/builder.dat
     with any zip of the attacker's own would run their code; the tag is what
     makes that fail before a single module is imported.
     """
@@ -995,7 +995,7 @@ def test_launcher_egg_reader_verifies_the_authentication_tag():
 
 def test_masked_key_arrays_round_trip_and_hide_the_plain_key():
     """验证分片密钥可还原，且生成数组不直接暴露明文密钥。"""
-    from appbuild.package import masked_key_arrays
+    from builder.package import masked_key_arrays
 
     key_hex = "047636cf3ddbaae2346f597256416e858ee0b7c8b7448221e5babfbb4f74c20d"
     masked, mask = masked_key_arrays(key_hex)
@@ -1051,8 +1051,8 @@ def test_launcher_build_passes_the_configured_app_name(tmp_path, monkeypatch):
     """验证 CMake 收到配置产品名及生成的嵌入源码路径。"""
     from types import SimpleNamespace
 
-    from appbuild import package
-    from appbuild.config import TARGETS, app_name
+    from builder import package
+    from builder.config import TARGETS, app_name
 
     monkeypatch.setattr(package, "BUILD", tmp_path)
     monkeypatch.setattr(package, "resolve_target_python", lambda target: SimpleNamespace(include_dir=tmp_path / "include"))
@@ -1071,12 +1071,12 @@ def test_launcher_build_passes_the_configured_app_name(tmp_path, monkeypatch):
 
     configure = calls[0]
     assert configure[0] == "cmake"
-    assert f"-DAPPBUILD_APP_NAME={app_name()}" in configure
+    assert f"-DBUILDER_APP_NAME={app_name()}" in configure
     # The entry programs are generated into the build directory and compiled in
     # through this define; without it the launcher is the hand-made variant. The
     # path is spelled for CMake, see test_launcher_configure_spells_every_path_for_cmake.
-    embedded = tmp_path / "launcher" / "macos-arm64" / "appbuild_embedded.cpp"
-    assert f"-DAPPBUILD_EMBEDDED_SOURCE={embedded.as_posix()}" in configure
+    embedded = tmp_path / "launcher" / "macos-arm64" / "builder_embedded.cpp"
+    assert f"-DBUILDER_EMBEDDED_SOURCE={embedded.as_posix()}" in configure
     assert embedded.is_file()
 
 
@@ -1091,9 +1091,9 @@ def test_zig_launcher_configure_names_every_windows_architecture(tmp_path, monke
     """
     from types import SimpleNamespace
 
-    from appbuild import package
-    from appbuild.config import TARGETS
-    from appbuild.package import CMAKE_WINDOWS_PROCESSOR
+    from builder import package
+    from builder.config import TARGETS
+    from builder.package import CMAKE_WINDOWS_PROCESSOR
 
     for target in TARGETS.values():
         if target.os == "windows":
@@ -1139,8 +1139,8 @@ def test_launcher_configure_spells_every_path_for_cmake(tmp_path, monkeypatch):
     """
     from types import SimpleNamespace
 
-    from appbuild import package
-    from appbuild.config import TARGETS
+    from builder import package
+    from builder.config import TARGETS
 
     monkeypatch.setattr(package, "BUILD", tmp_path)
     monkeypatch.setattr(package, "resolve_target_python", lambda target: SimpleNamespace(include_dir=tmp_path / "include"))
@@ -1188,7 +1188,7 @@ def test_launcher_cmake_requests_the_gui_subsystem_from_every_toolchain():
     assert 'if(NOTMSVC)' in compact
     assert 'target_link_options(PyUpperPRIVATE"-Wl,--subsystem,windows")' in compact
     # The console escape hatch is the one build that must stay a console image.
-    assert "APPBUILD_LAUNCHER_CONSOLE" in cmake
+    assert "BUILDER_LAUNCHER_CONSOLE" in cmake
 
 
 def test_embedded_source_carries_the_entry_and_the_smoke_program(tmp_path):
@@ -1197,12 +1197,12 @@ def test_embedded_source_carries_the_entry_and_the_smoke_program(tmp_path):
     The entry programs are generated as one translation unit, not as files.
 
     A packaged bundle used to ship ``<App>.int``, a rename-safe copy of the same
-    program under ``_appbuild_static.int``, and the smoke program: two copies of
+    program under ``_builder_static.int``, and the smoke program: two copies of
     one entry plus build-verification data no user installs. Both now compile
     into the launcher, so this generated file is the only home the entry has.
     """
-    from appbuild.config import TARGETS, entry_module, entry_source
-    from appbuild.package import (
+    from builder.config import TARGETS, entry_module, entry_source
+    from builder.package import (
         EMBEDDED_SOURCE_FILE, RAW_STRING_DELIMITER, smoke_source,
         write_embedded_source,
     )
@@ -1212,7 +1212,7 @@ def test_embedded_source_carries_the_entry_and_the_smoke_program(tmp_path):
 
     assert path == tmp_path / EMBEDDED_SOURCE_FILE
     text = path.read_text(encoding="utf-8")
-    assert "namespace appbuild_embedded" in text
+    assert "namespace builder_embedded" in text
     assert "extern const char* const kEntry;" in text
     assert "extern const char* const kSmoke;" in text
     # Raw literals: the program text is not escaped, so what the launcher
@@ -1234,7 +1234,7 @@ def test_embedded_literal_refuses_a_payload_it_cannot_carry():
     """
     import pytest
 
-    from appbuild.package import RAW_STRING_DELIMITER, _embedded_literal
+    from builder.package import RAW_STRING_DELIMITER, _embedded_literal
 
     ok = _embedded_literal("print('hi')\n", "the application entry")
     assert ok.startswith(f'R"{RAW_STRING_DELIMITER}(') and ok.endswith(f'){RAW_STRING_DELIMITER}"')
@@ -1248,8 +1248,8 @@ def test_windows_version_resource_carries_a_four_part_version(tmp_path):
     """验证 Windows 版本资源含四段数字版本及 UTF-8 编码标记。"""
     import re
 
-    from appbuild.config import app_name, project_version
-    from appbuild.package import _windows_version_resource
+    from builder.config import app_name, project_version
+    from builder.package import _windows_version_resource
 
     path = _windows_version_resource(tmp_path)
     # rc.exe reads a resource script with the ANSI code page unless the file is
@@ -1271,9 +1271,9 @@ def test_macos_ad_hoc_signing_seals_the_bundle_last(tmp_path, monkeypatch):
     Signing the launcher seals the .app, so nested images must be signed first."""
     from types import SimpleNamespace
 
-    from appbuild.config import TARGETS
-    from appbuild.native import bundle
-    from appbuild.native.inspect import BinaryInfo
+    from builder.config import TARGETS
+    from builder.native import bundle
+    from builder.native.inspect import BinaryInfo
 
     target = TARGETS["macos-arm64"]
     root = tmp_path / "MyApp.app"
@@ -1321,8 +1321,8 @@ def test_macos_universal_images_are_thinned_to_the_target_architecture(tmp_path,
     import shutil as real_shutil
     from types import SimpleNamespace
 
-    from appbuild.native import bundle
-    from appbuild.native.inspect import BinaryInfo
+    from builder.native import bundle
+    from builder.native.inspect import BinaryInfo
 
     universal = tmp_path / "QtDBus"
     universal.write_bytes(b"\xca\xfe\xba\xbe")
@@ -1368,8 +1368,8 @@ def test_macos_thinning_without_lipo_fails_instead_of_leaving_the_image_universa
     import shutil as real_shutil
     from types import SimpleNamespace
 
-    from appbuild.native import bundle
-    from appbuild.native.inspect import BinaryInfo
+    from builder.native import bundle
+    from builder.native.inspect import BinaryInfo
 
     universal = tmp_path / "QtDBus"
     universal.write_bytes(b"\xca\xfe\xba\xbe")
@@ -1387,9 +1387,9 @@ def test_macos_bundle_thins_universal_images_before_rewriting_install_names(tmp_
     import shutil as real_shutil
     from types import SimpleNamespace
 
-    from appbuild.config import TARGETS
-    from appbuild.native import bundle, deps
-    from appbuild.native.inspect import BinaryInfo
+    from builder.config import TARGETS
+    from builder.native import bundle, deps
+    from builder.native.inspect import BinaryInfo
 
     target = TARGETS["macos-arm64"]
     root = (tmp_path / "MyApp.app").resolve()
@@ -1446,7 +1446,7 @@ def test_macos_bundle_thins_universal_images_before_rewriting_install_names(tmp_
 
 def test_native_dependency_names_use_binary_format_not_filename_suffix(monkeypatch, tmp_path):
     """验证无标准后缀的 Mach-O 仍按文件格式解析依赖。"""
-    from appbuild.native import deps
+    from builder.native import deps
 
     binary = tmp_path / "QtWidgets.abi3.so"
     binary.write_bytes(b"fake")
@@ -1458,7 +1458,7 @@ def test_native_dependency_names_use_binary_format_not_filename_suffix(monkeypat
 
 def test_native_alias_resolver_can_map_dylib_install_name_to_real_file(tmp_path):
     """验证安装名别名可解析到实际动态库文件。"""
-    from appbuild.native.deps import DependencyResolver
+    from builder.native.deps import DependencyResolver
 
     actual = tmp_path / "config" / "PCBUSB.dylib"
     actual.parent.mkdir()
@@ -1470,7 +1470,7 @@ def test_native_alias_resolver_can_map_dylib_install_name_to_real_file(tmp_path)
 
 def test_native_dependency_parser_excludes_own_macho_id(monkeypatch, tmp_path):
     """验证解析 Mach-O 依赖时排除文件自身的安装标识。"""
-    from appbuild.native import deps
+    from builder.native import deps
 
     dylib = tmp_path / "PCBUSB.dylib"
     dylib.write_bytes(b"fake")
@@ -1486,8 +1486,8 @@ def test_native_dependency_parser_excludes_own_macho_id(monkeypatch, tmp_path):
 
 def test_macho_arm64_and_universal_validation(tmp_path):
     """验证单架构及通用 Mach-O 都能满足相应目标架构检查。"""
-    from appbuild.config import TARGETS
-    from appbuild.native.inspect import inspect, verify_arch
+    from builder.config import TARGETS
+    from builder.native.inspect import inspect, verify_arch
     from test_native_deployment import _macho, _fat_macho
 
     single = _macho(tmp_path / "arm.dylib")
@@ -1531,7 +1531,7 @@ def test_pe_subsystem_is_reported(tmp_path):
     frontend drops without an error, so the subsystem is the only honest way to
     tell a cross-built GUI launcher from a console one.
     """
-    from appbuild.native.inspect import PE_SUBSYSTEM, PE_SUBSYSTEM_CONSOLE, PE_SUBSYSTEM_GUI, inspect
+    from builder.native.inspect import PE_SUBSYSTEM, PE_SUBSYSTEM_CONSOLE, PE_SUBSYSTEM_GUI, inspect
 
     gui = tmp_path / "gui.exe"
     gui.write_bytes(_synthetic_pe(0x8664, (".text",), subsystem=PE_SUBSYSTEM_GUI))
@@ -1555,10 +1555,10 @@ def test_pe_subsystem_is_reported(tmp_path):
 
 def test_launcher_subsystem_check_expects_a_gui_image(tmp_path, monkeypatch):
     """验证启动器子系统检查遵循 GUI 默认值及显式控制台配置。"""
-    from appbuild.native.inspect import PE_SUBSYSTEM_CONSOLE, PE_SUBSYSTEM_GUI
-    from appbuild.verify import _launcher_subsystem_check
+    from builder.native.inspect import PE_SUBSYSTEM_CONSOLE, PE_SUBSYSTEM_GUI
+    from builder.verify import _launcher_subsystem_check
 
-    monkeypatch.delenv("APPBUILD_LAUNCHER_CONSOLE", raising=False)
+    monkeypatch.delenv("BUILDER_LAUNCHER_CONSOLE", raising=False)
     gui = tmp_path / "gui.exe"
     gui.write_bytes(_synthetic_pe(0x8664, (".text",), subsystem=PE_SUBSYSTEM_GUI))
     assert _launcher_subsystem_check(gui) == (True, "launcher subsystem=gui")
@@ -1568,9 +1568,9 @@ def test_launcher_subsystem_check_expects_a_gui_image(tmp_path, monkeypatch):
     ok, message = _launcher_subsystem_check(console)
     assert not ok and "console, expected gui" in message
 
-    # APPBUILD_LAUNCHER_CONSOLE=1 is the documented console build, so it is the
+    # BUILDER_LAUNCHER_CONSOLE=1 is the documented console build, so it is the
     # one case where a console subsystem is the expected answer.
-    monkeypatch.setenv("APPBUILD_LAUNCHER_CONSOLE", "1")
+    monkeypatch.setenv("BUILDER_LAUNCHER_CONSOLE", "1")
     assert _launcher_subsystem_check(console) == (True, "launcher subsystem=console")
     assert not _launcher_subsystem_check(gui)[0]
 
@@ -1586,8 +1586,8 @@ def test_arm64ec_images_satisfy_the_arm64_target(tmp_path):
     every windows-arm64 bundle. The .hexpthk section is the only thing that tells
     an ARM64EC image apart from a real x64 one.
     """
-    from appbuild.config import TARGETS
-    from appbuild.native.inspect import inspect, verify_arch
+    from builder.config import TARGETS
+    from builder.native.inspect import inspect, verify_arch
 
     arm64ec = tmp_path / "vcruntime140_1.dll"
     arm64ec.write_bytes(_synthetic_pe(0x8664, (".text", ".hexpthk", ".a64xrm", ".reloc")))
@@ -1609,8 +1609,8 @@ def test_arm64ec_detection_reads_the_section_table_past_the_header(tmp_path):
     """验证 ARM64EC 检测能读取超出头部固定窗口的节表。
 
     The section table can start beyond the bytes read for the machine field."""
-    from appbuild.config import TARGETS
-    from appbuild.native.inspect import inspect, verify_arch
+    from builder.config import TARGETS
+    from builder.native.inspect import inspect, verify_arch
 
     deep = tmp_path / "deep.dll"
     deep.write_bytes(_synthetic_pe(0x8664, (".text",) * 200 + (".hexpthk",)))
@@ -1628,8 +1628,8 @@ def test_arch_mismatch_names_the_documented_remedy(tmp_path):
     right answer is to drop the file through the configuration. An error that
     stops at "Architecture mismatch" invites relaxing the guard instead.
     """
-    from appbuild.config import TARGETS
-    from appbuild.native.inspect import verify_arch
+    from builder.config import TARGETS
+    from builder.native.inspect import verify_arch
 
     foreign = tmp_path / "ucrtbase.dll"
     foreign.write_bytes(_synthetic_pe(0x14C, (".text", ".rdata", ".reloc")))
@@ -1637,12 +1637,12 @@ def test_arch_mismatch_names_the_documented_remedy(tmp_path):
         verify_arch(foreign, TARGETS["windows-x86_64"])
     message = str(excinfo.value)
     assert "ucrtbase.dll: x86, expected x86_64" in message
-    assert "[tool.appbuild.native].exclude" in message
+    assert "[tool.builder.native].exclude" in message
 
 
 def test_network_retries_transient_gateway_errors(monkeypatch):
     """验证临时网关错误会重试，并返回随后成功的 JSON。"""
-    from appbuild import net
+    from builder import net
     calls = []
 
     class Error(net.urllib.error.HTTPError):
@@ -1686,7 +1686,7 @@ def test_public_build_downloads_ignore_github_credentials(tmp_path, monkeypatch)
 
     Public downloads must work identically with absent or stale login state."""
     import io
-    from appbuild import net
+    from builder import net
 
     seen: list[dict[str, str]] = []
 
@@ -1710,8 +1710,8 @@ def test_public_build_downloads_ignore_github_credentials(tmp_path, monkeypatch)
 
 def test_local_runtime_manifest_round_trip(tmp_path):
     """验证本地运行时清单能往返保存相对解释器路径。"""
-    from appbuild.config import RuntimeSpec, TARGETS
-    from appbuild.manifest import build_manifest, validate_manifest, write_manifest
+    from builder.config import RuntimeSpec, TARGETS
+    from builder.manifest import build_manifest, validate_manifest, write_manifest
 
     target = TARGETS["linux-x86_64"]
     runtime = tmp_path / "runtime"
@@ -1736,30 +1736,30 @@ def test_local_runtime_manifest_round_trip(tmp_path):
 
 def test_project_version_and_user_agent():
     """验证网络标识中的工具版本来自当前应用配置。"""
-    from appbuild.config import load_app_config, project_version, user_agent
+    from builder.config import load_app_config, project_version, user_agent
 
     configured = load_app_config()["project"]["version"]
     assert project_version() == configured
-    assert user_agent() == f"appbuild/{configured}"
+    assert user_agent() == f"builder/{configured}"
 
 
 def test_runtime_and_build_python_are_independent():
     """验证构建解释器选择不改变目标运行时 Python 版本。"""
-    from appbuild.config import load_app_config, python_version, require_local_python
+    from builder.config import load_app_config, python_version, require_local_python
 
     path = require_local_python()
     assert Path(path).exists()
     # The target runtime version is a project decision that lives in
     # app/pyproject.toml; the development Python is discovered separately.
     # Asserting a literal here would just duplicate the config.
-    configured = load_app_config()["tool"]["appbuild"]["runtime"]["python"]
+    configured = load_app_config()["tool"]["builder"]["runtime"]["python"]
     assert python_version() == configured
 
 
 def test_target_python_smoke_does_not_write_bytecode_into_staging(tmp_path, monkeypatch):
     """验证 smoke 子进程禁止向暂存树写入字节码。"""
-    from appbuild import verify as smoke
-    from appbuild.config import TARGETS
+    from builder import verify as smoke
+    from builder.config import TARGETS
 
     target = TARGETS["macos-arm64"]
     captured: dict[str, str] = {}
@@ -1792,9 +1792,9 @@ def test_windows_extensions_link_the_versioned_import_library(tmp_path, monkeypa
     """
     from types import SimpleNamespace
 
-    from appbuild import application_build
-    from appbuild.config import TARGETS
-    from appbuild.toolchain import Toolchain
+    from builder import application_build
+    from builder.config import TARGETS
+    from builder.toolchain import Toolchain
 
     target = TARGETS["windows-x86_64"]
     sdk = tmp_path / "sdk"
@@ -1874,9 +1874,9 @@ def test_zig_compiled_windows_extensions_name_the_64_bit_abi(tmp_path, monkeypat
     """
     from types import SimpleNamespace
 
-    from appbuild import application_build
-    from appbuild.config import TARGETS
-    from appbuild.toolchain import windows_gnu_cpython_defines
+    from builder import application_build
+    from builder.config import TARGETS
+    from builder.toolchain import windows_gnu_cpython_defines
 
     app_root = tmp_path / "app"
     source = app_root / "src" / "demo.py"
@@ -1946,7 +1946,7 @@ def test_target_python_points_the_compiler_at_the_sdk(tmp_path, monkeypatch):
     the local provider filled that key with its *runtime* path. Both providers
     now say ``sdk_root``, so a lookup cannot end up walking ``dist/``.
     """
-    from appbuild import config, runtime
+    from builder import config, runtime
 
     target = config.TARGETS["windows-x86_64"]
     runtime_root = tmp_path / "runtimes" / "windows-x86_64" / "3.13.5"
@@ -2096,7 +2096,7 @@ def test_packaged_launcher_streams_reach_the_caller(tmp_path):
         "import sys\n"
         "from pathlib import Path\n"
         "sys.path.insert(0, {tools!r})\n"
-        "from appbuild.verify import run_packaged_launcher\n"
+        "from builder.verify import run_packaged_launcher\n"
         "run_packaged_launcher(Path({probe!r}), cwd=Path({cwd!r}), check=True)\n"
     ).format(
         tools=str(Path(__file__).parents[2] / "tools"),
@@ -2120,9 +2120,9 @@ def test_macos_extensions_link_as_bundles_with_deferred_symbols(tmp_path, monkey
     """
     from types import SimpleNamespace
 
-    from appbuild import application_build
-    from appbuild.config import TARGETS
-    from appbuild.toolchain import Toolchain
+    from builder import application_build
+    from builder.config import TARGETS
+    from builder.toolchain import Toolchain
 
     target = TARGETS["macos-arm64"]
     include = tmp_path / "sdk" / "include" / "python3.10"
@@ -2159,11 +2159,11 @@ def test_package_verification_skips_foreign_format_binaries(tmp_path, monkeypatc
     """验证产物检查跳过其他平台文件格式，同时验证当前平台原生库。
 
     Inert Windows launcher stubs inside a macOS runtime are not ABI inputs."""
-    from appbuild import verify
-    from appbuild.config import TARGETS
-    from appbuild.native.inspect import BinaryInfo
+    from builder import verify
+    from builder.config import TARGETS
+    from builder.native.inspect import BinaryInfo
 
-    from appbuild.config import entry_source
+    from builder.config import entry_source
 
     target = TARGETS["macos-arm64"]
     root = tmp_path / "MyApp.app"
@@ -2212,10 +2212,10 @@ def test_package_verification_skips_foreign_format_binaries(tmp_path, monkeypatc
 def test_lock_preserves_existing_target_entries(tmp_path, monkeypatch):
     """验证更新锁文件时保留其他目标的已锁定记录。"""
     import json
-    import appbuild.input_lock as lock
-    from appbuild.config import TARGETS
+    import builder.input_lock as lock
+    from builder.config import TARGETS
 
-    lock_path = tmp_path / "appbuild.lock.json"
+    lock_path = tmp_path / "builder.lock.json"
     monkeypatch.setattr(lock, "LOCK", lock_path)
     monkeypatch.setattr(lock, "runtime_provider", lambda: "local")
     monkeypatch.setattr(lock, "python_version", lambda: "3.13.5")
@@ -2225,7 +2225,7 @@ def test_lock_preserves_existing_target_entries(tmp_path, monkeypatch):
     monkeypatch.setattr(lock, "read_manifest", lambda root: {"format": 4})
     monkeypatch.setattr(lock, "manifest_hash", lambda data: "hash")
     monkeypatch.setattr(lock, "_wheel_records", lambda target: [])
-    first = {"format": 5, "project": "appbuild", "python": "3.13.5", "runtime_provider": "local", "targets": {"linux-x86_64": {"sentinel": True}}}
+    first = {"format": 5, "project": "builder", "python": "3.13.5", "runtime_provider": "local", "targets": {"linux-x86_64": {"sentinel": True}}}
     lock_path.write_text(json.dumps(first), encoding="utf-8")
     lock.write_lock(TARGETS["linux-arm64"])
     data = json.loads(lock_path.read_text(encoding="utf-8"))
@@ -2235,7 +2235,7 @@ def test_lock_preserves_existing_target_entries(tmp_path, monkeypatch):
 
 def test_runtime_optimization_is_applied_to_package_copy(tmp_path, monkeypatch):
     """验证运行时裁剪发生在产物副本并移除 pip 等开发组件。"""
-    from appbuild import runtime as runtime_optimize
+    from builder import runtime as runtime_optimize
     monkeypatch.setattr(runtime_optimize, "optimize_config", lambda: {"remove_python_caches": True, "remove_runtime_pip": True})
     root = tmp_path / "runtime"
     pip = root / "lib/python3.13/site-packages/pip"
@@ -2250,29 +2250,29 @@ def test_runtime_optimization_is_applied_to_package_copy(tmp_path, monkeypatch):
 
 def test_native_strip_is_opt_in(monkeypatch):
     """验证原生符号剥离默认关闭，须显式启用。"""
-    from appbuild.native import bundle
+    from builder.native import bundle
     monkeypatch.setattr(bundle, "optimize_config", lambda: {"strip_native": False})
     assert bundle.optimize_config()["strip_native"] is False
 
 
 def test_linux_native_rpath_rewrite_is_opt_in(monkeypatch, tmp_path):
     """检查 Linux RPATH 改写受显式优化选项控制。"""
-    from appbuild.native import bundle
+    from builder.native import bundle
 
     monkeypatch.setattr(bundle.shutil, "which", lambda name: "/usr/bin/patchelf" if name == "patchelf" else None)
     monkeypatch.setattr(bundle, "inspect", lambda path: type("Info", (), {"format": "ELF", "arch": "x86_64"})())
     monkeypatch.setattr(bundle.optimize_config, "__call__", lambda: {})
     # The default path is asserted through source-level behavior: package builds
     # must not rewrite third-party Linux RPATHs unless explicitly requested.
-    source = Path(__file__).parents[2] / "tools" / "appbuild" / "native" / "bundle.py"
+    source = Path(__file__).parents[2] / "tools" / "builder" / "native" / "bundle.py"
     text = source.read_text(encoding="utf-8")
     assert 'optimize_config().get("rewrite_rpath", False)' in text
 
 
 def test_windows_python_runtime_dll_is_version_specific(monkeypatch):
     """验证只有当前 Python 版本的 DLL 被视为运行时自带依赖。"""
-    import appbuild.native.deps as deps
-    from appbuild.config import TARGETS
+    import builder.native.deps as deps
+    from builder.config import TARGETS
 
     target = TARGETS["windows-x86_64"]
     monkeypatch.setattr(deps, "python_version", lambda: "3.11.10")
@@ -2291,8 +2291,8 @@ def test_windows_stable_abi_forwarder_is_runtime_provided(monkeypatch):
     runtime-provided exactly like the versioned library. Looking for it in the
     wheel leaves it unresolved on every Windows target; POSIX has no counterpart.
     """
-    import appbuild.native.deps as deps
-    from appbuild.config import TARGETS
+    import builder.native.deps as deps
+    from builder.config import TARGETS
 
     monkeypatch.setattr(deps, "python_version", lambda: "3.11.13")
     assert deps._system_dependency("python3.dll", TARGETS["windows-x86_64"])
@@ -2331,7 +2331,7 @@ def test_retire_tree_takes_the_tree_out_of_its_published_path_first(tmp_path, mo
     published name has to be gone before the recursive delete starts, so every
     writer that loses the race writes into a path that no longer exists.
     """
-    from appbuild import fs
+    from builder import fs
 
     tree = tmp_path / "dist" / "MyApp.app"
     (tree / "Contents" / "Resources" / "runtime" / "lib").mkdir(parents=True)
@@ -2385,7 +2385,7 @@ def test_retire_tree_waits_out_a_tree_windows_still_holds(tmp_path, monkeypatch)
     holder is short-lived, so waiting it out is what makes the build succeed
     instead of looking for a rename that does not need fixing.
     """
-    from appbuild import fs
+    from builder import fs
 
     tree = tmp_path / "dist" / "MyApp"
     (tree / "runtime").mkdir(parents=True)
@@ -2421,7 +2421,7 @@ def test_retire_tree_names_what_holds_a_tree_it_cannot_retire(tmp_path, monkeypa
     payload. The message has to name the processes that hold a tree instead,
     and the payload has to be left whole rather than half-deleted.
     """
-    from appbuild import fs
+    from builder import fs
 
     tree = tmp_path / "dist" / "MyApp"
     (tree / "runtime").mkdir(parents=True)
@@ -2449,7 +2449,7 @@ def test_retire_tree_does_not_retry_a_real_permission_error(tmp_path, monkeypatc
     """验证真实权限错误不进入文件占用重试循环。
 
     Only the "someone holds it" shape may wait; a real denial stays immediate."""
-    from appbuild import fs
+    from builder import fs
 
     tree = tmp_path / "dist" / "MyApp"
     tree.mkdir(parents=True)
@@ -2482,9 +2482,9 @@ def test_package_assembles_outside_the_published_path(tmp_path, monkeypatch):
     private tree instead, and the finished bundle is renamed into the published
     path in one step.
     """
-    import appbuild.package as pkg
-    import appbuild.runtime as runtime_module
-    from appbuild.config import TARGETS, publish_dir
+    import builder.package as pkg
+    import builder.runtime as runtime_module
+    from builder.config import TARGETS, publish_dir
 
     root = tmp_path / "root"
     runtime = root / "runtimes" / "macos-arm64"
@@ -2538,8 +2538,8 @@ def test_package_assembles_outside_the_published_path(tmp_path, monkeypatch):
 
 def test_zig_triple_converts_msvc_to_gnu():
     """验证 Zig 将 Windows MSVC 目标转换为其 GNU 编译三元组。"""
-    from appbuild.config import Target
-    from appbuild.toolchain import Toolchain
+    from builder.config import Target
+    from builder.toolchain import Toolchain
 
     target = Target("windows", "x86_64", "x86_64-pc-windows-msvc")
     toolchain = Toolchain(target, {}, "zig", "zig", "zig", compiler_args=("cc", "-target", "x86_64-windows-gnu"))
@@ -2551,7 +2551,7 @@ def test_zig_safe_archive_rejects_unsafe_paths(tmp_path, monkeypatch):
     import io
     import tarfile
 
-    from appbuild.toolchain import _safe_archive_members
+    from builder.toolchain import _safe_archive_members
 
     archive = tmp_path / "evil.tar.xz"
     with tarfile.open(archive, "w:xz") as tf:
@@ -2571,7 +2571,7 @@ def test_zig_safe_archive_rejects_unsafe_paths(tmp_path, monkeypatch):
 
 def test_zig_host_key_requires_native_host():
     """验证 Zig 工具下载键由实际主机系统与架构决定。"""
-    from appbuild.toolchain import _zig_host_key
+    from builder.toolchain import _zig_host_key
 
     assert _zig_host_key("Darwin", "arm64") == "aarch64-macos"
     assert _zig_host_key("Linux", "x86_64") == "x86_64-linux"
@@ -2597,8 +2597,8 @@ def test_zig_cross_compiles_windows_x86_from_a_verified_toolchain(tmp_path, monk
     """
     import platform as platform_module
 
-    from appbuild import toolchain
-    from appbuild.config import TARGETS
+    from builder import toolchain
+    from builder.config import TARGETS
 
     monkeypatch.setattr(toolchain, "BUILD", tmp_path)
     host_key = toolchain._zig_host_key(platform_module.system(), toolchain._host_arch())
@@ -2636,8 +2636,8 @@ def test_zig_windows_frontend_carries_the_cpython_header_corrections(tmp_path, m
     """
     import platform as platform_module
 
-    from appbuild import toolchain
-    from appbuild.config import TARGETS
+    from builder import toolchain
+    from builder.config import TARGETS
 
     monkeypatch.setattr(toolchain, "BUILD", tmp_path)
     host_key = toolchain._zig_host_key(platform_module.system(), toolchain._host_arch())

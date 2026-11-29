@@ -2,7 +2,7 @@
 
 ## Tomli
 
-`tools/appbuild/_vendor/tomli/` contains the vendored Tomli TOML parser used by
+`tools/builder/_vendor/tomli/` contains the vendored Tomli TOML parser used by
 the build tool on Python 3.8–3.10, where the standard-library `tomllib` module
 is unavailable.
 
@@ -11,7 +11,7 @@ their SPDX license identifiers.
 
 ## _memimporter / MemoryModule
 
-`tools/appbuild/vendor/memimporter/` contains the in-memory extension loader used
+`tools/builder/vendor/memimporter/` contains the in-memory extension loader used
 by the Windows `memory` egg backend:
 
 - `_memimporter.c`, `MyLoadLibrary.c` and `actctx.c` come from py2exe and are

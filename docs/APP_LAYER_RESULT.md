@@ -6,14 +6,14 @@
 
 - 审计：APP_LAYER_AUDIT.md；原始逐行检索：APP_LAYER_DEPENDENCY_REFS.txt。
 - 设计：APP_LAYER_DESIGN.md，先于代码提交；演练暴露的残留归属问题追加阶段 3。
-- app 只拥有示例源码、资源、测试和应用配置。app/tests/conftest.py 只定位相邻 src，不导入 appbuild，也不受 APPBUILD_APP_DIR 改指外部应用影响。
+- app 只拥有示例源码、资源、测试和应用配置。tests/app/conftest.py 只定位相邻 src，不导入 builder，也不受 BUILDER_APP_DIR 改指外部应用影响。
 - 基座测试迁到 tests/tools；两份混合回归文件中应用用例另拆回 app/tests，保留原函数、参数化和断言。根 pytest、CI、编辑器及活动维护索引更新。
-- 原有 TOML 与 APPBUILD_* 是声明式窄接口，不是 app 对基座代码的反向 import。入口模块必须导出 main()；基座生成调用桥。未引入 shim、依赖或新的配置系统。
+- 原有 TOML 与 BUILDER_* 是声明式窄接口，不是 app 对基座代码的反向 import。入口模块必须导出 main()；基座生成调用桥。未引入 shim、依赖或新的配置系统。
 - 应用名称读取增加本应用 pyproject.toml.example 回退；本机 pyproject.toml 及 launcher 环境变量优先级不变。打包仍要求显式本机配置。源码文件数保持 24；没有改变窗口布局或删除示例功能。
 
 ## 文件和依赖计数
 
-审计起点 131 个跟踪文件：app 55，app/src 24，app/tests 30，tools/appbuild 39，launcher 7。静态 import 边按 (来源文件, 导入模块) 去重：app → appbuild 原为 80 条、涉及 23 个文件，最终为 0 条。另列 12 条配置、环境、路径和发现逻辑边，不与静态 import 混算。
+审计起点 131 个跟踪文件：app 55，app/src 24，app/tests 30，tools/builder 39，launcher 7。静态 import 边按 (来源文件, 导入模块) 去重：app → builder 原为 80 条、涉及 23 个文件，最终为 0 条。另列 12 条配置、环境、路径和发现逻辑边，不与静态 import 混算。
 
 最终 app/src 24、app/tests 8、tests 26（含 conftest 与跨层集成回归）。24 个基座测试文件迁移，两份混合文件按函数拆分；文件增加不等于测试用例增加。
 
@@ -26,11 +26,11 @@
 | 2 独立配置/入口验证 | 57d5052 | 511 passed, 4 skipped，17.47s | GUI OK offscreen |
 | 3 混合用例与 fixture 隔离 | 55f777e | 511 passed, 4 skipped，17.30s | GUI OK offscreen |
 
-新增三例逐条为：test_source_name_uses_owned_template_without_local_config（模板回退及本机覆盖）；test_application_runs_without_base_modules（仅复制应用源码执行，无 appbuild 导入）；test_selected_application_can_rename_entry_and_identity（独立入口、名称、identifier）。其余用例只是搬迁或改用独立 fixture，数量不变。
+新增三例逐条为：test_source_name_uses_owned_template_without_local_config（模板回退及本机覆盖）；test_application_runs_without_base_modules（仅复制应用源码执行，无 builder 导入）；test_selected_application_can_rename_entry_and_identity（独立入口、名称、identifier）。其余用例只是搬迁或改用独立 fixture，数量不变。
 
 阶段 2 首跑为 1 failed / 510 passed / 4 skipped：新测试错误假定 entry_source 返回原始源码，实际为生成 main() 调用桥。修正新增测试及接口文档后才提交，未删旧断言。阶段 3 来自复刻反馈，不隐瞒阶段 1/2 当时尚有测试归属残留。
 
-独立验证：`python -m pytest tests -q -rs` 为 449 passed, 4 skipped；`python -m pytest app/tests -q` 为 62 passed。4 个 skip 与基线一致：2 个 Windows 专属编译/句柄用例，2 个需要 APPBUILD_E2E=1 的完整打包 E2E。本任务没有把这些标成执行通过；源码真实 Qt offscreen 启动单独执行。
+独立验证：`python -m pytest tests -q -rs` 为 449 passed, 4 skipped；`python -m pytest app/tests -q` 为 62 passed。4 个 skip 与基线一致：2 个 Windows 专属编译/句柄用例，2 个需要 BUILDER_E2E=1 的完整打包 E2E。本任务没有把这些标成执行通过；源码真实 Qt offscreen 启动单独执行。
 
 ## 可复核命令与环境
 
@@ -50,7 +50,7 @@ export PYTHONDONTWRITEBYTECODE=1
 export PYTHONPATH="$PWD/build/optimization-check/runtime-deps"
 export LD_LIBRARY_PATH="$PWD/build/optimization-check/system-libs/extracted/usr/lib/aarch64-linux-gnu"
 export TMPDIR="$PWD/.tmp/app-decouple"
-export APPBUILD_HEADLESS=1 QT_QPA_PLATFORM=offscreen APPBUILD_NO_DIALOG=1
+export BUILDER_HEADLESS=1 QT_QPA_PLATFORM=offscreen BUILDER_NO_DIALOG=1
 runtimes/linux-arm64/3.13.5/bin/python3 -m pytest -q --basetemp=.tmp/app-decouple/stage3-tests
 runtimes/linux-arm64/3.13.5/bin/python3 app/src/main.py
 ```
@@ -83,9 +83,9 @@ git merge --abort
 git status --porcelain
 ```
 
-第一组补丁只修改 tools/appbuild/appdir.py 与 launcher/src/PyUpper.cpp 注释，增加 docs/SYNTHETIC_BASE_UPDATE.md。前后均 0 冲突文件 / 0 冲突块。解耦后合并状态下 511 passed, 4 skipped，18.09s，GUI OK offscreen。
+第一组补丁只修改 tools/builder/appdir.py 与 launcher/src/PyUpper.cpp 注释，增加 docs/SYNTHETIC_BASE_UPDATE.md。前后均 0 冲突文件 / 0 冲突块。解耦后合并状态下 511 passed, 4 skipped，18.09s，GUI OK offscreen。
 
-追加 `python .tmp/app-decouple/semantic_merge.py`：同一基座分支再增加真实行为变更，把 APPBUILD_APP_DIR 两侧空白去除，其余为上述 launcher 注释和文档；两侧使用同一补丁。用探针设置 `APPBUILD_APP_DIR="  app  "`，断言发现目录正确，并用真实 Qt 控件读取 windowTitle。
+追加 `python .tmp/app-decouple/semantic_merge.py`：同一基座分支再增加真实行为变更，把 BUILDER_APP_DIR 两侧空白去除，其余为上述 launcher 注释和文档；两侧使用同一补丁。用探针设置 `BUILDER_APP_DIR="  app  "`，断言发现目录正确，并用真实 Qt 控件读取 windowTitle。
 
 | 合成场景 | 解耦前冲突文件/块 | 解耦后冲突文件/块 | 解耦后合并状态验证 |
 |---|---|---|---|

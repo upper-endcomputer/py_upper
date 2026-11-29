@@ -5,8 +5,8 @@
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 import json
 
-from appbuild.config import TARGETS, project_version
-from appbuild.package import write_release_manifest
+from builder.config import TARGETS, project_version
+from builder.package import write_release_manifest
 
 
 def test_release_manifest_is_deterministic_and_hashed(tmp_path):

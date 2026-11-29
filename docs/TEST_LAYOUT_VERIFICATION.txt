@@ -1,180 +1,285 @@
-根 tests 布局与 launcher 补强：本机原始证据
-日期：2026-11-29
-工作区：/home/agent/shared_workspace/pc/py_upper
-起点：fa7d059；分支 develop；本轮仅本地提交、不 push。
+builder 改名实跑；旧接口负例原文在 .tmp/builder-rename/REPORT.md，历史原文见 423c357。
 
-环境前缀（所有 $PY 命令）：
-$ source .tmp/release-push/env.sh
-$ PY="$PWD/runtimes/linux-arm64/3.13.5/bin/python3"
-复用既有 LD_LIBRARY_PATH 中本地解出的 libEGL；未装 root 包，未改依赖 pin。
-本归档移除显示行末空格以满足 diff --check；未改动原始 .tmp 日志。
-完整日志绝对目录：/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/
-
-## 基线 fa7d059
-$ $PY -m pytest -q -rs --basetemp=.tmp/test-layout/baseline
-log=/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/baseline.log
-........................................................................ [ 13%]
-....................................ss.................................. [ 27%]
-......ss................................................................ [ 41%]
-........................................................................ [ 55%]
-........................................................................ [ 69%]
-........................................................................ [ 83%]
-........................................................................ [ 97%]
-............                                                             [100%]
-=========================== short test summary info ============================
-SKIPPED [1] app/tests/test_build_tool_compat.py:2011: the auto-link pragma belongs to the Windows pyconfig.h
-SKIPPED [1] app/tests/test_build_tool_compat.py:2068: handle inheritance for GUI-subsystem children belongs to Windows
-SKIPPED [1] app/tests/test_e2e_local.py:487: set APPBUILD_E2E=1 to run the full local build E2E
-SKIPPED [1] app/tests/test_e2e_local.py:526: set APPBUILD_E2E=1 to run the full local build E2E
-512 passed, 4 skipped in 16.16s
-
-exit=0
-
-## 全量
-$ $PY -m pytest -q -rs --basetemp=.tmp/test-layout/accepted-full
-log=/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/accepted-full.log
+$ $PY -m pytest -q -rs --basetemp=.tmp/builder-rename/unit
 ........................................................................ [ 13%]
 ........................................................................ [ 27%]
-........................ss.......................................ss..... [ 41%]
+........................ss........................................ss.... [ 41%]
 ........................................................................ [ 55%]
 ........................................................................ [ 69%]
-........................................................................ [ 83%]
+........................................................................ [ 82%]
 ........................................................................ [ 96%]
-................                                                         [100%]
+.................                                                        [100%]
 =========================== short test summary info ============================
 SKIPPED [1] tests/tools/test_build_tool_compat.py:2008: the auto-link pragma belongs to the Windows pyconfig.h
 SKIPPED [1] tests/tools/test_build_tool_compat.py:2065: handle inheritance for GUI-subsystem children belongs to Windows
-SKIPPED [1] tests/tools/test_e2e_local.py:484: set APPBUILD_E2E=1 to run the full local build E2E
-SKIPPED [1] tests/tools/test_e2e_local.py:523: set APPBUILD_E2E=1 to run the full local build E2E
-516 passed, 4 skipped in 20.24s
+SKIPPED [1] tests/tools/test_e2e_local.py:484: set BUILDER_E2E=1 to run the full local build E2E
+SKIPPED [1] tests/tools/test_e2e_local.py:523: set BUILDER_E2E=1 to run the full local build E2E
+517 passed, 4 skipped in 32.20s
 
 exit=0
 
-## 应用
-$ $PY -m pytest tests/app -q --basetemp=.tmp/test-layout/accepted-app
-log=/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/accepted-app.log
+$ $PY -m pytest -q -rs
+........................................................................ [ 13%]
+........................................................................ [ 27%]
+........................ss........................................ss.... [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 69%]
+........................................................................ [ 82%]
+........................................................................ [ 96%]
+.................                                                        [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/tools/test_build_tool_compat.py:2008: the auto-link pragma belongs to the Windows pyconfig.h
+SKIPPED [1] tests/tools/test_build_tool_compat.py:2065: handle inheritance for GUI-subsystem children belongs to Windows
+SKIPPED [1] tests/tools/test_e2e_local.py:484: set BUILDER_E2E=1 to run the full local build E2E
+SKIPPED [1] tests/tools/test_e2e_local.py:523: set BUILDER_E2E=1 to run the full local build E2E
+517 passed, 4 skipped in 23.63s
+
+exit=0
+
+$ $PY -m pytest tests/app -q
 ..............................................................           [100%]
-62 passed in 0.52s
+62 passed in 0.57s
 
 exit=0
 
-## 基座
-$ $PY -m pytest tests/tools -q -rs --basetemp=.tmp/test-layout/accepted-tools
-log=/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/accepted-tools.log
+$ $PY -m pytest tests/tools -q -rs
 ........................................................................ [ 15%]
 ..................................ss.................................... [ 31%]
-...ss................................................................... [ 47%]
+....ss.................................................................. [ 47%]
 ........................................................................ [ 62%]
 ........................................................................ [ 78%]
 ........................................................................ [ 94%]
-..........................                                               [100%]
+...........................                                              [100%]
 =========================== short test summary info ============================
 SKIPPED [1] tests/tools/test_build_tool_compat.py:2008: the auto-link pragma belongs to the Windows pyconfig.h
 SKIPPED [1] tests/tools/test_build_tool_compat.py:2065: handle inheritance for GUI-subsystem children belongs to Windows
-SKIPPED [1] tests/tools/test_e2e_local.py:484: set APPBUILD_E2E=1 to run the full local build E2E
-SKIPPED [1] tests/tools/test_e2e_local.py:523: set APPBUILD_E2E=1 to run the full local build E2E
-454 passed, 4 skipped in 19.58s
+SKIPPED [1] tests/tools/test_e2e_local.py:484: set BUILDER_E2E=1 to run the full local build E2E
+SKIPPED [1] tests/tools/test_e2e_local.py:523: set BUILDER_E2E=1 to run the full local build E2E
+455 passed, 4 skipped in 24.48s
 
 exit=0
 
-## 独立应用副本
 $ $PY tools/check_app_tests.py
-log=/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/app-only-final.log
 ..............................................................           [100%]
-62 passed in 0.60s
+62 passed in 0.68s
 app-only: passed=62, skipped=0, errors=0, failures=0, forbidden_skip=False
 
 exit=0
 
-## 旧提交结构负例准备
-$ mkdir -p .tmp/test-layout/old
-$ git archive fa7d059 app | tar -x -C .tmp/test-layout/old
-exit=0
-负例目录只来源于已提交的旧 app 结构，新门禁未修改旧文件。
-
-## 旧结构负例
-$ $PY tools/check_app_tests.py --root .tmp/test-layout/old
-log=/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/negative.log
-FAIL: obsolete layout; require tests/app and root pytest.ini
-
-exit=1
-
-## 隐藏基座导入负例
-$ python3 tools/check_app_tests.py --root .tmp/test-layout/contaminated
-log=/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/negative-import.log
-negative import: exit=1
-FAIL: base dependency in /home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/contaminated/tests/app/test_forbidden.py
-
-exit=1
-
-## launcher 源码读取负例
-$ python3 tools/check_app_tests.py --root .tmp/test-layout/contaminated
-log=/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/negative-read.log
-negative read: exit=1
-FAIL: base dependency in /home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/contaminated/tests/app/test_forbidden.py
-
-exit=1
-两个污染负例分别写入副本 tests/app/test_forbidden.py：
-try:
-    import appbuild
-except ImportError:
-    pass
-
-from pathlib import Path
-text = Path("launcher/src/PyUpper.cpp").read_text()
-
-## 显式 E2E
-$ APPBUILD_E2E=1 $PY -m pytest tests/tools/test_e2e_local.py -q --basetemp=.tmp/test-layout/e2e
-log=/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/e2e.log
+$ BUILDER_E2E=1 $PY -m pytest tests/tools/test_e2e_local.py -q
 ...                                                                      [100%]
-3 passed in 115.85s (0:01:55)
+3 passed in 122.60s (0:02:02)
 
 exit=0
 
-## 无编译器契约
-$ PATH='' $PY -m pytest tests/tools/launcher/test_launcher_contract.py -q --basetemp=.tmp/test-layout/no-compiler
-log=/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/no-compiler.log
-.                                                                        [100%]
-1 passed in 0.22s
-
-exit=0
-
-## 原生探针编译与运行
-$ $PY -m pytest tests/tools/launcher -q -s --basetemp=.tmp/test-layout/probe-evidence
-log=/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/probes.log
-PROBE ['/usr/bin/c++', '-std=c++17', '-I/home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/include/python3.13', '-I/home/agent/shared_workspace/pc/py_upper/launcher/src', '/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/probe-evidence/test_native_pruner_preserves_a0/probe.cpp', '-o', '/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/probe-evidence/test_native_pruner_preserves_a0/probe', '-ldl']
-EXIT 0
-PROBE ['/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/probe-evidence/test_native_pruner_preserves_a0/probe']
-EXIT 0
-.....COMPILE ['/usr/bin/c++', '-std=c++17', '-I/home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/include/python3.13', '-I/home/agent/shared_workspace/pc/py_upper/launcher/src', '/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/probe-evidence/launcher-paths0/安装 目录/probe.cpp', '-o', '/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/probe-evidence/launcher-paths0/安装 目录/probe', '-ldl']
-.....COMPILE ['c++', '-std=c++17', '-I/home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/include/python3.13', '-I/home/agent/shared_workspace/pc/py_upper/launcher/src', '/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/probe-evidence/test_native_exit_code_and_no_d0/fatal.cpp', '-ldl', '-o', '/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/probe-evidence/test_native_exit_code_and_no_d0/fatal']
-RUN exit= 37 stderr= appbuild: probe failure
-
-CONTROL dialog intercepted: appbuild: probe failure
-DIALOG_CALLED
-COMPILE ['c++', '-std=c++17', '-I/home/agent/shared_workspace/pc/py_upper/launcher/src', '/home/agent/shared_workspace/pc/py_upper/launcher/src/main.cpp', '/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/probe-evidence/test_native_exit_code_and_no_d0/stub.cpp', '-o', '/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/probe-evidence/test_native_exit_code_and_no_d0/fatal']
-MAIN exit= 37
-.CACHE FALLBACK /home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/probe-evidence/launcher-paths0/安装 目录/probe
-/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/probe-evidence/test_unusable_cache_override_f0/not-a-directory
-/home/agent/shared_workspace/pc/py_upper/.tmp/release-push/appbuild-240195
-
-.PROBE ['/usr/bin/c++', '-std=c++17', '/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/probe-evidence/test_memory_module_release_unl0/lifetime.cpp', '-o', '/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/probe-evidence/test_memory_module_release_unl0/lifetime']
-EXIT 0
-PROBE ['/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/probe-evidence/test_memory_module_release_unl0/lifetime']
-EXIT 0
-.PROBE ['/usr/bin/c++', '-std=c++17', '/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/probe-evidence/test_export_ordinal_bounds_and0/exports.cpp', '-o', '/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/probe-evidence/test_export_ordinal_bounds_and0/exports']
-EXIT 0
-PROBE ['/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/probe-evidence/test_export_ordinal_bounds_and0/exports']
-EXIT 0
-...
-16 passed in 6.33s
-
-exit=0
-
-## 真实构建与 GUI
-$ APPBUILD_HEADLESS=1 APPBUILD_NO_DIALOG=1 $PY tools/build.py --run
-log=/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/build-run.log
-[节录；完整输出见上方日志路径]
+$ BUILDER_HEADLESS=1 BUILDER_NO_DIALOG=1 $PY tools/build.py --run
+[1/6] Runtime + SDK
+[2/6] Third-party dependencies
++ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m pip download --disable-pip-version-check --only-binary=:all: --prefer-binary --cache-dir /home/agent/shared_workspace/pc/py_upper/.cache/pip --dest /home/agent/shared_workspace/pc/py_upper/build/wheels/linux-arm64 --timeout 120 --retries 10 PySide6==6.12.0
+Collecting PySide6==6.12.0
+  Using cached pyside6-6.12.0-cp310-abi3-manylinux_2_39_aarch64.whl.metadata (5.5 kB)
+Collecting PySide6_Essentials==6.12.0 (from PySide6==6.12.0)
+  Using cached pyside6_essentials-6.12.0-cp310-abi3-manylinux_2_39_aarch64.whl.metadata (3.7 kB)
+Collecting PySide6_Addons==6.12.0 (from PySide6==6.12.0)
+  Using cached pyside6_addons-6.12.0-cp310-abi3-manylinux_2_39_aarch64.whl.metadata (4.3 kB)
+Collecting PySide6_WebEngine==6.12.0.140 (from PySide6==6.12.0)
+  Using cached pyside6_webengine-6.12.0.140-cp310-abi3-manylinux_2_39_aarch64.whl.metadata (3.5 kB)
+Collecting PySide6_Pdf==6.12.0.140 (from PySide6==6.12.0)
+  Using cached pyside6_pdf-6.12.0.140-cp310-abi3-manylinux_2_39_aarch64.whl.metadata (3.4 kB)
+Collecting shiboken6==6.12.0 (from PySide6_Essentials==6.12.0->PySide6==6.12.0)
+  Using cached shiboken6-6.12.0-cp310-abi3-manylinux_2_39_aarch64.whl.metadata (2.5 kB)
+Using cached pyside6-6.12.0-cp310-abi3-manylinux_2_39_aarch64.whl (577 kB)
+Using cached pyside6_addons-6.12.0-cp310-abi3-manylinux_2_39_aarch64.whl (63.6 MB)
+Using cached pyside6_essentials-6.12.0-cp310-abi3-manylinux_2_39_aarch64.whl (83.8 MB)
+Using cached pyside6_pdf-6.12.0.140-cp310-abi3-manylinux_2_39_aarch64.whl (2.8 MB)
+Using cached pyside6_webengine-6.12.0.140-cp310-abi3-manylinux_2_39_aarch64.whl (114.1 MB)
+Using cached shiboken6-6.12.0-cp310-abi3-manylinux_2_39_aarch64.whl (276 kB)
+Saved /home/agent/shared_workspace/pc/py_upper/build/wheels/linux-arm64/pyside6-6.12.0-cp310-abi3-manylinux_2_39_aarch64.whl
+Saved /home/agent/shared_workspace/pc/py_upper/build/wheels/linux-arm64/pyside6_addons-6.12.0-cp310-abi3-manylinux_2_39_aarch64.whl
+Saved /home/agent/shared_workspace/pc/py_upper/build/wheels/linux-arm64/pyside6_essentials-6.12.0-cp310-abi3-manylinux_2_39_aarch64.whl
+Saved /home/agent/shared_workspace/pc/py_upper/build/wheels/linux-arm64/pyside6_pdf-6.12.0.140-cp310-abi3-manylinux_2_39_aarch64.whl
+Saved /home/agent/shared_workspace/pc/py_upper/build/wheels/linux-arm64/pyside6_webengine-6.12.0.140-cp310-abi3-manylinux_2_39_aarch64.whl
+Saved /home/agent/shared_workspace/pc/py_upper/build/wheels/linux-arm64/shiboken6-6.12.0-cp310-abi3-manylinux_2_39_aarch64.whl
+Successfully downloaded PySide6 PySide6_Addons PySide6_Essentials PySide6_Pdf PySide6_WebEngine shiboken6
+Qt pruning: removed 552 file(s) and 39 director(ies), freed 598 MB
+Trim (site-packages): removed 5 file(s) and 0 director(ies), freed 1.8 MB
+Third-party optimization: removed 559 files and 40 directories
+Cython: 17 of 17 module(s) changed
++ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../build/cache/cython/application.c application.py
++ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../build/cache/cython/main.c main.py
++ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../build/cache/cython/mvvm/async_lifecycle.c async_lifecycle.py
++ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/core/base_view_model.c base_view_model.py
++ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/core/command.c command.py
++ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/core/observable.c observable.py
++ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/models/about_model.c about_model.py
++ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/models/base_model.c base_model.py
++ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../build/cache/cython/mvvm/mvvm_application.c mvvm_application.py
++ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../build/cache/cython/mvvm/mvvm_bootstrap.c mvvm_bootstrap.py
++ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/services/greeting.c greeting.py
++ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/view_models/main_vm.c main_vm.py
++ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/views/about_window.c about_window.py
++ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/views/base_view.c base_view.py
++ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/views/main_window.c main_window.py
++ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../build/cache/cython/utils/paths.c paths.py
++ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 -m cython --force --depfile -3 -o ../../../build/cache/cython/utils/qt_compat.c qt_compat.py
+Compile: 1 of 1 merged bundle(s) changed
++ merged _all (17 module(s)) -> builder_bundles/builder__all.cpython-313-aarch64-linux-gnu.so
+Encrypted egg: 8 application file(s), backend=auto
+Python stage ready: /home/agent/shared_workspace/pc/py_upper/build/staging/linux-arm64/site-packages
+[3/6] Target launcher
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/agent/shared_workspace/pc/py_upper/build/launcher/linux-arm64
+[1/4] Building CXX object CMakeFiles/PyUpper.dir/builder_embedded.cpp.o
+[2/4] Building CXX object CMakeFiles/PyUpper.dir/src/main.cpp.o
+[3/4] Building CXX object CMakeFiles/PyUpper.dir/src/PyUpper.cpp.o
+[4/4] Linking CXX executable PyUpper
+[4/6] Package + native dependency closure
+Trim (runtime): removed 358 file(s) and 9 director(ies), freed 3.0 MB
+Native dependency: bundled /lib/aarch64-linux-gnu/libglib-2.0.so.0 as site-packages/PySide6/Qt/lib/libglib-2.0.so.0
+Native dependency: bundled /lib/aarch64-linux-gnu/libz.so.1 as site-packages/PySide6/Qt/lib/libz.so.1
+Native dependency: bundled /lib/aarch64-linux-gnu/libzstd.so.1 as site-packages/PySide6/Qt/lib/libzstd.so.1
+Native dependency: bundled /lib/aarch64-linux-gnu/libdbus-1.so.3 as site-packages/PySide6/Qt/lib/libdbus-1.so.3
+Native dependency: bundled /lib/aarch64-linux-gnu/libfontconfig.so.1 as site-packages/PySide6/Qt/lib/libfontconfig.so.1
+Native dependency: bundled /lib/aarch64-linux-gnu/libatomic.so.1 as site-packages/PySide6/Qt/lib/libatomic.so.1
+Native dependency: bundled /lib/aarch64-linux-gnu/libpcre2-8.so.0 as site-packages/PySide6/Qt/lib/libpcre2-8.so.0
+Native dependency: bundled /lib/aarch64-linux-gnu/libsystemd.so.0 as site-packages/PySide6/Qt/lib/libsystemd.so.0
+Native dependency: bundled /lib/aarch64-linux-gnu/libexpat.so.1 as site-packages/PySide6/Qt/lib/libexpat.so.1
+Native dependency: bundled /lib/aarch64-linux-gnu/libcap.so.2 as site-packages/PySide6/Qt/lib/libcap.so.2
+[5/6] Static verification
+PASS staging
+PASS application site-packages
+PASS runtime manifest format=4
+PASS entry module Cythonized: main
+PASS encrypted egg builder.dat
+PASS encrypted egg authenticated
+PASS encrypted egg members=9
+PASS egg manifest covers every member
+PASS egg manifest digests are SHA-256
+PASS egg merged bundle _all
+PASS merged bundle not loose _all
+PASS merged bundle stored builder_bundles/builder__all.cpython-313-aarch64-linux-gnu.so
+PASS arch bundle builder_bundles/builder__all.cpython-313-aarch64-linux-gnu.so=arm64
+PASS merged bundle modules _all=17
+PASS source removed application
+PASS no per-module extension application
+PASS source removed main
+PASS no per-module extension main
+PASS egg package marker mvvm
+PASS package marker not loose mvvm
+PASS package marker not compiled mvvm
+PASS source removed mvvm.async_lifecycle
+PASS no per-module extension mvvm.async_lifecycle
+PASS egg package marker mvvm.core
+PASS package marker not loose mvvm.core
+PASS package marker not compiled mvvm.core
+PASS source removed mvvm.core.base_view_model
+PASS no per-module extension mvvm.core.base_view_model
+PASS source removed mvvm.core.command
+PASS no per-module extension mvvm.core.command
+PASS source removed mvvm.core.observable
+PASS no per-module extension mvvm.core.observable
+PASS egg package marker mvvm.models
+PASS package marker not loose mvvm.models
+PASS package marker not compiled mvvm.models
+PASS source removed mvvm.models.about_model
+PASS no per-module extension mvvm.models.about_model
+PASS source removed mvvm.models.base_model
+PASS no per-module extension mvvm.models.base_model
+PASS source removed mvvm.mvvm_application
+PASS no per-module extension mvvm.mvvm_application
+PASS source removed mvvm.mvvm_bootstrap
+PASS no per-module extension mvvm.mvvm_bootstrap
+PASS egg package marker mvvm.services
+PASS package marker not loose mvvm.services
+PASS package marker not compiled mvvm.services
+PASS source removed mvvm.services.greeting
+PASS no per-module extension mvvm.services.greeting
+PASS egg package marker mvvm.view_models
+PASS package marker not loose mvvm.view_models
+PASS package marker not compiled mvvm.view_models
+PASS source removed mvvm.view_models.main_vm
+PASS no per-module extension mvvm.view_models.main_vm
+PASS egg package marker mvvm.views
+PASS package marker not loose mvvm.views
+PASS package marker not compiled mvvm.views
+PASS source removed mvvm.views.about_window
+PASS no per-module extension mvvm.views.about_window
+PASS source removed mvvm.views.base_view
+PASS no per-module extension mvvm.views.base_view
+PASS source removed mvvm.views.main_window
+PASS no per-module extension mvvm.views.main_window
+PASS egg package marker utils
+PASS package marker not loose utils
+PASS package marker not compiled utils
+PASS source removed utils.paths
+PASS no per-module extension utils.paths
+PASS source removed utils.qt_compat
+PASS no per-module extension utils.qt_compat
+PASS no generated source/cache files in site-packages
+PASS third-party wheel manifest
+PASS third-party requirements match
+PASS third-party direct imports recorded
+PASS package
+PASS launcher
+PASS no entry sidecar next to the launcher
+PASS embedded entry main
+PASS embedded egg loader
+PASS egg key not stored as plain hex
+PASS runtime pip/ensurepip removed
+PASS launcher arch=arm64
+PASS packaged egg authenticated
+PASS packaged egg members=9
+PASS egg manifest covers every member
+PASS egg manifest digests are SHA-256
+PASS packaged egg merged bundle _all
+PASS packaged merged bundle not loose _all
+PASS merged bundle stored builder_bundles/builder__all.cpython-313-aarch64-linux-gnu.so
+PASS arch bundle builder_bundles/builder__all.cpython-313-aarch64-linux-gnu.so=arm64
+PASS packaged merged bundle modules _all=17
+PASS packaged source removed application
+PASS packaged no per-module extension application
+PASS packaged source removed main
+PASS packaged no per-module extension main
+PASS packaged egg package marker mvvm
+PASS packaged package marker not loose mvvm
+PASS packaged package marker not compiled mvvm
+PASS packaged source removed mvvm.async_lifecycle
+PASS packaged no per-module extension mvvm.async_lifecycle
+PASS packaged egg package marker mvvm.core
+PASS packaged package marker not loose mvvm.core
+PASS packaged package marker not compiled mvvm.core
+PASS packaged source removed mvvm.core.base_view_model
+PASS packaged no per-module extension mvvm.core.base_view_model
+PASS packaged source removed mvvm.core.command
+PASS packaged no per-module extension mvvm.core.command
+PASS packaged source removed mvvm.core.observable
+PASS packaged no per-module extension mvvm.core.observable
+PASS packaged egg package marker mvvm.models
+PASS packaged package marker not loose mvvm.models
+PASS packaged package marker not compiled mvvm.models
+PASS packaged source removed mvvm.models.about_model
+PASS packaged no per-module extension mvvm.models.about_model
+PASS packaged source removed mvvm.models.base_model
+PASS packaged no per-module extension mvvm.models.base_model
+PASS packaged source removed mvvm.mvvm_application
+PASS packaged no per-module extension mvvm.mvvm_application
+PASS packaged source removed mvvm.mvvm_bootstrap
+PASS packaged no per-module extension mvvm.mvvm_bootstrap
+PASS packaged egg package marker mvvm.services
+PASS packaged package marker not loose mvvm.services
+PASS packaged package marker not compiled mvvm.services
+PASS packaged source removed mvvm.services.greeting
+PASS packaged no per-module extension mvvm.services.greeting
+PASS packaged egg package marker mvvm.view_models
+PASS packaged package marker not loose mvvm.view_models
+PASS packaged package marker not compiled mvvm.view_models
 PASS packaged source removed mvvm.view_models.main_vm
 PASS packaged no per-module extension mvvm.view_models.main_vm
 PASS packaged egg package marker mvvm.views
@@ -198,7 +303,7 @@ PASS native binaries checked=52
 [6/6] Target runtime smoke
 + /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3.13 /home/agent/shared_workspace/pc/py_upper/build/smoke/linux-arm64/target.py
 SMOKE PASS 1 modules (launcher registers merged bundles)
-+ /home/agent/shared_workspace/pc/py_upper/build/publish/linux-arm64.239194/Upper/Upper [launcher smoke]
++ /home/agent/shared_workspace/pc/py_upper/build/publish/linux-arm64.247556/Upper/Upper [launcher smoke]
 SMOKE PASS launcher
 This plugin does not support propagateSizeHints()
 This plugin does not support raise()
@@ -208,10 +313,144 @@ Application exit code: 0
 
 exit=0
 
-## 静态 verify（此命令不运行 launcher smoke）
 $ $PY tools/build.py --verify
-log=/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/verify.log
-[节录；完整输出见上方日志路径]
+PASS staging
+PASS application site-packages
+PASS runtime manifest format=4
+PASS entry module Cythonized: main
+PASS encrypted egg builder.dat
+PASS encrypted egg authenticated
+PASS encrypted egg members=9
+PASS egg manifest covers every member
+PASS egg manifest digests are SHA-256
+PASS egg merged bundle _all
+PASS merged bundle not loose _all
+PASS merged bundle stored builder_bundles/builder__all.cpython-313-aarch64-linux-gnu.so
+PASS arch bundle builder_bundles/builder__all.cpython-313-aarch64-linux-gnu.so=arm64
+PASS merged bundle modules _all=17
+PASS source removed application
+PASS no per-module extension application
+PASS source removed main
+PASS no per-module extension main
+PASS egg package marker mvvm
+PASS package marker not loose mvvm
+PASS package marker not compiled mvvm
+PASS source removed mvvm.async_lifecycle
+PASS no per-module extension mvvm.async_lifecycle
+PASS egg package marker mvvm.core
+PASS package marker not loose mvvm.core
+PASS package marker not compiled mvvm.core
+PASS source removed mvvm.core.base_view_model
+PASS no per-module extension mvvm.core.base_view_model
+PASS source removed mvvm.core.command
+PASS no per-module extension mvvm.core.command
+PASS source removed mvvm.core.observable
+PASS no per-module extension mvvm.core.observable
+PASS egg package marker mvvm.models
+PASS package marker not loose mvvm.models
+PASS package marker not compiled mvvm.models
+PASS source removed mvvm.models.about_model
+PASS no per-module extension mvvm.models.about_model
+PASS source removed mvvm.models.base_model
+PASS no per-module extension mvvm.models.base_model
+PASS source removed mvvm.mvvm_application
+PASS no per-module extension mvvm.mvvm_application
+PASS source removed mvvm.mvvm_bootstrap
+PASS no per-module extension mvvm.mvvm_bootstrap
+PASS egg package marker mvvm.services
+PASS package marker not loose mvvm.services
+PASS package marker not compiled mvvm.services
+PASS source removed mvvm.services.greeting
+PASS no per-module extension mvvm.services.greeting
+PASS egg package marker mvvm.view_models
+PASS package marker not loose mvvm.view_models
+PASS package marker not compiled mvvm.view_models
+PASS source removed mvvm.view_models.main_vm
+PASS no per-module extension mvvm.view_models.main_vm
+PASS egg package marker mvvm.views
+PASS package marker not loose mvvm.views
+PASS package marker not compiled mvvm.views
+PASS source removed mvvm.views.about_window
+PASS no per-module extension mvvm.views.about_window
+PASS source removed mvvm.views.base_view
+PASS no per-module extension mvvm.views.base_view
+PASS source removed mvvm.views.main_window
+PASS no per-module extension mvvm.views.main_window
+PASS egg package marker utils
+PASS package marker not loose utils
+PASS package marker not compiled utils
+PASS source removed utils.paths
+PASS no per-module extension utils.paths
+PASS source removed utils.qt_compat
+PASS no per-module extension utils.qt_compat
+PASS no generated source/cache files in site-packages
+PASS third-party wheel manifest
+PASS third-party requirements match
+PASS third-party direct imports recorded
+PASS package
+PASS launcher
+PASS no entry sidecar next to the launcher
+PASS embedded entry main
+PASS embedded egg loader
+PASS egg key not stored as plain hex
+PASS runtime pip/ensurepip removed
+PASS launcher arch=arm64
+PASS packaged egg authenticated
+PASS packaged egg members=9
+PASS egg manifest covers every member
+PASS egg manifest digests are SHA-256
+PASS packaged egg merged bundle _all
+PASS packaged merged bundle not loose _all
+PASS merged bundle stored builder_bundles/builder__all.cpython-313-aarch64-linux-gnu.so
+PASS arch bundle builder_bundles/builder__all.cpython-313-aarch64-linux-gnu.so=arm64
+PASS packaged merged bundle modules _all=17
+PASS packaged source removed application
+PASS packaged no per-module extension application
+PASS packaged source removed main
+PASS packaged no per-module extension main
+PASS packaged egg package marker mvvm
+PASS packaged package marker not loose mvvm
+PASS packaged package marker not compiled mvvm
+PASS packaged source removed mvvm.async_lifecycle
+PASS packaged no per-module extension mvvm.async_lifecycle
+PASS packaged egg package marker mvvm.core
+PASS packaged package marker not loose mvvm.core
+PASS packaged package marker not compiled mvvm.core
+PASS packaged source removed mvvm.core.base_view_model
+PASS packaged no per-module extension mvvm.core.base_view_model
+PASS packaged source removed mvvm.core.command
+PASS packaged no per-module extension mvvm.core.command
+PASS packaged source removed mvvm.core.observable
+PASS packaged no per-module extension mvvm.core.observable
+PASS packaged egg package marker mvvm.models
+PASS packaged package marker not loose mvvm.models
+PASS packaged package marker not compiled mvvm.models
+PASS packaged source removed mvvm.models.about_model
+PASS packaged no per-module extension mvvm.models.about_model
+PASS packaged source removed mvvm.models.base_model
+PASS packaged no per-module extension mvvm.models.base_model
+PASS packaged source removed mvvm.mvvm_application
+PASS packaged no per-module extension mvvm.mvvm_application
+PASS packaged source removed mvvm.mvvm_bootstrap
+PASS packaged no per-module extension mvvm.mvvm_bootstrap
+PASS packaged egg package marker mvvm.services
+PASS packaged package marker not loose mvvm.services
+PASS packaged package marker not compiled mvvm.services
+PASS packaged source removed mvvm.services.greeting
+PASS packaged no per-module extension mvvm.services.greeting
+PASS packaged egg package marker mvvm.view_models
+PASS packaged package marker not loose mvvm.view_models
+PASS packaged package marker not compiled mvvm.view_models
+PASS packaged source removed mvvm.view_models.main_vm
+PASS packaged no per-module extension mvvm.view_models.main_vm
+PASS packaged egg package marker mvvm.views
+PASS packaged package marker not loose mvvm.views
+PASS packaged package marker not compiled mvvm.views
+PASS packaged source removed mvvm.views.about_window
+PASS packaged no per-module extension mvvm.views.about_window
+PASS packaged source removed mvvm.views.base_view
+PASS packaged no per-module extension mvvm.views.base_view
+PASS packaged source removed mvvm.views.main_window
 PASS packaged no per-module extension mvvm.views.main_window
 PASS packaged egg package marker utils
 PASS packaged package marker not loose utils
@@ -225,135 +464,7 @@ PASS native binaries checked=52
 
 exit=0
 
-## 最终 dist 可执行文件 GUI
-$ APPBUILD_HEADLESS=1 APPBUILD_NO_DIALOG=1 dist/Upper/Upper
-log=/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/dist-gui.log
-This plugin does not support propagateSizeHints()
-This plugin does not support raise()
-Hello from py_upper
-GUI OK offscreen
-
-exit=0
-
-## 最终 dist 可执行文件 import smoke
-$ APPBUILD_SMOKE=1 APPBUILD_NO_DIALOG=1 dist/Upper/Upper
-log=/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/dist-smoke.log
-SMOKE PASS launcher
-
-exit=0
-
-## 独立收集集合
-$ $PY -m pytest --collect-only -q
-exit=0; nodes=520; modules=34; duplicates=0
-log=/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/collect-all.log
-$ $PY -m pytest tests/app --collect-only -q
-exit=0; nodes=62; modules=7; duplicates=0
-log=/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/collect-app.log
-$ $PY -m pytest tests/tools --collect-only -q
-exit=0; nodes=458; modules=27; duplicates=0
-log=/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/collect-tools.log
-assert all == app | tools: PASS
-assert app & tools == set(): PASS
-
-## 既有断言完整性
-对 fa7d059 的 32 个旧模块与迁移后模块逐一 ast.parse，所有原 assert 的 ast.dump 都仍存在；无放宽或删除。
-app/tests/test_cython_dependencies.py -> tests/tools/test_cython_dependencies.py: every original assert unchanged (4); now 4
-app/tests/test_release.py -> tests/tools/test_release.py: every original assert unchanged (14); now 14
-app/tests/test_verify.py -> tests/tools/test_verify.py: every original assert unchanged (25); now 25
-app/tests/test_incremental_build.py -> tests/tools/test_incremental_build.py: every original assert unchanged (22); now 22
-app/tests/test_trim.py -> tests/tools/test_trim.py: every original assert unchanged (126); now 126
-app/tests/test_qt_compat.py -> tests/app/test_qt_compat.py: every original assert unchanged (16); now 16
-app/tests/test_cli_lock_help.py -> tests/tools/test_cli_lock_help.py: every original assert unchanged (2); now 2
-app/tests/test_qt_prune.py -> tests/tools/test_qt_prune.py: every original assert unchanged (152); now 152
-app/tests/test_doctor.py -> tests/tools/test_doctor.py: every original assert unchanged (7); now 7
-app/tests/test_memimporter_lifetime.py -> tests/tools/launcher/test_memimporter_lifetime.py: every original assert unchanged (1); now 1
-app/tests/test_audit_regressions_app.py -> tests/app/test_audit_regressions_app.py: every original assert unchanged (8); now 8
-app/tests/test_pbs.py -> tests/tools/test_pbs.py: every original assert unchanged (68); now 68
-app/tests/test_optimization_fixes.py -> tests/tools/test_optimization_fixes.py: every original assert unchanged (16); now 16
-app/tests/test_async_lifecycle.py -> tests/app/test_async_lifecycle.py: every original assert unchanged (6); now 6
-app/tests/test_manifest.py -> tests/tools/test_manifest.py: every original assert unchanged (4); now 4
-app/tests/test_native_deployment.py -> tests/tools/test_native_deployment.py: every original assert unchanged (44); now 44
-app/tests/test_egg.py -> tests/tools/test_egg.py: every original assert unchanged (127); now 127
-app/tests/test_startup_bytecode.py -> tests/tools/launcher/test_startup_bytecode.py: every original assert unchanged (3); now 3
-app/tests/test_wheels.py -> tests/tools/test_wheels.py: every original assert unchanged (26); now 26
-app/tests/test_mvvm.py -> tests/app/test_mvvm.py: every original assert unchanged (34); now 34
-app/tests/test_mvvm_example.py -> tests/app/test_mvvm_example.py: every original assert unchanged (58); now 58
-app/tests/test_app_contract.py -> tests/tools/test_app_contract.py: every original assert unchanged (6); now 6
-app/tests/test_optimization_fixes_app.py -> tests/app/test_optimization_fixes_app.py: every original assert unchanged (3); now 3
-app/tests/test_e2e_local.py -> tests/tools/test_e2e_local.py: every original assert unchanged (24); now 24
-app/tests/test_audit_regressions.py -> tests/tools/test_audit_regressions.py: every original assert unchanged (12); now 12
-app/tests/test_app.py -> tests/app/test_app.py: every original assert unchanged (17); now 17
-app/tests/test_package.py -> tests/tools/test_package.py: every original assert unchanged (4); now 4
-app/tests/test_cache_leases.py -> tests/tools/launcher/test_cache_leases.py: every original assert unchanged (0); now 0
-app/tests/test_launcher_deployment.py -> tests/tools/launcher/test_launcher_deployment.py: every original assert unchanged (13); now 20
-app/tests/test_build_tool_compat.py -> tests/tools/test_build_tool_compat.py: every original assert unchanged (293); now 293
-app/tests/test_config.py -> tests/tools/test_config.py: every original assert unchanged (16); now 16
-app/tests/test_merged_build.py -> tests/tools/test_merged_build.py: every original assert unchanged (33); now 33
-
-## 中文维护门禁
 $ $PY tools/check_comments.py
-log=/home/agent/shared_workspace/pc/py_upper/.tmp/test-layout/comments.log
 检查 146 个跟踪文件，发现 0 个问题
 
 exit=0
-
-## CI 历史覆盖（本轮未 push；不代表本轮 HEAD）
-GET https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46205288425
-HTTP 200; id=46205288425; sha=9d3733d02698873bbd7455c794858dee6c1b3ede; conclusion=success
-GET https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46205288425/jobs?per_page=100
-HTTP 200; success=15, failure=0
-Build Tool Python 3.13: success
-native-integration (windows-11-arm, windows-arm64, true): success
-  Unit tests: success
-  Local end-to-end build with third-party wheel: success
-  Full integration build and optional GUI run: success
-  Verify release hashes and extracted launchers: skipped
-native-integration (windows-2025, windows-x86, false, ["pyserial==3.5"]): success
-  Unit tests: success
-  Local end-to-end build with third-party wheel: success
-  Full integration build and optional GUI run: success
-  Verify release hashes and extracted launchers: skipped
-Build Tool Python 3.9: success
-native-integration (macos-15, macos-arm64, true): success
-  Unit tests: success
-  Local end-to-end build with third-party wheel: success
-  Full integration build and optional GUI run: success
-  Verify release hashes and extracted launchers: skipped
-Build Tool Python 3.11: success
-native-integration (ubuntu-24.04-arm, linux-arm64, false): success
-  Unit tests: success
-  Local end-to-end build with third-party wheel: success
-  Full integration build and optional GUI run: success
-  Verify release hashes and extracted launchers: success
-Build Tool Python 3.12: success
-Build Tool Python 3.8: success
-native-integration (ubuntu-24.04, linux-x86_64, true): success
-  Unit tests: success
-  Local end-to-end build with third-party wheel: success
-  Full integration build and optional GUI run: success
-  Verify release hashes and extracted launchers: skipped
-native-integration (windows-2025, windows-x86_64, true): success
-  Unit tests: success
-  Local end-to-end build with third-party wheel: success
-  Full integration build and optional GUI run: success
-  Verify release hashes and extracted launchers: skipped
-native-integration (windows-2025, windows-x86_64, 3.8.10, true, ["PySide2==5.15.2.1"], py38-compa...: success
-  Unit tests: success
-  Local end-to-end build with third-party wheel: success
-  Full integration build and optional GUI run: success
-  Verify release hashes and extracted launchers: skipped
-Build Tool Python 3.10: success
-native-integration (macos-15-intel, macos-x86_64, true): success
-  Unit tests: success
-  Local end-to-end build with third-party wheel: success
-  Full integration build and optional GUI run: success
-  Verify release hashes and extracted launchers: skipped
-aggregate-artifacts: success
-GET https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141166447307/annotations?per_page=100
-HTTP 200
-{"target": "linux-arm64", "format": "deb", "file": "upper-0.17.37-linux-arm64.deb", "bytes": 68656476, "sha256": "f628f51cf29fa16feab37d01d6fee8f2212a517c48ddcc3d318ec08084fa1114", "smoke": "This plugin does not support propagateSizeHints()\nThis plugin does not support raise()\nHello from py_upper\nGUI OK offscreen", "exit_code": 0}
-{"target": "linux-arm64", "format": "tgz", "file": "upper-0.17.37-linux-arm64.tar.gz", "bytes": 68761446, "sha256": "2865dc0f51d0991761ebab98976179459880c0286ae0744dc23a3a5d9ecc3c97", "smoke": "This plugin does not support propagateSizeHints()\nThis plugin does not support raise()\nHello from py_upper\nGUI OK offscreen", "exit_code": 0}
-GET https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46205288425/logs
-HTTP 403 {"message":"Must have admin rights to Repository.","documentation_url":"https://docs.github.com/rest/actions/workflow-runs#download-workflow-run-logs","status":"403"}
-
-结论与未覆盖边界见 docs/TEST_LAYOUT.md 末尾两个直接回答。本地最终 commit、status 与 diff-check 另存 .tmp/test-layout/final-state.txt（避免报告自引用提交 SHA）。

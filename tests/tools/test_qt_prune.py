@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from appbuild.config import TARGETS
-from appbuild.qt_prune import QT_COMPAT_MODULE, _qt_module_of, prune, used_qt_modules
+from builder.config import TARGETS
+from builder.qt_prune import QT_COMPAT_MODULE, _qt_module_of, prune, used_qt_modules
 
 
 @pytest.fixture(autouse=True)
@@ -22,11 +22,11 @@ def _isolate_payload_options(monkeypatch):
 
     Prune tests exercise the documented defaults, not the local app config.
 
-    ``prune()`` reads ``[tool.appbuild.optimize]`` for the optional payload
+    ``prune()`` reads ``[tool.builder.optimize]`` for the optional payload
     cuts. The working copy deliberately enables those cuts, so without this
     isolation the expected files would depend on the machine's pyproject.toml.
     """
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     monkeypatch.setattr(qt_prune, "optimize_config", lambda: {})
 
@@ -192,8 +192,8 @@ def test_qt_compat_module_names_a_real_shim():
     Rotting on either side is invisible: the scanner finds nothing and keeps the
     whole payload instead of failing.
     """
-    from appbuild.config import APP
-    from appbuild.qt_prune import QT_COMPAT_MODULE
+    from builder.config import APP
+    from builder.qt_prune import QT_COMPAT_MODULE
 
     path = APP / "src" / Path(*QT_COMPAT_MODULE.split(".")).with_suffix(".py")
     if not path.is_file():
@@ -203,7 +203,7 @@ def test_qt_compat_module_names_a_real_shim():
 
 def test_prune_keeps_only_the_imported_qt_payload(tmp_path, monkeypatch):
     """验证 POSIX 布局仅保留使用闭包中的 Qt 模块、插件和翻译。"""
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     site = tmp_path / "site-packages"
     pyside = _fake_pyside(site)
@@ -284,7 +284,7 @@ def test_prune_keeps_only_the_imported_qt_payload_on_windows(tmp_path, monkeypat
     in the bundle, and the native closure then failed on the optional payload
     those extra modules link (the database clients, the ffmpeg libraries).
     """
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     site = tmp_path / "site-packages"
     pyside = _fake_windows_pyside(site)
@@ -344,7 +344,7 @@ def test_windows_pruning_never_touches_the_package_itself(tmp_path, monkeypatch)
     extension modules and the packaging metadata, so a reachability sweep that
     treated every entry as a library would delete the modules it just kept.
     """
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     site = tmp_path / "site-packages"
     pyside = _fake_windows_pyside(site)
@@ -373,7 +373,7 @@ def test_windows_pruning_drops_the_binding_prefixed_tool_copy(tmp_path, monkeypa
     site-packages/PySide2/pyside2-lupdate.exe: Qt5Xml.dll" -- over a translation
     tool that is developer tooling, not runtime payload.
     """
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     site = tmp_path / "site-packages"
     pyside = site / "PySide2"
@@ -405,7 +405,7 @@ def test_windows_pruning_drops_the_binding_prefixed_tool_copy(tmp_path, monkeypa
 
 def test_configured_modules_expands_explicit_lists_through_the_closure(tmp_path, monkeypatch):
     """验证显式 Qt 模块列表扩展为完整运行时依赖闭包。"""
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     site = tmp_path / "site-packages"
     _fake_pyside(site)
@@ -416,7 +416,7 @@ def test_configured_modules_expands_explicit_lists_through_the_closure(tmp_path,
 
 def test_configured_modules_rejects_unknown_settings(tmp_path, monkeypatch):
     """验证 Qt 模块配置拒绝未知模式或非法值。"""
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     monkeypatch.setattr(qt_prune, "optimize_config", lambda: {"qt": "everything"})
     try:
@@ -436,7 +436,7 @@ def test_configured_modules_reports_a_runtime_that_cannot_import_the_payload(tmp
     indirectly, because importing QtWidgets alone never mentions QtCore and
     QtGui; the bundle then only breaks in the packaged smoke run.
     """
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     site = tmp_path / "site-packages"
     _fake_pyside(site)
@@ -455,7 +455,7 @@ def test_configured_modules_keeps_the_payload_when_the_target_cannot_run(tmp_pat
     """验证交叉目标无法探测时保留 Qt 内容，不猜测裁剪闭包。
 
     Without the target interpreter the closure is unknown, so nothing goes."""
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     site = tmp_path / "site-packages"
     _fake_pyside(site)
@@ -469,7 +469,7 @@ def test_prune_ignores_a_site_without_a_qt_payload(tmp_path, monkeypatch):
     """验证没有 Qt 安装时跳过裁剪且不启动探测。
 
     A staged site without PySide6 has nothing to prune, so nothing is probed."""
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     monkeypatch.setattr(qt_prune, "optimize_config", lambda: {"qt": "imports"})
 
@@ -483,7 +483,7 @@ def test_prune_ignores_a_site_without_a_qt_payload(tmp_path, monkeypatch):
 
 def test_prune_is_disabled_by_default(tmp_path, monkeypatch):
     """验证默认不启用动态 Qt 模块裁剪。"""
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     site = tmp_path / "site-packages"
     pyside = _fake_pyside(site)
@@ -506,7 +506,7 @@ def test_runtime_closure_probe_inherits_the_host_environment(tmp_path, monkeypat
     Python", which failed every Windows host build with qt = "imports" before
     the launcher step.
     """
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     monkeypatch.setenv("PYTHONPATH", "host-python-path")
     monkeypatch.setenv("PYTHONDONTWRITEBYTECODE", "0")
@@ -550,7 +550,7 @@ def test_prune_drops_build_payload_and_webengine_resources(tmp_path, monkeypatch
     ``qoffscreen`` has to stay because the headless smoke test opens a window
     through it.
     """
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     site = tmp_path / "site-packages"
     pyside = _fake_windows_pyside(site)
@@ -577,7 +577,7 @@ def test_prune_keeps_webengine_resources_when_the_module_is_used(tmp_path, monke
     """验证使用 WebEngine 时保留其运行资源但仍移除开发头文件。
 
     ``resources`` is WebEngine payload, not unconditional build output."""
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     site = tmp_path / "site-packages"
     pyside = _fake_windows_pyside(site)
@@ -606,7 +606,7 @@ def test_qt_layout_reads_each_bindings_payload_directory(tmp_path, binding, qt_d
     layout: ``plugins``, ``qml`` and ``translations`` were then read from the
     package root, where they do not exist, and pruning became a no-op.
     """
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     package = tmp_path / "site-packages" / binding
     plugins = package / qt_dir / "plugins"
@@ -625,7 +625,7 @@ def test_qt_layout_reads_each_bindings_payload_directory(tmp_path, binding, qt_d
 
 def test_qt_layout_falls_back_to_the_flat_windows_pyside_root(tmp_path):
     """验证 Windows PySide 平铺布局以包根目录作为运行资源根。"""
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     package = tmp_path / "site-packages" / "PySide2"
     (package / "plugins" / "platforms").mkdir(parents=True)
@@ -647,7 +647,7 @@ def test_prune_reads_the_pyqt_payload_directory(tmp_path, monkeypatch):
     PyQt it treated the package root as the payload root and left examples,
     headers and unused translations in the bundle.
     """
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     site = tmp_path / "site-packages"
     package = site / "PyQt6"
@@ -687,7 +687,7 @@ def test_prune_drops_binding_tooling_docs_and_link_libraries(tmp_path, monkeypat
     shiboken signature directory. ``docs`` alone is ~1.9 MB, and ``.lib`` files
     are link-time inputs no frozen application can use.
     """
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     site = tmp_path / "site-packages"
     pyside = _fake_windows_pyside(site)
@@ -726,7 +726,7 @@ def test_prune_drops_posix_docs_headers_cmake_and_stale_stubs(tmp_path, monkeypa
     headers plus CMake package files sit beside the binding on POSIX too. The
     type stubs of pruned wrappers describe modules that are no longer shipped.
     """
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     site = tmp_path / "site-packages"
     pyside = _fake_pyside(site)
@@ -763,7 +763,7 @@ def test_prune_platform_allowlist_spans_every_desktop_layout(tmp_path, monkeypat
     matched after normalizing those spellings, so a Windows build does not need
     a different configuration from a Linux or macOS build.
     """
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     site = tmp_path / "site-packages"
     pyside = _fake_windows_pyside(site)
@@ -802,7 +802,7 @@ def test_prune_image_format_allowlist_drops_svg_and_unused_formats(tmp_path, mon
     Dropping the SVG image plugin also drops the SVG icon engine and Qt5Svg:
     nothing else in a widgets-only application reaches that library.
     """
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     site = tmp_path / "site-packages"
     pyside = _fake_windows_pyside(site)
@@ -841,7 +841,7 @@ def test_prune_locale_allowlist_keeps_the_requested_translations(
     tmp_path, monkeypatch, locales, kept, dropped
 ):
     """验证只保留指定语言且与使用模块匹配的翻译。"""
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     site = tmp_path / "site-packages"
     pyside = _fake_windows_pyside(site)
@@ -866,7 +866,7 @@ def test_prune_can_drop_the_software_opengl_fallback(tmp_path, monkeypatch):
     """验证显式配置可移除软件 OpenGL 回退库。
 
     ``qt_software_opengl = false`` removes the ~20 MB DLL."""
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     site = tmp_path / "site-packages"
     pyside = _fake_windows_pyside(site)
@@ -880,7 +880,7 @@ def test_prune_can_drop_the_software_opengl_fallback(tmp_path, monkeypatch):
 
 def test_prune_rejects_malformed_payload_options(tmp_path, monkeypatch):
     """验证资源裁剪选项的错误类型或不合法值被拒绝。"""
-    from appbuild import qt_prune
+    from builder import qt_prune
 
     site = tmp_path / "site-packages"
     _fake_windows_pyside(site)

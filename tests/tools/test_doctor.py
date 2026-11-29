@@ -16,7 +16,7 @@ def _load_build_cli():
     """按文件路径加载构建 CLI，隔离命令行执行入口。
 
     Load tools/build.py without running its ``main()``."""
-    spec = importlib.util.spec_from_file_location("appbuild_build_cli", ROOT / "tools" / "build.py")
+    spec = importlib.util.spec_from_file_location("builder_build_cli", ROOT / "tools" / "build.py")
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
@@ -27,7 +27,7 @@ def test_doctor_fails_when_a_build_tool_is_missing(monkeypatch, capsys):
     """验证缺少 CMake 或 Ninja 时诊断失败并列出缺失项。
 
     The diagnostic doubles as the CI toolchain gate, so a missing tool must exit non-zero."""
-    from appbuild.config import TARGETS
+    from builder.config import TARGETS
 
     build = _load_build_cli()
     monkeypatch.setattr(build, "shutil", type("S", (), {"which": staticmethod(lambda name: None)}))
@@ -39,7 +39,7 @@ def test_doctor_fails_when_a_build_tool_is_missing(monkeypatch, capsys):
 
 def test_doctor_passes_when_the_toolchain_resolves(monkeypatch, capsys):
     """验证依赖工具与目标编译器均可解析时诊断成功。"""
-    from appbuild.config import TARGETS
+    from builder.config import TARGETS
 
     build = _load_build_cli()
     monkeypatch.setattr(
@@ -53,7 +53,7 @@ def test_doctor_passes_when_the_toolchain_resolves(monkeypatch, capsys):
 
 def test_doctor_reports_an_unresolvable_toolchain_as_missing(monkeypatch, capsys):
     """验证目标编译器解析失败被归入缺失工具而非未捕获异常。"""
-    from appbuild.config import TARGETS
+    from builder.config import TARGETS
 
     build = _load_build_cli()
     monkeypatch.setattr(

@@ -18,9 +18,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from appbuild import application_build
-from appbuild.config import TARGETS
-from appbuild.toolchain import Toolchain
+from builder import application_build
+from builder.config import TARGETS
+from builder.toolchain import Toolchain
 
 
 def _app_source(root: Path, relative: str = "pkg/demo.py") -> Path:
@@ -231,24 +231,24 @@ def test_windows_unchanged_extension_skips_the_setuptools_driver(tmp_path, monke
 
 def test_build_jobs_and_incremental_are_configurable(monkeypatch):
     """验证构建并行数和增量开关的默认值及覆盖配置。"""
-    from appbuild import config
+    from builder import config
 
-    monkeypatch.setattr(config, "appbuild_config", lambda: {})
+    monkeypatch.setattr(config, "builder_config", lambda: {})
     assert config.build_jobs() >= 1
     assert config.incremental_build_enabled() is True
 
-    monkeypatch.setattr(config, "appbuild_config", lambda: {"build": {"jobs": 3, "incremental": False}})
+    monkeypatch.setattr(config, "builder_config", lambda: {"build": {"jobs": 3, "incremental": False}})
     assert config.build_jobs() == 3
     assert config.incremental_build_enabled() is False
 
-    monkeypatch.setattr(config, "appbuild_config", lambda: {"build": {"jobs": 0}})
+    monkeypatch.setattr(config, "builder_config", lambda: {"build": {"jobs": 0}})
     assert config.build_jobs() >= 1
 
-    monkeypatch.setattr(config, "appbuild_config", lambda: {"build": {"jobs": -1}})
+    monkeypatch.setattr(config, "builder_config", lambda: {"build": {"jobs": -1}})
     with pytest.raises(RuntimeError, match="jobs"):
         config.build_jobs()
 
-    monkeypatch.setattr(config, "appbuild_config", lambda: {"build": {"jobs": "many"}})
+    monkeypatch.setattr(config, "builder_config", lambda: {"build": {"jobs": "many"}})
     with pytest.raises(RuntimeError, match="jobs"):
         config.build_jobs()
 
@@ -256,8 +256,8 @@ def test_build_jobs_and_incremental_are_configurable(monkeypatch):
 @pytest.mark.parametrize("value", ["sometimes", "", 1, 0, [], None])
 def test_incremental_rejects_non_boolean_config(monkeypatch, value):
     """验证增量开关拒绝非布尔配置值。"""
-    from appbuild import config
+    from builder import config
 
-    monkeypatch.setattr(config, "appbuild_config", lambda: {"build": {"incremental": value}})
+    monkeypatch.setattr(config, "builder_config", lambda: {"build": {"incremental": value}})
     with pytest.raises(RuntimeError, match="incremental.*boolean"):
         config.incremental_build_enabled()

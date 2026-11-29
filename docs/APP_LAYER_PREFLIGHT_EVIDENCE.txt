@@ -1,3 +1,5 @@
+迁移说明：本文中的标识与路径已按当前 builder 命名归一；历史命令原文以 423c357 提交版本为准，不把替换后的文本作为新的执行证据。当前实跑见 docs/TEST_LAYOUT_VERIFICATION.txt。
+
 $ git rev-parse --show-toplevel
 exit=0
 /home/agent/shared_workspace/pc/py_upper

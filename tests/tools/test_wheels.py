@@ -43,7 +43,7 @@ def make_wheel(root: Path, name="demo_pkg", version="1.0.0", payload="ok", requi
 
 def test_wheel_extraction_and_direct_import_discovery(tmp_path):
     """验证 wheel 安装及直接依赖顶层导入名发现。"""
-    from appbuild.wheels import _extract_wheel
+    from builder.wheels import _extract_wheel
 
     wheel = make_wheel(tmp_path)
     site = tmp_path / "site-packages"
@@ -52,14 +52,14 @@ def test_wheel_extraction_and_direct_import_discovery(tmp_path):
     staging.mkdir()
     _extract_wheel(wheel, site, staging)
     assert (site / "demo_pkg" / "__init__.py").exists()
-    from appbuild.wheels import _top_level_imports
+    from builder.wheels import _top_level_imports
     dist = site / "demo_pkg-1.0.0.dist-info"
     assert _top_level_imports(dist) == ["demo_pkg"]
 
 
 def test_wheel_collision_with_different_content_fails(tmp_path):
     """验证两个 wheel 写入同路径但内容不同会明确失败。"""
-    from appbuild.wheels import _extract_wheel
+    from builder.wheels import _extract_wheel
 
     a = make_wheel(tmp_path / "a")
     b = make_wheel(tmp_path / "b", payload="different")
@@ -78,7 +78,7 @@ def test_wheel_collision_with_different_content_fails(tmp_path):
 
 def test_wheel_data_buckets_are_mapped_into_the_bundle(tmp_path):
     """验证 wheel 数据桶映射到应用与运行时目录，且不复制开发头文件。"""
-    from appbuild.wheels import _extract_wheel
+    from builder.wheels import _extract_wheel
 
     wheel = make_wheel(tmp_path)
     with zipfile.ZipFile(wheel, "a") as archive:
@@ -109,7 +109,7 @@ def test_wheel_data_buckets_are_mapped_into_the_bundle(tmp_path):
 ])
 def test_wheel_member_must_be_portable_and_relative(tmp_path, member):
     """验证 wheel 成员路径必须是可移植相对路径且在写入前完成检查。"""
-    from appbuild.wheels import _extract_wheel, _wheel_records
+    from builder.wheels import _extract_wheel, _wheel_records
 
     wheel = make_wheel(tmp_path)
     with zipfile.ZipFile(wheel, "a") as archive:
@@ -126,7 +126,7 @@ def test_wheel_member_must_be_portable_and_relative(tmp_path, member):
 ])
 def test_invalid_wheel_data_member_is_rejected(tmp_path, member):
     """验证非法数据桶成员不会生成部分安装目录。"""
-    from appbuild.wheels import _extract_wheel
+    from builder.wheels import _extract_wheel
 
     wheel = make_wheel(tmp_path)
     with zipfile.ZipFile(wheel, "a") as archive:
@@ -138,8 +138,8 @@ def test_invalid_wheel_data_member_is_rejected(tmp_path, member):
 
 def test_pip_target_arguments_use_target_compatibility_set():
     """验证 pip 收到目标平台全部兼容标签及 ABI 集合。"""
-    from appbuild.wheels import _pip_args
-    from appbuild.config import TARGETS
+    from builder.wheels import _pip_args
+    from builder.config import TARGETS
 
     args = _pip_args(TARGETS["macos-arm64"])
     platforms = [args[i + 1] for i, value in enumerate(args[:-1]) if value == "--platform"]
@@ -149,9 +149,9 @@ def test_pip_target_arguments_use_target_compatibility_set():
 
 def test_pip_target_arguments_honor_offline_find_links(monkeypatch):
     """验证离线依赖配置转为 no-index 与正确的本地 find-links 路径。"""
-    from appbuild.wheels import _pip_args
-    from appbuild.config import TARGETS
-    import appbuild.wheels as wheels
+    from builder.wheels import _pip_args
+    from builder.config import TARGETS
+    import builder.wheels as wheels
 
     monkeypatch.setattr(wheels, "dependency_config", lambda: {"no_index": True, "find_links": ["wheelhouse"]})
     args = _pip_args(TARGETS["linux-x86_64"])
@@ -194,7 +194,7 @@ def _windows_extension_compiler() -> tuple[str, Path, dict[str, str]]:
 
     The mingw gcc shipped on the Windows images is an x86_64-hosted build
     (mingw-builds publishes no arm64 host), so it cannot emit code for an arm64
-    runner. The MSVC toolchain appbuild resolves for the target is the only
+    runner. The MSVC toolchain builder resolves for the target is the only
     compiler that always matches the interpreter running the tests.
 
     The environment is handed back with the compiler because cl.exe finds the C
@@ -210,8 +210,8 @@ def _windows_extension_compiler() -> tuple[str, Path, dict[str, str]]:
     import os
     import shutil
 
-    from appbuild.config import host_target
-    from appbuild.toolchain import resolve_toolchain
+    from builder.config import host_target
+    from builder.toolchain import resolve_toolchain
 
     env = {**os.environ, **resolve_toolchain(host_target()).env}
     cl = shutil.which("cl", path=env.get("PATH"))
@@ -349,7 +349,7 @@ def test_direct_import_discovery_rejects_a_declared_module_the_wheel_does_not_in
     intact PySide2 payload fails [6/6] with "No module named 'QtCore'". RECORD
     is the record of what was installed, so a declared name has to appear there.
     """
-    from appbuild.wheels import _top_level_imports
+    from builder.wheels import _top_level_imports
 
     dist = tmp_path / "PySide2-5.15.2.1.dist-info"
     dist.mkdir()
@@ -380,7 +380,7 @@ def test_direct_import_fallback_reads_record_instead_of_sibling_scan(tmp_path):
     would then try to import unrelated packages (pyobjc ships an empty
     PyObjCTest directory that breaks exactly that way).
     """
-    from appbuild.wheels import _top_level_imports
+    from builder.wheels import _top_level_imports
 
     dist = tmp_path / "some-distribution-1.0.0.dist-info"
     dist.mkdir()
@@ -405,8 +405,8 @@ def test_manifest_records_imports_before_distribution_metadata_trim(tmp_path, mo
     import json
     import shutil
 
-    import appbuild.wheels as wheels
-    from appbuild.config import host_target
+    import builder.wheels as wheels
+    from builder.config import host_target
 
     wheel = make_wheel(tmp_path / "wheelhouse")
     staging = tmp_path / "staging"

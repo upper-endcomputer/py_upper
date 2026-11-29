@@ -9,14 +9,14 @@ from pathlib import Path
 # Exported by the packaged launcher: the directory that holds `runtime/`,
 # `site-packages/` and the entry script. Counting parent directories only works
 # for the layout of the day; the launcher knows the real answer.
-BUNDLE_HOME_ENV = "APPBUILD_HOME"
+BUNDLE_HOME_ENV = "BUILDER_HOME"
 
 # Exported by the packaged launcher: the application name compiled in at
 # packaging time. The launcher cannot read it from its own filename, because
 # renaming the executable is supported.
-APP_NAME_ENV = "APPBUILD_APP_NAME"
+APP_NAME_ENV = "BUILDER_APP_NAME"
 
-_APP_NAME_SECTION = "tool.appbuild.app"
+_APP_NAME_SECTION = "tool.builder.app"
 # Mirrors the packager's own fallback, for the case where neither a launcher nor
 # a pyproject.toml is reachable.
 _DEFAULT_APP_NAME = "Upper"
@@ -77,7 +77,7 @@ def app_name() -> str:
     The launcher exports it, so a renamed executable still reports the
     configured name. Running from a source tree (tests, `PYTHONPATH=src python
     src/main.py`) there is no launcher, so the name is read from the same
-    `[tool.appbuild.app].name` the packager uses instead of being written twice.
+    `[tool.builder.app].name` the packager uses instead of being written twice.
     """
     value = os.environ.get(APP_NAME_ENV, "").strip()
     if value:

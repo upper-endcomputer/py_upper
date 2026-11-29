@@ -1,4 +1,4 @@
-# appbuild 框架总览
+# builder 框架总览
 
 这份文档把构建工具、原生启动器和示例应用放在同一张职责图上。配置细节与命令参数仍以 [开发使用指南](DEVELOPMENT_GUIDE.md) 为准，模板在 `app/pyproject.toml.example`。
 
@@ -22,7 +22,7 @@ MVVMQtApplication → MVVMApplication → Model / Service / ViewModel / View
 
 | 层次 | 所有者与职责 | 边界 |
 | --- | --- | --- |
-| 构建与打包 | `tools/build.py` 编排，`tools/appbuild/` 实现 | 读取应用输入；宿主 Python 运行构建工具，Target 决定运行时 ABI 和 wheel |
+| 构建与打包 | `tools/build.py` 编排，`tools/builder/` 实现 | 读取应用输入；宿主 Python 运行构建工具，Target 决定运行时 ABI 和 wheel |
 | 原生启动 | `launcher/src/PyUpper.cpp` | 定位自身与 bundle、装载 libpython、配置隔离解释器、注册 Cython 合并模块、执行内嵌入口 |
 | 应用骨架 | `app/src/application.py` 装配对象图 | 示例可替换；业务代码不反向导入构建工具；MVVM 不是打包器的强制依赖 |
 
@@ -72,12 +72,12 @@ finally：stop() → close/dispose 所有 View → dispose ViewModel → 清空�
 ```bash
 python tools/build.py --doctor --target linux-arm64
 python -m pytest tests -q
-APPBUILD_E2E=1 python -m pytest tests -q
-APPBUILD_HEADLESS=1 APPBUILD_NO_DIALOG=1 python tools/build.py --target linux-arm64 --run
+BUILDER_E2E=1 python -m pytest tests -q
+BUILDER_HEADLESS=1 BUILDER_NO_DIALOG=1 python tools/build.py --target linux-arm64 --run
 python tools/build.py --target linux-arm64 --verify
 ```
 
-目标应换成实际宿主目标；`--run` 不支持跨架构运行。正常桌面运行去掉 `APPBUILD_HEADLESS=1`。
+目标应换成实际宿主目标；`--run` 不支持跨架构运行。正常桌面运行去掉 `BUILDER_HEADLESS=1`。
 
 | 接合点 | 主要回归文件（统一位于 `tests/`） |
 | --- | --- |
@@ -89,7 +89,7 @@ python tools/build.py --target linux-arm64 --verify
 | MVVM / Qt 适配 / 生命周期 | `test_mvvm.py`、`test_mvvm_example.py`、`test_qt_compat.py` |
 | 前轮修复回归 | `test_audit_regressions.py`（通知、订阅、发布回滚、安全解包、重试） |
 
-`tests/app` 承载应用测试，`tests/tools` 承载构建与接合点测试，`tests/tools/launcher` 承载启动器专属测试；替换示例 app 时应保留构建器回归文件。fake Qt 用例验证对象图与生命周期；真实 Qt 构建冒烟验证动态库与插件可加载。offscreen 成功不能替代真实桌面首帧、硬件通信或其他操作系统实测。
+`tests/app` 承载应用测试，`tests/tools` 承载构建与接合点测试，`tests/tools/builder` 承载启动器专属测试；替换示例 app 时应保留构建器回归文件。fake Qt 用例验证对象图与生命周期；真实 Qt 构建冒烟验证动态库与插件可加载。offscreen 成功不能替代真实桌面首帧、硬件通信或其他操作系统实测。
 
 ## 已有能力与待完善边界
 
@@ -106,15 +106,15 @@ python tools/build.py --target linux-arm64 --verify
 | 收口项 | 调用证据与结果 |
 | --- | --- |
 | `mvvm/core/factory.py` | `ViewModelFactory` 仅被导出和结构测试引用；应用直接装配 ViewModel。`PropertyFactory` 的四次调用重复了 `_register_property` 的赋名行为。删除工厂模块，直接构造 `ObservableProperty`。 |
-| `appbuild/build_info.py` | 唯一功能是输出构建来源清单，移入 `manifest.write_build_info`，CLI 与回归同步更新。 |
-| `appbuild/workspace_lock.py` | 唯一功能是工作区文件锁，移入 `fs.workspace_lock`，保留锁冲突、释放和帮助入口回归。 |
+| `builder/build_info.py` | 唯一功能是输出构建来源清单，移入 `manifest.write_build_info`，CLI 与回归同步更新。 |
+| `builder/workspace_lock.py` | 唯一功能是工作区文件锁，移入 `fs.workspace_lock`，保留锁冲突、释放和帮助入口回归。 |
 | `third_party.installed_import_names` | 全仓无调用；实际依赖冒烟使用 `_direct_imports_from_requirements`，删除旧扫描入口。 |
 
 保留 `appdir` 的配置导入前路径选择边界；`compat` 和 Tomli 用于 Python 3.8–3.10，属于当前支持能力；独立 egg loader 要被嵌入启动器，不能直接依赖构建器模块。桌面探针、基准复现和中文说明检查仍各有文档或 CI 入口。旧模块路径和工厂接口不提供转发兼容层。
 
 本轮收口验证：全量回归 498 passed / 6 skipped；显式真实 E2E 3 passed；Linux ARM64 正式 `tools/build.py --run` 输出 `GUI OK offscreen` 并以 0 退出；129 个跟踪文件维护检查通过。原工厂结构测试替换为属性赋名、通知和释放的行为回归。
 
-### appbuild 模块命名与发布边界
+### builder 模块命名与发布边界
 
 - `input_lock.py` 固定构建输入；互斥写锁位于 `fs.workspace_lock`。
 - `wheels.py` 负责 wheel 解析、安装和 site 优化，替代过宽的 `third_party.py` 名称。
@@ -122,4 +122,4 @@ python tools/build.py --target linux-arm64 --verify
 - `release.py` 合并原 `signing.py` 和 `linux_release.py`：`sign_macos_files` 处理归档前扩展签名，`sign_release` 处理最终候选包签名及公证，`build_linux_installers` 生成 Linux 安装包。安装包函数内部才导入 package 发布辅助，避免底层签名加载完整组装依赖链。
 - `runtime`、`pbs`、`package` 分别保留运行时装配、供应源获取、候选包组装的职责边界。模块迁移不改变 CLI 参数、配置段、锁文件名或产物格式，不提供旧模块转发别名。
 
-本轮命名与发布合并验证：498 passed / 6 skipped，真实 E2E 3 passed；正式 CLI `--release --linux-format TGZ` 生成 Linux ARM64 安装归档，归档包含应用与启动链接；打包应用输出 `GUI OK offscreen`，退出码 0。当前 appbuild 顶层实现模块共 19 个（不计包入口）。
+本轮命名与发布合并验证：498 passed / 6 skipped，真实 E2E 3 passed；正式 CLI `--release --linux-format TGZ` 生成 Linux ARM64 安装归档，归档包含应用与启动链接；打包应用输出 `GUI OK offscreen`，退出码 0。当前 builder 顶层实现模块共 19 个（不计包入口）。

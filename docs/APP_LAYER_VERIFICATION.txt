@@ -1,3 +1,5 @@
+迁移说明：本文中的标识与路径已按当前 builder 命名归一；历史命令原文以 423c357 提交版本为准，不把替换后的文本作为新的执行证据。当前实跑见 docs/TEST_LAYOUT_VERIFICATION.txt。
+
 # APP LAYER VERIFICATION — exact outputs
 Synthetic base patches byte-identical: True
 
@@ -10,8 +12,8 @@ export PYTHONPATH="$ROOT/build/optimization-check/runtime-deps"
 export PATH="$ROOT/build/optimization-check/runtime-deps/bin:$ROOT/build/optimization-check/system-libs/extracted/usr/bin:$PATH"
 export LD_LIBRARY_PATH="$ROOT/build/optimization-check/system-libs/extracted/usr/lib/aarch64-linux-gnu"
 export TMPDIR="$ROOT/.tmp/app-decouple"
-export APPBUILD_EGG_CACHE="$TMPDIR/egg-cache"
-export APPBUILD_HEADLESS=1 QT_QPA_PLATFORM=offscreen APPBUILD_NO_DIALOG=1
+export BUILDER_EGG_CACHE="$TMPDIR/egg-cache"
+export BUILDER_HEADLESS=1 QT_QPA_PLATFORM=offscreen BUILDER_NO_DIALOG=1
 PY="$ROOT/runtimes/linux-arm64/3.13.5/bin/python3"
 label=$1
 "$PY" -m pytest -q --basetemp="$TMPDIR/$label-tests" > "$TMPDIR/$label.log" 2>&1
@@ -75,12 +77,12 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff8d8a5350>
 
     def test_selected_application_can_rename_entry_and_identity(tmp_path, monkeypatch):
         """The base consumes a file contract without depending on the example package."""
-        from appbuild import config
+        from builder import config
     
         (tmp_path / "src" / "product").mkdir(parents=True)
         (tmp_path / "src" / "product" / "start.py").write_text("print('custom entry')\n", encoding="utf-8")
         project = tmp_path / "pyproject.toml"
-        project.write_text('[project]\nname = "copied-product"\nversion = "1.0"\n[tool.appbuild]\nentry = "product/start.py"\n[tool.appbuild.app]\nname = "Copied Product"\nidentifier = "org.example.copied"\n', encoding="utf-8")
+        project.write_text('[project]\nname = "copied-product"\nversion = "1.0"\n[tool.builder]\nentry = "product/start.py"\n[tool.builder.app]\nname = "Copied Product"\nidentifier = "org.example.copied"\n', encoding="utf-8")
         monkeypatch.setattr(config, "APP", tmp_path)
         monkeypatch.setattr(config, "APP_CONFIG", project)
         assert config.entry_module() == "product.start"
@@ -153,8 +155,8 @@ GUI OK offscreen
 =========================== short test summary info ============================
 SKIPPED [1] tests/tools/test_build_tool_compat.py:2005: the auto-link pragma belongs to the Windows pyconfig.h
 SKIPPED [1] tests/tools/test_build_tool_compat.py:2062: handle inheritance for GUI-subsystem children belongs to Windows
-SKIPPED [1] tests/tools/test_e2e_local.py:481: set APPBUILD_E2E=1 to run the full local build E2E
-SKIPPED [1] tests/tools/test_e2e_local.py:520: set APPBUILD_E2E=1 to run the full local build E2E
+SKIPPED [1] tests/tools/test_e2e_local.py:481: set BUILDER_E2E=1 to run the full local build E2E
+SKIPPED [1] tests/tools/test_e2e_local.py:520: set BUILDER_E2E=1 to run the full local build E2E
 449 passed, 4 skipped in 17.98s
 
 
@@ -182,7 +184,7 @@ $ git checkout -b synthetic-base 08c2a99
 Switched to a new branch 'synthetic-base'
 exit=0
 
-$ git add tools/appbuild/appdir.py launcher/src/PyUpper.cpp docs/SYNTHETIC_BASE_UPDATE.md
+$ git add tools/builder/appdir.py launcher/src/PyUpper.cpp docs/SYNTHETIC_BASE_UPDATE.md
 exit=0
 
 $ git commit -m test: synthetic base-only update
@@ -258,7 +260,7 @@ Previous HEAD position was 55f777e refactor: isolate mixed regressions and sourc
 Switched to a new branch 'synthetic-base'
 exit=0
 
-$ git add tools/appbuild/appdir.py launcher/src/PyUpper.cpp docs/SYNTHETIC_BASE_UPDATE.md
+$ git add tools/builder/appdir.py launcher/src/PyUpper.cpp docs/SYNTHETIC_BASE_UPDATE.md
 exit=0
 
 $ git commit -m test: synthetic base-only update
@@ -331,7 +333,7 @@ ___________________ test_source_selection_is_layout_agnostic ___________________
 
     def test_source_selection_is_layout_agnostic():
         """验证模块发现支持包和普通模块，并正确处理包初始化文件。"""
-        from appbuild.application_build import APP, extension_name, module_name, selected_sources
+        from builder.application_build import APP, extension_name, module_name, selected_sources
     
         sources = selected_sources()
         modules = {module_name(path) for path in sources}
@@ -361,7 +363,7 @@ $ git checkout synthetic-base
 Switched to branch 'synthetic-base'
 exit=0
 
-$ git add tools/appbuild/appdir.py
+$ git add tools/builder/appdir.py
 exit=0
 
 $ git commit -m test: synthetic base normalizes application directory whitespace
@@ -372,7 +374,7 @@ exit=0
 $ git diff 08c2a99 HEAD --stat
  docs/SYNTHETIC_BASE_UPDATE.md | 3 +++
  launcher/src/PyUpper.cpp      | 1 +
- tools/appbuild/appdir.py      | 3 ++-
+ tools/builder/appdir.py      | 3 ++-
  3 files changed, 6 insertions(+), 1 deletion(-)
 exit=0
 
@@ -412,7 +414,7 @@ $ git checkout synthetic-base
 Switched to branch 'synthetic-base'
 exit=0
 
-$ git add tools/appbuild/appdir.py
+$ git add tools/builder/appdir.py
 exit=0
 
 $ git commit -m test: synthetic base normalizes application directory whitespace
@@ -423,7 +425,7 @@ exit=0
 $ git diff 08c2a99 HEAD --stat
  docs/SYNTHETIC_BASE_UPDATE.md | 3 +++
  launcher/src/PyUpper.cpp      | 1 +
- tools/appbuild/appdir.py      | 3 ++-
+ tools/builder/appdir.py      | 3 ++-
  3 files changed, 6 insertions(+), 1 deletion(-)
 exit=0
 
@@ -473,7 +475,7 @@ ___________________ test_source_selection_is_layout_agnostic ___________________
 
     def test_source_selection_is_layout_agnostic():
         """验证模块发现支持包和普通模块，并正确处理包初始化文件。"""
-        from appbuild.application_build import APP, extension_name, module_name, selected_sources
+        from builder.application_build import APP, extension_name, module_name, selected_sources
     
         sources = selected_sources()
         modules = {module_name(path) for path in sources}
@@ -517,10 +519,10 @@ index 3ffda57..6d936c1 100644
  /**
   * @file PyUpper.cpp
   * @brief 定位运行时、认证应用归档、注册合并模块并启动 CPython；解释器初始化前的失败需走原生诊断。
-diff --git a/tools/appbuild/appdir.py b/tools/appbuild/appdir.py
+diff --git a/tools/builder/appdir.py b/tools/builder/appdir.py
 index d89905a..62c7855 100644
---- a/tools/appbuild/appdir.py
-+++ b/tools/appbuild/appdir.py
+--- a/tools/builder/appdir.py
++++ b/tools/builder/appdir.py
 @@ -1,3 +1,4 @@
 +# Synthetic base update: application discovery contract unchanged.
  # 中文维护说明：在配置导入前确定应用根目录；支持命令行、环境变量和默认示例路径。

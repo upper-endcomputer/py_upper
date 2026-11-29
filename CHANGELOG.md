@@ -1,3 +1,10 @@
+# builder 命名迁移（未发布）
+
+- `tools/appbuild` → `tools/builder`；`[tool.appbuild]` → `[tool.builder]`；`APPBUILD_*` → `BUILDER_*`。
+- 旧配置表明确报错，旧变量不再生效，无兼容层；现有应用须手工迁移本地 TOML、CI、启动脚本、运行环境与自有导入。
+- `tests/tools/launcher` → `tests/tools/builder`；公共命令仍为 `python tools/build.py`。
+- 缓存、锁文件、生成模块及归档命名同步更新；旧缓存不自动迁移，新命名空间首次启动重新解包/编译缓存，需重新构建整套产物，不能混装旧 launcher 与新归档。
+
 ## 0.17.37
 
 ### Problem

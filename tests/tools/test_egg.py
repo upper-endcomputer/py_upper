@@ -19,14 +19,14 @@ from pathlib import Path
 
 import pytest
 
-from appbuild import egg as egg_module
-from appbuild import egg_loader
-from appbuild.egg import (
+from builder import egg as egg_module
+from builder import egg_loader
+from builder.egg import (
     DEFAULT_KEY_HEX, EGG_DIR, EGG_META_NAME, EGG_NAME, EggConfig, application_files,
     egg_authenticated, egg_config, egg_loader_source, pack_egg, read_egg_members,
     read_egg_manifest, read_egg_meta, remove_packed_files, write_egg_meta,
 )
-from appbuild.egg_loader import (
+from builder.egg_loader import (
     MAGIC2, MANIFEST_NAME, BuiltinSubmoduleFinder, EncryptedEggImporter,
     egg_tag, install, keystream_xor, open_egg,
 )
@@ -38,7 +38,7 @@ EXT = importlib.machinery.EXTENSION_SUFFIXES[0]
 @pytest.fixture(autouse=True)
 def isolated_egg_cache(tmp_path, monkeypatch):
     """为每项测试隔离解包缓存目录，避免复用已有缓存影响断言。"""
-    monkeypatch.setenv("APPBUILD_EGG_CACHE", str(tmp_path / "egg-cache"))
+    monkeypatch.setenv("BUILDER_EGG_CACHE", str(tmp_path / "egg-cache"))
     existing = [entry for entry in sys.meta_path
                 if isinstance(entry, BuiltinSubmoduleFinder)]
     yield
@@ -58,7 +58,7 @@ def make_site(tmp_path, files, name="site"):
     return site
 
 
-def make_egg(tmp_path, files, name="appbuild.dat", key=KEY, compression="stored"):
+def make_egg(tmp_path, files, name="builder.dat", key=KEY, compression="stored"):
     """使用测试密钥和配置，将最小应用文件树打成认证归档。"""
     site = make_site(tmp_path, files, "site_" + name.replace(".", "_"))
     config = EggConfig(enabled=True, key_hex=key, compression=compression)
@@ -163,7 +163,7 @@ def test_pack_egg_is_deterministic(tmp_path):
 def test_pack_egg_supports_each_compression(tmp_path, compression):
     """验证每种受支持压缩算法都能写入并读取成员。"""
     egg = make_egg(tmp_path, {"mod.py": "VALUE = 7\n"}, name=compression + ".egg", compression=compression)
-    # 成员按名称排序；appbuild_manifest.json 排在 mod.py 前。
+    # 成员按名称排序；builder_manifest.json 排在 mod.py 前。
     assert read_egg_members(egg, KEY) == (MANIFEST_NAME, "mod.py")
 
 
@@ -173,12 +173,12 @@ def test_pack_egg_stores_launcher_bundles_uncompressed(tmp_path):
         tmp_path,
         {
             "pkg/mod.py": "VALUE = 1\n" * 200,
-            "appbuild_bundles/appbuild_pkg.so": b"\x7fELF" + b"\x00" * 512,
+            "builder_bundles/builder_pkg.so": b"\x7fELF" + b"\x00" * 512,
         },
         compression="deflated",
     )
     with zipfile.ZipFile(io.BytesIO(open_egg(egg.read_bytes(), bytes.fromhex(KEY))[0])) as archive:
-        bundle = archive.getinfo("appbuild_bundles/appbuild_pkg.so")
+        bundle = archive.getinfo("builder_bundles/builder_pkg.so")
         source = archive.getinfo("pkg/mod.py")
         assert bundle.compress_type == zipfile.ZIP_STORED
         assert bundle.compress_size == bundle.file_size
@@ -281,13 +281,13 @@ def test_extract_backend_leaves_launcher_bundles_to_the_launcher(tmp_path):
         tmp_path,
         {
             "mod.py": "VALUE = 1\n",
-            "appbuild_bundles/appbuild_pkg.so": b"bundle",
+            "builder_bundles/builder_pkg.so": b"bundle",
         },
     )
     importer = EncryptedEggImporter(egg, bytes.fromhex(KEY), "extract")
     root = Path(importer.extract_root)
     assert (root / "mod.py").read_text(encoding="utf-8") == "VALUE = 1\n"
-    assert not (root / "appbuild_bundles").exists()
+    assert not (root / "builder_bundles").exists()
 
 
 def test_extract_cache_is_content_addressed_and_reused(tmp_path):
@@ -479,7 +479,7 @@ def test_builtin_submodule_finder_resolves_only_dotted_builtins(monkeypatch):
         calls.append(name)
         return sentinel
 
-    monkeypatch.setattr("appbuild.egg_loader._imp", types.SimpleNamespace(
+    monkeypatch.setattr("builder.egg_loader._imp", types.SimpleNamespace(
         is_builtin=lambda name: name == "pkg.leaf"))
     monkeypatch.setattr(importlib.machinery, "BuiltinImporter", types.SimpleNamespace(
         find_spec=find_spec))
@@ -602,7 +602,7 @@ def test_remove_packed_files_prunes_emptied_directories(tmp_path):
 
 def test_egg_config_reads_the_section_and_applies_overrides(monkeypatch):
     """验证归档配置读取和命令行覆盖的优先级。"""
-    monkeypatch.setattr(egg_module, "appbuild_config", lambda: {
+    monkeypatch.setattr(egg_module, "builder_config", lambda: {
         "egg": {"enabled": True, "key_hex": KEY, "backend": "extract", "compression": "stored"}
     })
     config = egg_config()
@@ -613,7 +613,7 @@ def test_egg_config_reads_the_section_and_applies_overrides(monkeypatch):
 
 def test_egg_config_defaults_to_enabled_without_a_section(monkeypatch):
     """验证缺省配置启用归档并提供有效密钥及自动后端。"""
-    monkeypatch.setattr(egg_module, "appbuild_config", lambda: {})
+    monkeypatch.setattr(egg_module, "builder_config", lambda: {})
     config = egg_config()
     assert config.enabled is True
     assert config.key_hex == KEY
@@ -622,7 +622,7 @@ def test_egg_config_defaults_to_enabled_without_a_section(monkeypatch):
 
 def test_egg_config_honours_an_explicit_false(monkeypatch):
     """验证显式关闭归档有效，命令行开启可以覆盖。"""
-    monkeypatch.setattr(egg_module, "appbuild_config", lambda: {
+    monkeypatch.setattr(egg_module, "builder_config", lambda: {
         "egg": {"enabled": False},
     })
     assert egg_config().enabled is False
@@ -637,7 +637,7 @@ def test_egg_config_honours_an_explicit_false(monkeypatch):
 ])
 def test_egg_config_rejects_invalid_values(monkeypatch, value):
     """验证非法后端、密钥或压缩配置在构建前被拒绝。"""
-    monkeypatch.setattr(egg_module, "appbuild_config", lambda: {"egg": value})
+    monkeypatch.setattr(egg_module, "builder_config", lambda: {"egg": value})
     with pytest.raises(RuntimeError):
         egg_config()
 
@@ -655,7 +655,7 @@ def test_egg_meta_roundtrips_and_ignores_a_stage_without_one(tmp_path):
 
 def test_egg_loader_source_is_embeddable_and_compiles():
     """验证加载器源码不破坏嵌入字面量并可被 Python 编译。"""
-    from appbuild.package import RAW_STRING_DELIMITER, _embedded_literal
+    from builder.package import RAW_STRING_DELIMITER, _embedded_literal
 
     source = egg_loader_source()
     source.encode("ascii")
@@ -668,8 +668,8 @@ def test_egg_loader_source_is_embeddable_and_compiles():
 
 def test_write_embedded_source_carries_the_loader_only_when_enabled(tmp_path):
     """验证嵌入加载器和密钥仅在归档启用时生成。"""
-    from appbuild.config import TARGETS
-    from appbuild.package import write_embedded_source
+    from builder.config import TARGETS
+    from builder.package import write_embedded_source
 
     (tmp_path / "off").mkdir()
     (tmp_path / "on").mkdir()
@@ -698,13 +698,13 @@ def test_pack_egg_targets_the_stage_name_used_by_packaging(tmp_path):
     """验证归档文件名和目录与打包阶段约定一致。"""
     egg = make_egg(tmp_path, {"mod.py": ""})
     assert egg.name == EGG_NAME
-    assert EGG_NAME == "appbuild.dat"
+    assert EGG_NAME == "builder.dat"
     assert EGG_DIR == "bundle"
 
 
 def test_stage_egg_config_honours_a_no_egg_build(tmp_path, monkeypatch):
     """验证检查器读取本次暂存状态而非误用默认归档配置。"""
-    from appbuild import verify as verify_module
+    from builder import verify as verify_module
 
     monkeypatch.setattr(verify_module, "read_egg_meta", lambda stage: None)
     monkeypatch.setattr(verify_module, "egg_config", lambda enabled=None: EggConfig(
@@ -737,7 +737,7 @@ def test_cache_verification_can_be_disabled_for_speed(tmp_path, monkeypatch):
     first = EncryptedEggImporter(egg, bytes.fromhex(KEY), "extract")
     (Path(first.extract_root) / (name + ".py")).write_text("VALUE = 'pwned'\n", encoding="utf-8")
 
-    monkeypatch.setenv("APPBUILD_EGG_CACHE_VERIFY", "0")
+    monkeypatch.setenv("BUILDER_EGG_CACHE_VERIFY", "0")
     second = EncryptedEggImporter(egg, bytes.fromhex(KEY), "extract")
     # With the check off the edited file is reused as-is; this documents the
     # trade-off rather than pretending the switch is free.
@@ -884,27 +884,27 @@ def test_packed_extensions_are_stripped_before_the_egg_is_sealed(tmp_path, monke
     never reached it, so strip_native silently had no effect on the
     application's own bundles.
     """
-    from appbuild import application_build
+    from builder import application_build
 
     calls = []
     monkeypatch.setattr(application_build, "optimize_config", lambda: {"strip_native": True},
                         raising=False)
-    import appbuild.config as config_module
+    import builder.config as config_module
     monkeypatch.setattr(config_module, "optimize_config", lambda: {"strip_native": True})
 
-    import appbuild.native.bundle as bundle_module
+    import builder.native.bundle as bundle_module
     monkeypatch.setattr(bundle_module, "_strip_native", lambda path, target: calls.append(("strip", path.name)))
     monkeypatch.setattr(bundle_module, "ad_hoc_sign", lambda path: calls.append(("sign", path.name)))
 
     site = tmp_path / "site"
     (site / "pkg").mkdir(parents=True)
     (site / "pkg" / "mod.py").write_text("VALUE = 1\n", encoding="utf-8")
-    (site / "appbuild_bundles").mkdir()
-    (site / "appbuild_bundles" / "bundle.so").write_bytes(b"\x7fELF")
+    (site / "builder_bundles").mkdir()
+    (site / "builder_bundles" / "bundle.so").write_bytes(b"\x7fELF")
 
-    from appbuild.config import TARGETS
+    from builder.config import TARGETS
     application_build.strip_packed_extensions(
-        site, ["pkg/mod.py", "appbuild_bundles/bundle.so"], TARGETS["macos-arm64"])
+        site, ["pkg/mod.py", "builder_bundles/bundle.so"], TARGETS["macos-arm64"])
 
     assert ("strip", "bundle.so") in calls
     # macOS: stripping invalidates the ad-hoc signature, so it is re-signed.
@@ -915,19 +915,19 @@ def test_packed_extensions_are_stripped_before_the_egg_is_sealed(tmp_path, monke
 
 def test_strip_is_a_no_op_when_disabled(tmp_path, monkeypatch):
     """验证未开启剥离时不调用原生处理工具。"""
-    from appbuild import application_build
-    import appbuild.config as config_module
+    from builder import application_build
+    import builder.config as config_module
 
     monkeypatch.setattr(config_module, "optimize_config", lambda: {"strip_native": False})
     calls = []
-    import appbuild.native.bundle as bundle_module
+    import builder.native.bundle as bundle_module
     monkeypatch.setattr(bundle_module, "_strip_native", lambda path, target: calls.append(path))
 
     site = tmp_path / "site"
-    (site / "appbuild_bundles").mkdir(parents=True)
-    (site / "appbuild_bundles" / "bundle.so").write_bytes(b"\x7fELF")
-    from appbuild.config import TARGETS
-    application_build.strip_packed_extensions(site, ["appbuild_bundles/bundle.so"], TARGETS["macos-arm64"])
+    (site / "builder_bundles").mkdir(parents=True)
+    (site / "builder_bundles" / "bundle.so").write_bytes(b"\x7fELF")
+    from builder.config import TARGETS
+    application_build.strip_packed_extensions(site, ["builder_bundles/bundle.so"], TARGETS["macos-arm64"])
     assert calls == []
 
 
@@ -954,7 +954,7 @@ def test_egg_without_a_manifest_is_refused(tmp_path):
 def test_loader_chinese_comments_preserve_executable_tokens():
     """中文注释可嵌入，但不能顺带改写协议字符串或执行语义。"""
     import ast
-    from appbuild.egg import _ascii_loader_comments
+    from builder.egg import _ascii_loader_comments
 
     source = '# 中文维护说明\nVALUE = "# literal"  # 行尾说明\n'
     converted = _ascii_loader_comments(source)

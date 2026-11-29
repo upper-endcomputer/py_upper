@@ -19,7 +19,7 @@ from utils.paths import app_name
 
 # Set by the build tool's smoke step and by CI: build the real window, pump the
 # event loop once and exit instead of blocking on a window server.
-HEADLESS_ENV = "APPBUILD_HEADLESS"
+HEADLESS_ENV = "BUILDER_HEADLESS"
 
 
 def run_application() -> None:

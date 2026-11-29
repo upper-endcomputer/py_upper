@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from appbuild.trim import TrimPolicy, trim_tree
+from builder.trim import TrimPolicy, trim_tree
 
 
 def _tree(root: Path) -> Path:
@@ -235,7 +235,7 @@ def test_keep_protects_distribution_metadata_from_explicit_trim(tmp_path, preset
 
 def test_runtime_optimizer_applies_the_runtime_patterns(tmp_path, monkeypatch):
     """验证运行时优化应用对应规则并返回准确删除统计。"""
-    from appbuild import runtime as runtime_module
+    from builder import runtime as runtime_module
 
     monkeypatch.setattr(runtime_module, "optimize_config", lambda: {})
     root = tmp_path / "runtime"
@@ -264,7 +264,7 @@ def test_runtime_optimizer_applies_the_runtime_patterns(tmp_path, monkeypatch):
 
 def test_site_optimizer_applies_the_site_patterns(tmp_path, monkeypatch):
     """验证应用依赖目录使用 site-packages 专用裁剪规则。"""
-    from appbuild import wheels
+    from builder import wheels
 
     monkeypatch.setattr(wheels, "optimize_config", lambda: {"remove_python_caches": False})
     site = tmp_path / "site-packages"
@@ -315,7 +315,7 @@ def test_trim_preserves_runtime_version_and_plugin_discovery(tmp_path, monkeypat
         encoding="utf-8",
     )
     (distribution / "entry_points.txt").write_text(
-        "[appbuild.tests.plugins]\njson_probe = json:loads\n", encoding="utf-8"
+        "[builder.tests.plugins]\njson_probe = json:loads\n", encoding="utf-8"
     )
     policy = TrimPolicy.from_config(config)
 
@@ -327,7 +327,7 @@ def test_trim_preserves_runtime_version_and_plugin_discovery(tmp_path, monkeypat
     monkeypatch.syspath_prepend(str(site))
     assert metadata.version("trim-metadata-demo") == "1.2.3"
     (entry,) = discovered[0].entry_points
-    assert entry.group == "appbuild.tests.plugins"
+    assert entry.group == "builder.tests.plugins"
     assert entry.name == "json_probe"
     assert entry.load()('{"result": 42}') == {"result": 42}
 
@@ -502,12 +502,12 @@ def test_an_unknown_preset_is_rejected():
 
 def test_template_declares_the_trim_interface():
     """验证配置模板列出完整裁剪接口并使用安全默认值。"""
-    from appbuild.compat import tomllib
-    from appbuild.config import APP_CONFIG_EXAMPLE
-    from appbuild.trim import GLOBAL_RUNTIME, GLOBAL_SITE_PACKAGES
+    from builder.compat import tomllib
+    from builder.config import APP_CONFIG_EXAMPLE
+    from builder.trim import GLOBAL_RUNTIME, GLOBAL_SITE_PACKAGES
 
     data = tomllib.loads(APP_CONFIG_EXAMPLE.read_text(encoding="utf-8"))
-    trim = data["tool"]["appbuild"]["trim"]
+    trim = data["tool"]["builder"]["trim"]
     assert trim["preset"] == "safe"
     # Universal payload lives in the code, not in every project's config.
     assert trim["site_packages"] == []

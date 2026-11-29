@@ -5,8 +5,8 @@
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 import json
 
-from appbuild.config import RuntimeSpec, TARGETS
-from appbuild.manifest import build_manifest, canonical_json, manifest_hash, validate_manifest
+from builder.config import RuntimeSpec, TARGETS
+from builder.manifest import build_manifest, canonical_json, manifest_hash, validate_manifest
 
 
 def test_manifest_round_trip_is_portable_and_hashed(tmp_path):

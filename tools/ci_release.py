@@ -10,7 +10,7 @@ import sys
 import tarfile
 import tempfile
 
-from appbuild.config import app_name
+from builder.config import app_name
 
 
 def main():
@@ -33,7 +33,7 @@ def main():
                 subprocess.run(["dpkg-deb", "-x", str(artifact), str(destination)], check=True)
             launchers = list(destination.glob("**/opt/*/" + app_name()))
             assert len(launchers) == 1, launchers
-            env = dict(os.environ, APPBUILD_HEADLESS="1", APPBUILD_NO_DIALOG="1", QT_QPA_PLATFORM="offscreen")
+            env = dict(os.environ, BUILDER_HEADLESS="1", BUILDER_NO_DIALOG="1", QT_QPA_PLATFORM="offscreen")
             env.pop("PYTHONPATH", None)
             result = subprocess.run([str(launchers[0])], cwd=destination, env=env,
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=60)

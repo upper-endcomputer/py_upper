@@ -14,7 +14,7 @@
       "justMyCode": true
     },
     {
-      "name": "appbuild: packaged app",
+      "name": "builder: packaged app",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/tools/build.py",

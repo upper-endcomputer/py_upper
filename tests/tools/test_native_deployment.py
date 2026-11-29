@@ -14,9 +14,9 @@ from pathlib import Path
 
 import pytest
 
-from appbuild.config import TARGETS
-from appbuild import egg
-from appbuild.native import bundle, deps
+from builder.config import TARGETS
+from builder import egg
+from builder.native import bundle, deps
 
 
 def _elf(path: Path, machine: int = 62, file_type: int = 3) -> Path:
@@ -197,7 +197,7 @@ def test_linux_relocation_leaves_self_contained_wheel_paths_untouched(tmp_path, 
 @pytest.mark.skipif(not sys.platform.startswith("linux"), reason="requires native ELF tools")
 def test_linux_bundled_external_chain_loads_after_removing_source(tmp_path, monkeypatch):
     """编译真实依赖链并移除原位置，验证发布副本仍能动态加载。"""
-    from appbuild.config import host_target
+    from builder.config import host_target
 
     required = ("cc", "patchelf", "readelf")
     if not all(shutil.which(tool) for tool in required):
@@ -251,7 +251,7 @@ def test_native_discovery_skips_relocatable_objects(tmp_path):
     macho_object = _macho(tmp_path / "config" / "python-mac.o", file_type=1)
     macho_library = _macho(tmp_path / "libpython.dylib")
 
-    from appbuild.native.inspect import inspect
+    from builder.native.inspect import inspect
 
     assert inspect(elf_object).loadable is False
     assert inspect(macho_object).loadable is False
@@ -262,7 +262,7 @@ def test_native_discovery_skips_relocatable_objects(tmp_path):
 @pytest.mark.parametrize("endian,fat64", [(">", False), ("<", False), (">", True), ("<", True)])
 def test_native_discovery_checks_universal_slices(tmp_path, endian, fat64):
     """验证通用 Mach-O 各切片可加载，排除对象文件和 bitcode。"""
-    from appbuild.native.inspect import inspect, verify_arch
+    from builder.native.inspect import inspect, verify_arch
 
     obj = _macho(tmp_path / "object", file_type=1).read_bytes()
     dylib = _macho(tmp_path / "library").read_bytes()
@@ -520,18 +520,18 @@ def test_egg_leaves_native_inputs_visible_to_the_closure(closure_workspace, monk
     (source / "settings.so.1").write_text("plain text settings\n", encoding="utf-8")
     shutil.copytree(source, site, dirs_exist_ok=True)
     (site / "main.py").unlink()
-    compiled = _elf(site / "appbuild_bundles" / "appbuild_main.so")
+    compiled = _elf(site / "builder_bundles" / "builder_main.so")
     monkeypatch.setattr(egg, "APP", app)
 
     files = egg.application_files(site, {compiled.relative_to(site).as_posix()})
 
-    assert files == ["appbuild_bundles/appbuild_main.so", "settings.so.1"]
+    assert files == ["builder_bundles/builder_main.so", "settings.so.1"]
     config = egg.EggConfig()
     archive = egg.pack_egg(site, root / "bundle" / egg.EGG_NAME, files, config)
     egg.remove_packed_files(site, files)
     # The archive carries a manifest of per-member digests in addition to the
     # application files themselves.
-    from appbuild.egg_loader import MANIFEST_NAME
+    from builder.egg_loader import MANIFEST_NAME
     assert set(egg.read_egg_members(archive, config.key_hex)) == set(files) | {MANIFEST_NAME}
     assert (site / native.relative_to(source)).is_file()
     assert not compiled.exists()
@@ -542,8 +542,8 @@ def test_egg_leaves_native_inputs_visible_to_the_closure(closure_workspace, monk
 
 def test_existing_origin_dependency_is_normalized_without_copying(tmp_path, monkeypatch):
     """PBS 包内库无需复制也应规范化 DT_NEEDED，保持真实库目标与相对搜索路径。"""
-    from appbuild.native import bundle
-    from appbuild.native.deps import Dependency
+    from builder.native import bundle
+    from builder.native.deps import Dependency
 
     owner = tmp_path / "libpython3.so"
     library = tmp_path / "libpython3.13.so.1.0"

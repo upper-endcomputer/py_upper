@@ -18,12 +18,12 @@ from pathlib import Path
 
 import pytest
 
-from appbuild.compat import tomllib
-from appbuild.config import host_target
-from appbuild.native.bundle import ad_hoc_sign
-from appbuild.native.deps import _system_dependency
-from appbuild.native.inspect import native_files
-from appbuild.toolchain import resolve_toolchain
+from builder.compat import tomllib
+from builder.config import host_target
+from builder.native.bundle import ad_hoc_sign
+from builder.native.deps import _system_dependency
+from builder.native.inspect import native_files
+from builder.toolchain import resolve_toolchain
 
 
 def _host_libpython() -> Path:
@@ -320,10 +320,10 @@ def _prepare_repo() -> Path:
 
     pyproject = repo / "app" / "pyproject.toml"
     project = pyproject.read_text(encoding="utf-8")
-    start = project.index("[tool.appbuild.runtime]")
-    end = project.index("[tool.appbuild.dependencies]")
+    start = project.index("[tool.builder.runtime]")
+    end = project.index("[tool.builder.dependencies]")
     project = project[:start] + (
-        "[tool.appbuild.runtime]\n"
+        "[tool.builder.runtime]\n"
         'provider = "local"\n'
         f'python = "{version}"\n'
         'runtime = "runtimes/{target}/{python}"\n'
@@ -335,13 +335,13 @@ def _prepare_repo() -> Path:
     # the manylinux baselines, so the fixture wheel kept the host's tag while
     # the build resolved the fallback baseline, and pip rejected the wheel.
     project, injected = re.subn(
-        r"^\[tool\.appbuild\.dependencies\]\n",
+        r"^\[tool\.builder\.dependencies\]\n",
         lambda match: match.group(0) + f'find_links = ["{wheel_dir.relative_to(repo).as_posix()}"]\nno_index = true\n',
         project,
         count=1,
         flags=re.M,
     )
-    assert injected == 1, "app/pyproject.toml must declare [tool.appbuild.dependencies]"
+    assert injected == 1, "app/pyproject.toml must declare [tool.builder.dependencies]"
     project, replaced = re.subn(
         # Anchor to the start of the line: a commented-out example of the key
         # must never win over the declaration that is actually in effect.
@@ -375,10 +375,10 @@ def _prepare_repo() -> Path:
 def _run_build(repo: Path, *args: str) -> subprocess.CompletedProcess:
     """在隔离仓库启动构建 CLI，捕获退出码和输出供断言诊断。"""
     env = dict(os.environ)
-    env["APPBUILD_PYTHON"] = sys.executable
-    env["APPBUILD_E2E"] = "1"
+    env["BUILDER_PYTHON"] = sys.executable
+    env["BUILDER_E2E"] = "1"
     # --run must not wait for a window server.
-    env["APPBUILD_HEADLESS"] = "1"
+    env["BUILDER_HEADLESS"] = "1"
     return subprocess.run(
         [sys.executable, "tools/build.py", *args],
         cwd=repo,
@@ -399,7 +399,7 @@ def _packaged_root(repo: Path, target) -> Path:
     exists.
     """
     with (repo / "app" / "pyproject.toml").open("rb") as handle:
-        app_name = tomllib.load(handle)["tool"]["appbuild"]["app"]["name"]
+        app_name = tomllib.load(handle)["tool"]["builder"]["app"]["name"]
     if target.os == "macos":
         return repo / "dist" / f"{app_name}.app" / "Contents" / "Resources"
     return repo / "dist" / app_name
@@ -435,8 +435,8 @@ def _assert_relocated_launcher(repo: Path, target, destination: Path) -> None:
     env.update({
         "PATH": str(binary_dir), "HOME": str(profile), "USERPROFILE": str(profile),
         "LOCALAPPDATA": str(profile / "AppData"), "XDG_CACHE_HOME": str(profile / ".cache"),
-        "APPBUILD_EGG_CACHE": str(profile / "中文 缓存"),
-        "APPBUILD_NO_DIALOG": "1", "APPBUILD_HEADLESS": "1",
+        "BUILDER_EGG_CACHE": str(profile / "中文 缓存"),
+        "BUILDER_NO_DIALOG": "1", "BUILDER_HEADLESS": "1",
     })
     # An isolated embedded interpreter must select its own UTF-8 codec. A
     # desktop locale or PYTHONUTF8 override must not make Unicode installs work.
@@ -467,7 +467,7 @@ def _assert_relocated_launcher(repo: Path, target, destination: Path) -> None:
         options = {"executable": str(executable)} if os.name == "nt" else {}
         for smoke in (False, True):
             if smoke:
-                env["APPBUILD_SMOKE"] = "1"
+                env["BUILDER_SMOKE"] = "1"
             result = subprocess.run(
                 [executable.name], cwd=cwd, env=env, capture_output=True,
                 text=True, encoding="utf-8", timeout=60, **options,
@@ -481,7 +481,7 @@ def _assert_relocated_launcher(repo: Path, target, destination: Path) -> None:
             path.chmod(mode)
 
 
-@pytest.mark.skipif(os.environ.get("APPBUILD_E2E") != "1", reason="set APPBUILD_E2E=1 to run the full local build E2E")
+@pytest.mark.skipif(os.environ.get("BUILDER_E2E") != "1", reason="set BUILDER_E2E=1 to run the full local build E2E")
 def test_local_build_end_to_end_with_third_party_dependency():
     """执行包含第三方依赖的完整构建、锁定复建和搬迁运行。"""
     target = host_target()
@@ -512,7 +512,7 @@ def test_local_build_end_to_end_with_third_party_dependency():
         # runtime, SDK and wheel inputs without re-resolving anything.
         lock = _run_build(repo, "--lock", "--target", target.key)
         assert lock.returncode == 0, lock.stdout + "\n" + lock.stderr
-        assert (repo / "appbuild.lock.json").exists()
+        assert (repo / "builder.lock.json").exists()
         locked = _run_build(repo, "--locked", "--target", target.key)
         assert locked.returncode == 0, locked.stdout + "\n" + locked.stderr
         _assert_relocated_launcher(repo, target, temp_root / "deployment")
@@ -520,7 +520,7 @@ def test_local_build_end_to_end_with_third_party_dependency():
         shutil.rmtree(temp_root, ignore_errors=True)
 
 
-@pytest.mark.skipif(os.environ.get("APPBUILD_E2E") != "1", reason="set APPBUILD_E2E=1 to run the full local build E2E")
+@pytest.mark.skipif(os.environ.get("BUILDER_E2E") != "1", reason="set BUILDER_E2E=1 to run the full local build E2E")
 def test_local_build_embeds_application_owned_native_libraries():
     """执行含应用自有原生依赖的完整构建，验证搬迁后仍能加载。
 

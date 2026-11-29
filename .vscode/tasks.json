@@ -2,14 +2,14 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "appbuild: build",
+      "label": "builder: build",
       "type": "shell",
       "command": "python",
       "args": ["tools/build.py"],
       "problemMatcher": []
     },
     {
-      "label": "appbuild: run packaged app",
+      "label": "builder: run packaged app",
       "type": "shell",
       "command": "python",
       "args": ["tools/build.py", "--run"],

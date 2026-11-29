@@ -11,30 +11,30 @@ import subprocess
 import sys
 from pathlib import Path
 
-from appbuild.appdir import APP_DIR_ENV, resolve_app_dir, select_from_argv
+from builder.appdir import APP_DIR_ENV, resolve_app_dir, select_from_argv
 
 # --app has to reach config.py before the module-level APP/APP_CONFIG paths are
-# resolved. Programmatic callers can set APPBUILD_APP_DIR instead.
+# resolved. Programmatic callers can set BUILDER_APP_DIR instead.
 select_from_argv(sys.argv[1:])
 
-from appbuild.config import (
+from builder.config import (
     APP, ROOT, BUILD, DIST, TARGETS, app_name, host_description, host_target, pbs_release,
     pbs_sdk_dir, python_version, runtime_provider, target_runtime_dir,
     trim_policy, validate_build_python_version, validate_target, require_local_python,
 )
-from appbuild.egg import COMPRESSIONS, egg_config
-from appbuild.input_lock import verify_lock, write_lock
-from appbuild.package import _publish, build_launcher, package, write_release_manifest
-from appbuild.application_build import build_python_package
-from appbuild.runtime import ensure_runtime, ensure_sdk
-from appbuild.release import sign_release
-from appbuild.fs import retire_tree
-from appbuild.verify import run_launcher_smoke, run_packaged_launcher, run_target_python_smoke
-from appbuild.toolchain import describe_toolchain
-from appbuild.wheels import resolve_wheels
-from appbuild.trim import PRESETS
-from appbuild.egg_loader import BACKENDS
-from appbuild.verify import verify
+from builder.egg import COMPRESSIONS, egg_config
+from builder.input_lock import verify_lock, write_lock
+from builder.package import _publish, build_launcher, package, write_release_manifest
+from builder.application_build import build_python_package
+from builder.runtime import ensure_runtime, ensure_sdk
+from builder.release import sign_release
+from builder.fs import retire_tree
+from builder.verify import run_launcher_smoke, run_packaged_launcher, run_target_python_smoke
+from builder.toolchain import describe_toolchain
+from builder.wheels import resolve_wheels
+from builder.trim import PRESETS
+from builder.egg_loader import BACKENDS
+from builder.verify import verify
 
 
 def _run_app(out: Path, target) -> int:
@@ -99,7 +99,7 @@ def main(argv=None) -> int:
     if argv is not None:
         requested = select_from_argv(argv)
         if requested is not None and resolve_app_dir(requested) != APP:
-            # config.APP is fixed when appbuild.config is imported. The normal
+            # config.APP is fixed when builder.config is imported. The normal
             # CLI path selects it before that import; a programmatic caller
             # that already imported this module is re-run in a child process
             # so the same --app contract still applies.
@@ -113,7 +113,7 @@ def main(argv=None) -> int:
     arguments = sys.argv[1:] if argv is None else argv
     if "--help" in arguments or "-h" in arguments:
         return _main(argv)
-    from appbuild.fs import workspace_lock
+    from builder.fs import workspace_lock
     try:
         with workspace_lock(ROOT):
             return _main(argv)
@@ -125,7 +125,7 @@ def main(argv=None) -> int:
 def _main(argv=None) -> int:
     """解析 CLI，顺序执行构建、验证、签名和发布；失败候选包不替换已发布版本。"""
     validate_build_python_version()
-    parser = argparse.ArgumentParser(description="appbuild - standalone Python application builder")
+    parser = argparse.ArgumentParser(description="builder - standalone Python application builder")
     parser.add_argument("command", nargs="?", choices=["doctor", "build", "run", "verify", "lock", "release", "clean"])
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument("--doctor", action="store_true")
@@ -136,7 +136,7 @@ def _main(argv=None) -> int:
     actions.add_argument("--clean", action="store_true")
     parser.add_argument("--app", metavar="DIR",
                         help="application directory containing pyproject.toml and src/ "
-                             "(default: <repo>/app; env APPBUILD_APP_DIR)")
+                             "(default: <repo>/app; env BUILDER_APP_DIR)")
     parser.add_argument("--target", choices=list(TARGETS))
     parser.add_argument("--locked", action="store_true")
     parser.add_argument("--linux-format", action="append", choices=["TGZ", "DEB", "RPM"],
@@ -160,7 +160,7 @@ def _main(argv=None) -> int:
     egg_actions.add_argument("--no-egg", dest="egg", action="store_false", default=None,
                              help="ship loose application files even when the project enables the egg")
     parser.add_argument("--egg-key", metavar="HEX",
-                        help="override [tool.appbuild.egg].key_hex (at least 16 hex bytes)")
+                        help="override [tool.builder.egg].key_hex (at least 16 hex bytes)")
     parser.add_argument("--egg-backend", choices=BACKENDS, metavar="NAME",
                         help="egg extension loader: auto, memory or extract")
     parser.add_argument("--egg-compression", choices=COMPRESSIONS, metavar="NAME",
@@ -201,7 +201,7 @@ def _main(argv=None) -> int:
             raise RuntimeError(f"--run requires host target; host={host_target().key}, target={target.key}")
         if args.locked:
             verify_lock(target)
-            os.environ["APPBUILD_LOCKED"] = "1"
+            os.environ["BUILDER_LOCKED"] = "1"
 
         trim = trim_policy(args.trim_preset).merge(
             site_packages=args.trim_site,
@@ -227,7 +227,7 @@ def _main(argv=None) -> int:
         print("[2/6] Third-party dependencies")
         signing_identity = None
         if action == "release" and target.os == "macos":
-            signing_identity = args.identity or os.environ.get("APPBUILD_CODESIGN_IDENTITY")
+            signing_identity = args.identity or os.environ.get("BUILDER_CODESIGN_IDENTITY")
             if not signing_identity:
                 raise RuntimeError("macOS release requires --identity")
         build_python_package(target, trim, egg, signing_identity=signing_identity)
@@ -247,7 +247,7 @@ def _main(argv=None) -> int:
         run_launcher_smoke(target, out / ("Contents/MacOS/" + app_name() if target.os == "macos" else (app_name() + ".exe" if target.os == "windows" else app_name())))
 
         phase("smoke")
-        from appbuild.manifest import write_build_info
+        from builder.manifest import write_build_info
         write_build_info(out, target, {"egg": egg.enabled, "backend": egg.backend,
                                       "compression": egg.compression, "trim": vars(trim)})
         timing_path = BUILD / "timings" / (target.key + ".json")
@@ -258,7 +258,7 @@ def _main(argv=None) -> int:
             run_launcher_smoke(target, out / ("Contents/MacOS/" + app_name() if target.os == "macos" else app_name() + ".exe"))
 
         if action == "release" and target.os == "linux":
-            from appbuild.release import build_linux_installers
+            from builder.release import build_linux_installers
             print("Linux release:", build_linux_installers(target, args.linux_format or ("TGZ", "DEB"), args.linux_deb_depends, source=out))
         out = _publish(out.parent, out, DIST / out.name)
         if action == "run":
@@ -274,7 +274,7 @@ def _main(argv=None) -> int:
         return exc.returncode or 1
     except Exception as exc:
         print(f"ERROR: {type(exc).__name__}: {exc}")
-        if os.environ.get("APPBUILD_TRACEBACK") == "1":
+        if os.environ.get("BUILDER_TRACEBACK") == "1":
             raise
         return 1
 

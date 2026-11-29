@@ -7,9 +7,9 @@ import shutil
 from types import SimpleNamespace
 import subprocess
 import pytest
-from appbuild import release
-from appbuild import package
-from appbuild.config import TARGETS
+from builder import release
+from builder import package
+from builder.config import TARGETS
 
 
 def test_release_missing_rpm_tool_fails_before_publishing(monkeypatch):
@@ -100,7 +100,7 @@ def test_windows_signing_uses_candidate_native_files(tmp_path, monkeypatch, targ
         path.write_bytes(b'fixture')
     outside = tmp_path / 'old.exe'
     outside.write_bytes(b'old')
-    monkeypatch.setenv('APPBUILD_SIGN_CERT', 'test certificate.pfx')
+    monkeypatch.setenv('BUILDER_SIGN_CERT', 'test certificate.pfx')
     monkeypatch.setattr(release.shutil, 'which', lambda name: name)
     calls = []
     def run(command, *, check):
@@ -117,17 +117,17 @@ def test_windows_signing_uses_candidate_native_files(tmp_path, monkeypatch, targ
 def test_windows_signing_requires_tool_and_certificate(monkeypatch, tmp_path, missing):
     """缺少签名工具或证书时必须失败，不能把未签名候选包报告为成功。"""
     monkeypatch.setattr(release.shutil, 'which', lambda name: None if missing == 'tool' else name)
-    monkeypatch.delenv('APPBUILD_SIGN_CERT', raising=False)
+    monkeypatch.delenv('BUILDER_SIGN_CERT', raising=False)
     if missing != 'certificate':
-        monkeypatch.setenv('APPBUILD_SIGN_CERT', 'test.pfx')
-    with pytest.raises(RuntimeError, match='signtool and APPBUILD_SIGN_CERT'):
+        monkeypatch.setenv('BUILDER_SIGN_CERT', 'test.pfx')
+    with pytest.raises(RuntimeError, match='signtool and BUILDER_SIGN_CERT'):
         release.sign_release(TARGETS['windows-x86_64'], output=tmp_path)
 
 
 def test_windows_signing_propagates_failure(tmp_path, monkeypatch):
     """signtool 失败向 CLI 传播，阻止后续发布步骤。"""
     (tmp_path / 'Upper.exe').write_bytes(b'fixture')
-    monkeypatch.setenv('APPBUILD_SIGN_CERT', 'test.pfx')
+    monkeypatch.setenv('BUILDER_SIGN_CERT', 'test.pfx')
     monkeypatch.setattr(release.shutil, 'which', lambda name: name)
     def fail(command, *, check):
         """模拟签名程序拒绝证书后的非零退出。"""

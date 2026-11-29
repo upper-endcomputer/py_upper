@@ -1,4 +1,4 @@
-# appbuild 深度梳理与优化评估
+# builder 深度梳理与优化评估
 
 评估日期：2026-11-28。基线：`6676220`，文档与配置模板版本 `0.17.37`。
 
@@ -30,7 +30,7 @@
 
 ### P1-01：Cython 缓存漏掉声明依赖，可能悄悄交付旧代码
 
-- 证据：`tools/appbuild/application_build.py:235` 的 `_cython_key()` 仅包含 schema、Cython 版本、源文件名和源文件内容。
+- 证据：`tools/builder/application_build.py:235` 的 `_cython_key()` 仅包含 schema、Cython 版本、源文件名和源文件内容。
 - 实测：`demo.py` 不变，把 `demo.pxd` 的 `cpdef int f(int x)` 改成 `cpdef double f(double x)`；第二次构建显示 `1 module(s) up to date`，生成 C 与旧版本完全一致；关闭增量后重新生成的 C 发生变化。
 - 影响：增量构建成功不等于实现与输入一致；切换外部应用时，共用缓存目录也会放大这类相同源码、不同声明依赖的风险。
 - 最小修复方向：跟踪实际读取的 `.pxd/.pxi` 依赖及内容，纳入转换键；同时记录工具版本、编译指令和模块身份。可以先用保守失效策略保证正确性，再优化依赖粒度。
@@ -149,11 +149,11 @@ PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.tmp/review" \
 
 PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.tmp/review" \
   .tmp/review/venv/bin/python -m pytest \
-  app/tests/test_incremental_build.py app/tests/test_merged_build.py \
-  app/tests/test_package.py app/tests/test_release.py \
-  app/tests/test_async_lifecycle.py app/tests/test_trim.py \
-  app/tests/test_manifest.py -q -p no:cacheprovider \
+  tests/tools/test_incremental_build.py tests/tools/test_merged_build.py \
+  tests/tools/test_package.py tests/tools/test_release.py \
+  tests/app/test_async_lifecycle.py tests/tools/test_trim.py \
+  tests/tools/test_manifest.py -q -p no:cacheprovider \
   --basetemp="$PWD/.tmp/review/pytest"
 ```
 
-历史记忆来源校验：Hindsight 的「appbuild 发布与异步生命周期」提供了此前 Linux 发布与异步生命周期工作的线索，当前代码确认两者存在；该共享记忆同时混入 ai_upper 重命名与 QML 信息，与本工作树不符，已记录项目范围纠正。本报告代码结论均以当前工作树和本轮证据为准。
+历史记忆来源校验：Hindsight 的「builder 发布与异步生命周期」提供了此前 Linux 发布与异步生命周期工作的线索，当前代码确认两者存在；该共享记忆同时混入 ai_upper 重命名与 QML 信息，与本工作树不符，已记录项目范围纠正。本报告代码结论均以当前工作树和本轮证据为准。

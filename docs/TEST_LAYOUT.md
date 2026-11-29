@@ -1,3 +1,5 @@
+当前命名更新：基座包为 tools/builder，启动器测试子目录为 tests/tools/builder；本轮基线 516/4，新增旧配置拒绝测试后 517/4，34 模块。以下覆盖表保留上轮验证边界；本轮命令原文见 TEST_LAYOUT_VERIFICATION.txt。
+
 # 根 tests 分类布局与 launcher 验证
 
 本说明取代此前“所有测试并入 app/tests、app/pytest.ini 为权威”的决定。
@@ -20,11 +22,11 @@
 ```text
 pytest.ini                   testpaths = tests；唯一配置
 app/                         应用源码、资源与应用配置；不再携带测试
-tests/conftest.py            ROOT、ROOT/tools、ROOT/app/src；不 import appbuild
+tests/conftest.py            ROOT、ROOT/tools、ROOT/app/src；不 import builder
 tests/app/conftest.py        固定 ROOT/app/src，保留 install_fake_binding
 tests/app/test_*.py          7 个应用模块
 tests/tools/test_*.py        22 个模块：原 21 个 + 布局契约
-tests/tools/launcher/        5 个模块：原 4 个 + launcher 契约
+tests/tools/builder/        5 个模块：原 4 个 + launcher 契约
 ```
 
 `python -m pytest` 全量；`python -m pytest tests/app` 仅应用；`python -m pytest tests/tools` 仅基座（包含 launcher）。
@@ -32,14 +34,14 @@ CI 的兼容性测试、全量单测和 E2E 路径已同步；独立应用门禁
 没有软链接、转发模块或双重 testpaths。fake Qt helper 仍归应用 conftest，基座测试不依赖它。
 
 `tests/tools/test_test_layout.py` 从 Git 未忽略的工作树文件中发现全部 test_*.py，包含新增未跟踪文件，
-检查其属于 tests/app、tests/tools 或 tests/tools/launcher，并禁止 app/src、tools、launcher 内出现测试。
+检查其属于 tests/app、tests/tools 或 tests/tools/builder，并禁止 app/src、tools、launcher 内出现测试。
 它另起 pytest --collect-only -q 进程，用实际 node id 推导模块集合，要求与磁盘集合相等且 node id 不重复。
 因此空测试模块、误放模块、被收集配置漏掉的模块都会失败；没有人工模块清单。
 范围排除 Git 忽略的 `.tmp`、runtime、构建产物及第三方测试缓存，这些不是仓库维护测试。
 本机另行实测 app/tools 的收集集合交集为 0、合集等于全量。
 
 `tools/check_app_tests.py` 先拒绝旧目录/旧配置，再检查 tests/app（含 conftest/helper）的 import 和源码路径：
-appbuild 直接导入、tools.appbuild 导入、显式动态导入及 launcher 源码路径均失败。
+builder 直接导入、tools.builder 导入、显式动态导入及 launcher 源码路径均失败。
 随后只复制 app、tests/app、tests/conftest 与最小 pytest.ini 到仓库 `.tmp` 下，实际跑 pytest，
 要求 exit=0、至少一个 passed、errors=failures=0，禁止缺基座类 skip。副本没有 tools/launcher。
 这既防止测试依靠外层目录偷偷运行，也防止 importorskip/require_base 把耦合掩盖为成功。
@@ -53,7 +55,7 @@ appbuild 直接导入、tools.appbuild 导入、显式动态导入及 launcher �
 
 | 范围 | 起点 fa7d059 | 本轮 |
 | --- | --- | --- |
-| 模块 | 32：应用 7 + 基座 25 | 34：应用 7 + 基座 27（其中 launcher 5） |
+| 模块 | 32：应用 7 + 基座 25 | 34：应用 7 + 基座 27（其中 builder 子目录 5） |
 | 全量 | 512 passed / 4 skipped | 516 passed / 4 skipped |
 | 应用 | 62 个用例，模块迁移不增减 | 62 passed / 0 skipped |
 | 基座 | 450 passed / 4 skipped（全量扣除应用） | 454 passed / 4 skipped |
@@ -70,8 +72,8 @@ appbuild 直接导入、tools.appbuild 导入、显式动态导入及 launcher �
 | --- | --- |
 | tests/tools/test_build_tool_compat.py / Windows pyconfig pragma | the auto-link pragma belongs to the Windows pyconfig.h |
 | tests/tools/test_build_tool_compat.py / Windows GUI child handles | handle inheritance for GUI-subsystem children belongs to Windows |
-| tests/tools/test_e2e_local.py / third_party_dependency | set APPBUILD_E2E=1 to run the full local build E2E |
-| tests/tools/test_e2e_local.py / application_owned_native_libraries | set APPBUILD_E2E=1 to run the full local build E2E |
+| tests/tools/test_e2e_local.py / third_party_dependency | set BUILDER_E2E=1 to run the full local build E2E |
+| tests/tools/test_e2e_local.py / application_owned_native_libraries | set BUILDER_E2E=1 to run the full local build E2E |
 
 本机是 Linux ARM64，前两项不适用；后两项通过显式 E2E 命令已实际运行成功。
 其他操作系统可能存在平台专属 skip，不能将本机 4 个 skip 数机械套用到所有 CI runner。
@@ -80,20 +82,20 @@ appbuild 直接导入、tools.appbuild 导入、显式动态导入及 launcher �
 
 | 层次 / 覆盖 | 位置及方式 | 本机实际证据 | CI 覆盖边界 |
 | --- | --- | --- | --- |
-| CMake 与生成契约 | launcher/test_launcher_contract.py；解析真实 CMake、package.py，并实际生成 embedded C++ | 无编译器也可运行；无 skip；覆盖 Win32 GUI、静态 CRT、HAVE_SNPRINTF、console 开关、三个编译定义、entry/smoke 内容 | 本轮新增，已接入 Unit tests；尚未推送，因此未在 CI 运行 |
-| 路径定位、argv0、PATH/symlink、Unicode、缓存 | launcher/test_launcher_deployment.py；include 真实 PyUpper.cpp 并编译 | Linux c++ 实跑；不可用缓存路径以普通文件阻断后真实回退；原只读检查断言保留 | 历史 Unit tests 步骤成功；POSIX symlink 用例在 Windows skip，编译器不可用也有原有 skip，API 步骤结论不足以证明每例无 skip |
+| CMake 与生成契约 | builder/test_launcher_contract.py；解析真实 CMake、package.py，并实际生成 embedded C++ | 无编译器也可运行；无 skip；覆盖 Win32 GUI、静态 CRT、HAVE_SNPRINTF、console 开关、三个编译定义、entry/smoke 内容 | 本轮新增，已接入 Unit tests；尚未推送，因此未在 CI 运行 |
+| 路径定位、argv0、PATH/symlink、Unicode、缓存 | builder/test_launcher_deployment.py；include 真实 PyUpper.cpp 并编译 | Linux c++ 实跑；不可用缓存路径以普通文件阻断后真实回退；原只读检查断言保留 | 历史 Unit tests 步骤成功；POSIX symlink 用例在 Windows skip，编译器不可用也有原有 skip，API 步骤结论不足以证明每例无 skip |
 | 错误框及退出码 | 同模块；真实 report_fatal，拦截 system；真实 main.cpp 链接返回 37 的 PyUpper::run stub | NO_DIALOG=1 无 DIALOG_CALLED；对照组有；main 子进程 exit=37 | 本轮新增 Linux 断言；Windows/macOS 弹框 API 尚未拦截验证，非 Linux 不执行这部分 |
 | embedded/crash/sidecar 三模式 | 从 PyUpper.cpp 提取嵌入 Python bootstrap 并用隔离解释器执行 | 三种模式实际运行，异常原文/报告与 sidecar 输出均有断言 | 历史 Unit tests 成功；这是 bootstrap 测试，不是完整原生 launcher 的三模式故障注入 |
-| startup 字节码 | launcher/test_startup_bytecode.py | fixture 使用宿主真实解释器预编译，验证搬迁相对路径、源文件修改使旧字节码失效、跨目标不执行解释器 | 历史 Unit tests 成功，逐例原文不可获取时不推定每例执行状态 |
-| 缓存租约及淘汰 | launcher/test_cache_leases.py | 真实 C++ CacheLease/prune 探针，编译与运行 exit=0 | 历史 Unit tests 成功，原编译器可用性 skip 条件保留 |
-| memimporter 生命周期、导出序号 | launcher/test_memimporter_lifetime.py | 编译提取的 C 源码片段，stub Windows/Python API，探针 exit=0 | 历史 Unit tests 成功；这不能替代 Windows 上完整 PE 装载/卸载压力测试 |
+| startup 字节码 | builder/test_startup_bytecode.py | fixture 使用宿主真实解释器预编译，验证搬迁相对路径、源文件修改使旧字节码失效、跨目标不执行解释器 | 历史 Unit tests 成功，逐例原文不可获取时不推定每例执行状态 |
+| 缓存租约及淘汰 | builder/test_cache_leases.py | 真实 C++ CacheLease/prune 探针，编译与运行 exit=0 | 历史 Unit tests 成功，原编译器可用性 skip 条件保留 |
+| memimporter 生命周期、导出序号 | builder/test_memimporter_lifetime.py | 编译提取的 C 源码片段，stub Windows/Python API，探针 exit=0 | 历史 Unit tests 成功；这不能替代 Windows 上完整 PE 装载/卸载压力测试 |
 | native 部署与迁移 | tests/tools/test_native_deployment.py、test_e2e_local.py | 基座通过；显式 E2E 3 passed，含真实原生依赖、移动安装目录、只读权限位与安装目录不变快照 | 历史 8 个 native job 的 E2E 步骤均 success；本机权限较高，chmod 去写位不能证明内核强制只读挂载行为 |
-| verify 与 launcher import smoke | tools/appbuild/verify.py；build --run 运行 target/launcher smoke | `SMOKE PASS 1 modules (launcher registers merged bundles)`、`SMOKE PASS launcher`；最终 dist 再直接运行 smoke 成功 | 历史 integration 构建步骤 success；不是仅 mock 的 verify 单测 |
+| verify 与 launcher import smoke | tools/builder/verify.py；build --run 运行 target/launcher smoke | `SMOKE PASS 1 modules (launcher registers merged bundles)`、`SMOKE PASS launcher`；最终 dist 再直接运行 smoke 成功 | 历史 integration 构建步骤 success；不是仅 mock 的 verify 单测 |
 | 真实 Qt GUI | tools/build.py --run；最终 dist/Upper/Upper | `GUI OK offscreen`，exit=0 | 历史 --run=true 的 Linux x86_64、Windows x64/ARM64、macOS 两架构及 Python3.8 兼容行有 GUI 就绪断言；Windows x86 run=false |
 | TGZ/DEB 解包启动 | tools/ci_release.py；CI linux-arm64 release 步骤 | 本轮未重建发行包；本机已有缺桌面依赖的 DEB 限制仍在，不将它计作本轮本机成功 | 历史 run 46205288425 的 ARM64 release 步骤及两份 release-evidence annotation 证明 TGZ/DEB 解包 `GUI OK offscreen`、exit=0 |
 
 特别澄清：CLI `--verify` 只执行静态检查（本轮 exit=0，`PASS native binaries checked=52`）。
-`SMOKE PASS launcher` 来自 --run 流程调用 appbuild.verify.run_launcher_smoke；最终 dist 二进制也以 APPBUILD_SMOKE=1 直接验证。
+`SMOKE PASS launcher` 来自 --run 流程调用 builder.verify.run_launcher_smoke；最终 dist 二进制也以 BUILDER_SMOKE=1 直接验证。
 报告不把 --verify 的静态输出冒充 launcher smoke。
 
 CI 历史证据已在本轮重新通过 GitHub API 读取：run `46205288425`，commit
@@ -108,40 +110,40 @@ Actions API 的步骤 success 不能推出隐藏在 pytest 内的逐用例 skip 
 | fa7d059 旧路径 | 本轮路径 |
 | --- | --- |
 | `app/tests/conftest.py` | `tests/app/conftest.py`（固定路径及 fake Qt）；共享路径拆至 `tests/conftest.py` |
-| `app/tests/test_cython_dependencies.py` | `tests/tools/test_cython_dependencies.py` |
-| `app/tests/test_release.py` | `tests/tools/test_release.py` |
-| `app/tests/test_verify.py` | `tests/tools/test_verify.py` |
-| `app/tests/test_incremental_build.py` | `tests/tools/test_incremental_build.py` |
-| `app/tests/test_trim.py` | `tests/tools/test_trim.py` |
-| `app/tests/test_qt_compat.py` | `tests/app/test_qt_compat.py` |
-| `app/tests/test_cli_lock_help.py` | `tests/tools/test_cli_lock_help.py` |
-| `app/tests/test_qt_prune.py` | `tests/tools/test_qt_prune.py` |
-| `app/tests/test_doctor.py` | `tests/tools/test_doctor.py` |
-| `app/tests/test_memimporter_lifetime.py` | `tests/tools/launcher/test_memimporter_lifetime.py` |
-| `app/tests/test_audit_regressions_app.py` | `tests/app/test_audit_regressions_app.py` |
-| `app/tests/test_pbs.py` | `tests/tools/test_pbs.py` |
-| `app/tests/test_optimization_fixes.py` | `tests/tools/test_optimization_fixes.py` |
-| `app/tests/test_async_lifecycle.py` | `tests/app/test_async_lifecycle.py` |
-| `app/tests/test_manifest.py` | `tests/tools/test_manifest.py` |
-| `app/tests/test_native_deployment.py` | `tests/tools/test_native_deployment.py` |
-| `app/tests/test_egg.py` | `tests/tools/test_egg.py` |
-| `app/tests/test_startup_bytecode.py` | `tests/tools/launcher/test_startup_bytecode.py` |
-| `app/tests/test_wheels.py` | `tests/tools/test_wheels.py` |
-| `app/tests/test_mvvm.py` | `tests/app/test_mvvm.py` |
-| `app/tests/test_mvvm_example.py` | `tests/app/test_mvvm_example.py` |
-| `app/tests/test_app_contract.py` | `tests/tools/test_app_contract.py` |
-| `app/tests/test_optimization_fixes_app.py` | `tests/app/test_optimization_fixes_app.py` |
-| `app/tests/test_e2e_local.py` | `tests/tools/test_e2e_local.py` |
-| `app/tests/test_audit_regressions.py` | `tests/tools/test_audit_regressions.py` |
-| `app/tests/test_app.py` | `tests/app/test_app.py` |
-| `app/tests/test_package.py` | `tests/tools/test_package.py` |
-| `app/tests/test_cache_leases.py` | `tests/tools/launcher/test_cache_leases.py` |
-| `app/tests/test_launcher_deployment.py` | `tests/tools/launcher/test_launcher_deployment.py` |
-| `app/tests/test_build_tool_compat.py` | `tests/tools/test_build_tool_compat.py` |
-| `app/tests/test_config.py` | `tests/tools/test_config.py` |
-| `app/tests/test_merged_build.py` | `tests/tools/test_merged_build.py` |
+| `tests/tools/test_cython_dependencies.py` | `tests/tools/test_cython_dependencies.py` |
+| `tests/tools/test_release.py` | `tests/tools/test_release.py` |
+| `tests/tools/test_verify.py` | `tests/tools/test_verify.py` |
+| `tests/tools/test_incremental_build.py` | `tests/tools/test_incremental_build.py` |
+| `tests/tools/test_trim.py` | `tests/tools/test_trim.py` |
+| `tests/app/test_qt_compat.py` | `tests/app/test_qt_compat.py` |
+| `tests/tools/test_cli_lock_help.py` | `tests/tools/test_cli_lock_help.py` |
+| `tests/tools/test_qt_prune.py` | `tests/tools/test_qt_prune.py` |
+| `tests/tools/test_doctor.py` | `tests/tools/test_doctor.py` |
+| `tests/tools/builder/test_memimporter_lifetime.py` | `tests/tools/builder/test_memimporter_lifetime.py` |
+| `tests/app/test_audit_regressions_app.py` | `tests/app/test_audit_regressions_app.py` |
+| `tests/tools/test_pbs.py` | `tests/tools/test_pbs.py` |
+| `tests/tools/test_optimization_fixes.py` | `tests/tools/test_optimization_fixes.py` |
+| `tests/app/test_async_lifecycle.py` | `tests/app/test_async_lifecycle.py` |
+| `tests/tools/test_manifest.py` | `tests/tools/test_manifest.py` |
+| `tests/tools/test_native_deployment.py` | `tests/tools/test_native_deployment.py` |
+| `tests/tools/test_egg.py` | `tests/tools/test_egg.py` |
+| `tests/tools/builder/test_startup_bytecode.py` | `tests/tools/builder/test_startup_bytecode.py` |
+| `tests/tools/test_wheels.py` | `tests/tools/test_wheels.py` |
+| `tests/app/test_mvvm.py` | `tests/app/test_mvvm.py` |
+| `tests/app/test_mvvm_example.py` | `tests/app/test_mvvm_example.py` |
+| `tests/tools/test_app_contract.py` | `tests/tools/test_app_contract.py` |
+| `tests/app/test_optimization_fixes_app.py` | `tests/app/test_optimization_fixes_app.py` |
+| `tests/tools/test_e2e_local.py` | `tests/tools/test_e2e_local.py` |
+| `tests/tools/test_audit_regressions.py` | `tests/tools/test_audit_regressions.py` |
+| `tests/app/test_app.py` | `tests/app/test_app.py` |
+| `tests/tools/test_package.py` | `tests/tools/test_package.py` |
+| `tests/tools/builder/test_cache_leases.py` | `tests/tools/builder/test_cache_leases.py` |
+| `tests/tools/builder/test_launcher_deployment.py` | `tests/tools/builder/test_launcher_deployment.py` |
+| `tests/tools/test_build_tool_compat.py` | `tests/tools/test_build_tool_compat.py` |
+| `tests/tools/test_config.py` | `tests/tools/test_config.py` |
+| `tests/tools/test_merged_build.py` | `tests/tools/test_merged_build.py` |
 
-新增 `tests/tools/test_test_layout.py` 与 `tests/tools/launcher/test_launcher_contract.py`；删除 `app/pytest.ini`。
+新增 `tests/tools/test_test_layout.py` 与 `tests/tools/builder/test_launcher_contract.py`；删除 `app/pytest.ini`。
 
 ## CTest/gtest 决定与用户问题
 

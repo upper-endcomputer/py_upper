@@ -212,7 +212,7 @@ inline bool open_egg(const std::vector<std::uint8_t>& raw,
         return true;
     }
 
-    error = "egg is not authenticated: rebuild it with this version of appbuild";
+    error = "egg is not authenticated: rebuild it with this version of builder";
     return false;
 }
 

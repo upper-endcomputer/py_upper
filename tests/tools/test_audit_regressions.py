@@ -12,9 +12,9 @@ from urllib.error import HTTPError
 
 import pytest
 
-from appbuild import net
-import appbuild.package as package
-from appbuild.runtime import safe_extract
+from builder import net
+import builder.package as package
+from builder.runtime import safe_extract
 
 
 

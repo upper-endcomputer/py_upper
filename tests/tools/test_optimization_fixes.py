@@ -7,8 +7,8 @@ import plistlib
 from pathlib import Path
 
 import pytest
-from appbuild import package, application_build
-from appbuild.config import TARGETS
+from builder import package, application_build
+from builder.config import TARGETS
 
 
 def test_declaration_change_invalidates_cython(tmp_path, monkeypatch):
@@ -47,7 +47,7 @@ def test_default_manifest_excludes_old_products(tmp_path, monkeypatch):
 
 def test_workspace_lock_rejects_second_writer(tmp_path):
     """验证同一工作区不能同时启动两个写入构建。"""
-    from appbuild.fs import workspace_lock
+    from builder.fs import workspace_lock
     with workspace_lock(tmp_path):
         with pytest.raises(RuntimeError, match='Another build'):
             with workspace_lock(tmp_path):
@@ -111,7 +111,7 @@ def test_native_header_content_invalidates_cache(tmp_path):
 
 def test_cache_pruning_preserves_live_entry(tmp_path):
     """验证缓存清理保留仍被进程租约使用的条目。"""
-    from appbuild import egg_loader as loader
+    from builder import egg_loader as loader
     cache = tmp_path / 'cache'
     cache.mkdir()
     for name in ('egg-old', 'egg-previous', 'egg-current'):
@@ -131,17 +131,17 @@ def test_cache_pruning_preserves_live_entry(tmp_path):
 
 def test_cache_namespace_isolates_applications(tmp_path, monkeypatch):
     """验证不同应用使用独立的运行时缓存命名空间。"""
-    from appbuild import egg_loader as loader
-    monkeypatch.setenv('APPBUILD_EGG_CACHE', str(tmp_path))
-    monkeypatch.setenv('APPBUILD_CACHE_NAMESPACE', 'a' * 32)
+    from builder import egg_loader as loader
+    monkeypatch.setenv('BUILDER_EGG_CACHE', str(tmp_path))
+    monkeypatch.setenv('BUILDER_CACHE_NAMESPACE', 'a' * 32)
     first = loader._cache_root()
-    monkeypatch.setenv('APPBUILD_CACHE_NAMESPACE', 'b' * 32)
+    monkeypatch.setenv('BUILDER_CACHE_NAMESPACE', 'b' * 32)
     assert loader._cache_root() != first
 
 
 def test_macos_build_info_stays_inside_contents(tmp_path):
     """验证 macOS 构建信息保存在应用包 Contents 内。"""
-    from appbuild.manifest import write_build_info
+    from builder.manifest import write_build_info
     write_build_info(tmp_path, TARGETS['macos-arm64'], {})
     assert (tmp_path / 'Contents/Resources/build-info.json').is_file()
     assert not (tmp_path / 'build-info.json').exists()

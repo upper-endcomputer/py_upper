@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from appbuild.fs import workspace_lock
+from builder.fs import workspace_lock
 
 
 def test_help_remains_available_while_build_is_locked():

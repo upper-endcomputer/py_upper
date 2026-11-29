@@ -10,7 +10,7 @@ import sys
 
 import pytest
 
-from appbuild import application_build as pb
+from builder import application_build as pb
 
 
 def test_external_include_changes_generated_code(tmp_path, monkeypatch):

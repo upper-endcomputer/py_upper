@@ -14,10 +14,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from appbuild import application_build, verify
-from appbuild.config import TARGETS
-from appbuild.egg import EggConfig, pack_egg
-from appbuild.toolchain import Toolchain
+from builder import application_build, verify
+from builder.config import TARGETS
+from builder.egg import EggConfig, pack_egg
+from builder.toolchain import Toolchain
 
 
 def _source(app_root: Path, relative: str) -> Path:
@@ -72,10 +72,10 @@ def test_entry_point_rewrite_is_unique_and_rejects_ambiguous_units(tmp_path, mon
     monkeypatch.setattr(application_build, "APP", app_root)
     text = "PyObject* PyInit_demo(void) { return 0; }\n"
 
-    renamed = application_build._renamed_translation_unit(text, "PyInit_appbuild_demo_abc", source)
+    renamed = application_build._renamed_translation_unit(text, "PyInit_builder_demo_abc", source)
 
     assert "PyInit_demo" not in renamed
-    assert "PyInit_appbuild_demo_abc" in renamed
+    assert "PyInit_builder_demo_abc" in renamed
     with pytest.raises(RuntimeError, match="no PyInit"):
         application_build._renamed_translation_unit("/* empty */\n", "PyInit_x", source)
     with pytest.raises(RuntimeError, match="more than one"):
@@ -109,7 +109,7 @@ def test_registration_table_names_every_module(tmp_path, monkeypatch):
         assert symbol + "(" in rewritten
         assert "PyInit_shared(" not in rewritten
     assert "PyImport_ExtendInittab" in text
-    assert "appbuild_register_modules" in text
+    assert "builder_register_modules" in text
 
 
 def test_windows_merged_setup_exports_the_registration_entry_point(tmp_path):
@@ -127,8 +127,8 @@ def test_windows_merged_setup_exports_the_registration_entry_point(tmp_path):
     )
 
     assert "def get_export_symbols(self, ext):" in script
-    assert "return ['appbuild_register_modules']" in script
-    assert "PyInit_appbuild" not in script
+    assert "return ['builder_register_modules']" in script
+    assert "PyInit_builder" not in script
 
 
 def test_merged_compile_links_every_translation_unit_once(tmp_path, monkeypatch):
@@ -162,7 +162,7 @@ def test_merged_compile_links_every_translation_unit_once(tmp_path, monkeypatch)
     second_run = application_build.compile_merged_unix_extensions(target, {"pkg": [first, second]}, generated)
 
     assert outputs == second_run
-    assert [path.name for path in outputs] == ["appbuild_pkg.cpython-313-x86_64-linux-gnu.so"]
+    assert [path.name for path in outputs] == ["builder_pkg.cpython-313-x86_64-linux-gnu.so"]
     assert len(commands) == 1
     cmd = commands[0]
     linked = [Path(token).name for token in cmd if token.endswith(".c")]
@@ -203,17 +203,17 @@ def test_merge_mode_cythonizes_only_leaves(tmp_path, monkeypatch, mode, group):
 @pytest.mark.skipif(shutil.which("c++") is None, reason="no C++ compiler")
 def test_native_egg_reader_matches_the_python_egg_format(tmp_path):
     """编译 C++ 读取探针，验证与 Python 归档格式互通且拒绝篡改。"""
-    from appbuild.egg_loader import open_egg
+    from builder.egg_loader import open_egg
 
     config = EggConfig()
-    relative = "appbuild_bundles/appbuild_pkg.so"
+    relative = "builder_bundles/builder_pkg.so"
     payload = b"\x7fELF" + bytes(range(256)) * 4
     site = tmp_path / "site"
     (site / "pkg").mkdir(parents=True)
     (site / "pkg" / "mod.py").write_text("VALUE = 1\n", encoding="utf-8")
     (site / relative).parent.mkdir(parents=True)
     (site / relative).write_bytes(payload)
-    egg = pack_egg(site, tmp_path / "appbuild.dat", ["pkg/mod.py", relative], config)
+    egg = pack_egg(site, tmp_path / "builder.dat", ["pkg/mod.py", relative], config)
 
     source = tmp_path / "probe.cpp"
     source.write_text(
@@ -223,7 +223,7 @@ def test_native_egg_reader_matches_the_python_egg_format(tmp_path):
         '    std::vector<pyupper::EggBundleFile> files;\n'
         '    auto egg = pyupper::read_egg(argv[1], argv[2]);\n'
         '    std::string error = egg.error;\n'
-        '    if (!egg.ok || !pyupper::read_bundles_from_payload(egg.payload, "appbuild_bundles/", files, error)) {\n'
+        '    if (!egg.ok || !pyupper::read_bundles_from_payload(egg.payload, "builder_bundles/", files, error)) {\n'
         '        std::cout << "ERROR " << error << "\\n";\n'
         '        return 1;\n'
         '    }\n'
@@ -266,7 +266,7 @@ def test_merged_layout_keeps_markers_and_reads_bundles_from_egg(tmp_path, monkey
     site = tmp_path / "site-packages"
     (site / "pkg").mkdir(parents=True)
     (site / "pkg" / "__init__.py").write_text("x = 1\n", encoding="utf-8")
-    relative = f"appbuild_bundles/appbuild_{group}.cp313-darwin.so"
+    relative = f"builder_bundles/builder_{group}.cp313-darwin.so"
     bundle = site / relative
     bundle.parent.mkdir(parents=True)
     bundle.write_bytes(b"bundle")
@@ -284,7 +284,7 @@ def test_merged_layout_keeps_markers_and_reads_bundles_from_egg(tmp_path, monkey
     assert all(ok for ok, _ in checks), checks
 
     config = EggConfig()
-    egg = pack_egg(site, tmp_path / "bundle" / "appbuild.dat", ["pkg/__init__.py", relative], config)
+    egg = pack_egg(site, tmp_path / "bundle" / "builder.dat", ["pkg/__init__.py", relative], config)
     (site / "pkg" / "__init__.py").unlink()
     bundle.unlink()
     bundle.parent.rmdir()
@@ -299,8 +299,8 @@ def test_launcher_registers_bundles_before_interpreter_initialization():
     """检查启动器先注册内建模块，再初始化解释器并移交归档。"""
     launcher = Path(__file__).parents[2] / "launcher" / "src" / "PyUpper.cpp"
     text = launcher.read_text(encoding="utf-8")
-    assert "appbuild_bundles" in text
-    assert "appbuild_register_modules" in text
+    assert "builder_bundles" in text
+    assert "builder_register_modules" in text
     native = text.index("load_module_bundles(site, egg_contents, runtime)")
     init = text.index("PyStatus status = init(&config)")
     handoff = text.index("publish_egg_payload(loaded.handle")

@@ -55,7 +55,7 @@ def test_declared_app_name_ignores_the_project_section(tmp_path, monkeypatch):
     project = tmp_path / "app" / "pyproject.toml"
     project.parent.mkdir(parents=True)
     project.write_text(
-        '[project]\nname = "not-the-app-name"\n\n[tool.appbuild.app]\nname = "Real App"  # inline comment\n',
+        '[project]\nname = "not-the-app-name"\n\n[tool.builder.app]\nname = "Real App"  # inline comment\n',
         encoding="utf-8",
     )
     module = project.parent / "src" / "utils" / "paths.py"
@@ -79,7 +79,7 @@ def test_gui_opens_a_window_headlessly(monkeypatch, capsys):
 
     from application import run_gui
 
-    monkeypatch.setenv("APPBUILD_HEADLESS", "1")
+    monkeypatch.setenv("BUILDER_HEADLESS", "1")
     monkeypatch.delenv("QT_QPA_PLATFORM", raising=False)
 
     assert run_gui() == 0
@@ -91,13 +91,13 @@ def test_source_name_uses_owned_template_without_local_config(tmp_path, monkeypa
     from utils import paths
 
     (tmp_path / "pyproject.toml.example").write_text(
-        '[tool.appbuild.app]\nname = "Copied App"\n', encoding="utf-8"
+        '[tool.builder.app]\nname = "Copied App"\n', encoding="utf-8"
     )
     monkeypatch.setattr(paths, "_project_root", lambda: tmp_path)
     monkeypatch.delenv(paths.APP_NAME_ENV, raising=False)
     assert paths.app_name() == "Copied App"
     (tmp_path / "pyproject.toml").write_text(
-        '[tool.appbuild.app]\nname = "Local App"\n', encoding="utf-8"
+        '[tool.builder.app]\nname = "Local App"\n', encoding="utf-8"
     )
     assert paths.app_name() == "Local App"
 
@@ -114,7 +114,7 @@ def test_application_runs_without_base_modules(tmp_path):
     shutil.copytree(source / "src", copied / "src", ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copyfile(source / "pyproject.toml.example", copied / "pyproject.toml.example")
     result = subprocess.run(
-        [sys.executable, "-c", "import sys; sys.path.insert(0, 'src'); from application import run_application; run_application(); assert not any(n.startswith('appbuild') for n in sys.modules)"],
+        [sys.executable, "-c", "import sys; sys.path.insert(0, 'src'); from application import run_application; run_application(); assert not any(n.startswith('builder') for n in sys.modules)"],
         cwd=copied, env=dict(os.environ, PYTHONPATH=""), capture_output=True, text=True,
     )
     assert result.returncode == 0, result.stderr

@@ -1,3 +1,5 @@
+迁移说明：本文中的标识与路径已按当前 builder 命名归一；历史命令原文以 423c357 提交版本为准，不把替换后的文本作为新的执行证据。当前实跑见 docs/TEST_LAYOUT_VERIFICATION.txt。
+
 # 应用层解耦：仓库身份核验与阻塞报告
 
 核验日期：2026-11-29。状态：触发用户安全阀，未进入代码迁移。
@@ -33,9 +35,9 @@
 
 1. imports 与组合根：`app/src/main.py` 导入 `application.main`；`application.py` 直接装配 AboutModel、GreetingService、MainViewModel、AboutWindow、MainWindow，并通过 MVVMQtApplication 管理生命周期。这是问候语/关于窗口示例，不是 Deva ChatViewModel 与 ShellBridge。
 2. QML 注册：在 app 与 docs 中检索 `qml_shell|ShellBridge|QTextDocument|QML OK|Deva|deva` 没有命中；跟踪文件无 QML/qrc。不能为此补写一个 QML OK 字符串来冒充验收。
-3. 配置：`application.py` 调用 `utils.paths.app_name()`，后者读取 `tool.appbuild.app`；实际 `app/pyproject.toml` 被忽略，模板 `app/pyproject.toml.example` 被跟踪。没有改动任何配置或依赖。
-4. 打包：`tools/appbuild/appdir.py` 已通过 `--app` / `APPBUILD_APP_DIR` 选择应用输入；`tools/appbuild/application_build.py` 处理编译；原生 `launcher/src/PyUpper.cpp` 承载归档与 CPython 启动。现有架构文档明确 app 是可替换示例输入，MVVM 不是打包器强制依赖。
-5. 测试耦合：`app/tests/conftest.py` 从 appbuild.config 导入 APP，再将 APP/src 加到 sys.path；`test_app.py` 直接导入 application.run_application，并访问 utils.paths；`test_mvvm_example.py` 通过 fake Qt 验证示例对象图与控件。它们不是可证明保留聊天、多语言、主题或 Git 页的移植测试。
+3. 配置：`application.py` 调用 `utils.paths.app_name()`，后者读取 `tool.builder.app`；实际 `app/pyproject.toml` 被忽略，模板 `app/pyproject.toml.example` 被跟踪。没有改动任何配置或依赖。
+4. 打包：`tools/builder/appdir.py` 已通过 `--app` / `BUILDER_APP_DIR` 选择应用输入；`tools/builder/application_build.py` 处理编译；原生 `launcher/src/PyUpper.cpp` 承载归档与 CPython 启动。现有架构文档明确 app 是可替换示例输入，MVVM 不是打包器强制依赖。
+5. 测试耦合：`tests/app/conftest.py` 从 builder.config 导入 APP，再将 APP/src 加到 sys.path；`test_app.py` 直接导入 application.run_application，并访问 utils.paths；`test_mvvm_example.py` 通过 fake Qt 验证示例对象图与控件。它们不是可证明保留聊天、多语言、主题或 Git 页的移植测试。
 
 ## 安全阀：两种方案与代价
 
@@ -47,7 +49,7 @@
 
 ### B：明确变更范围，处理当前模板的示例 app 与打包器边界
 
-当前仓库已有 `app/` 输入与 `tools/appbuild/`、`launcher/` 的分离。可以针对示例装配、测试导入与打包接口继续审计，但那是模板工程任务；当前没有需要收拢的 Deva QML、正文渲染与 Git 页。代价是放弃本次原定的 Deva 行为保留与 1579/9 基线验收，需要另定验收条件。未获用户选择前不实施。
+当前仓库已有 `app/` 输入与 `tools/builder/`、`launcher/` 的分离。可以针对示例装配、测试导入与打包接口继续审计，但那是模板工程任务；当前没有需要收拢的 Deva QML、正文渲染与 Git 页。代价是放弃本次原定的 Deva 行为保留与 1579/9 基线验收，需要另定验收条件。未获用户选择前不实施。
 
 ## 未执行项目及原因
 

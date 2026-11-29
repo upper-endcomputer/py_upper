@@ -36,7 +36,7 @@ int run_wide(int argc, wchar_t** argv) {
 
 }  // namespace
 
-#ifdef APPBUILD_CONSOLE
+#ifdef BUILDER_CONSOLE
 /** @brief 调试控制台入口；转交宽字符参数及退出码。 */
 int wmain(int argc, wchar_t** argv) { return run_wide(argc, argv); }
 #else

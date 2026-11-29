@@ -1,461 +1,461 @@
-app/tests/test_merged_build.py:14:from appbuild import application_build, verify
-app/tests/test_merged_build.py:15:from appbuild.config import TARGETS
-app/tests/test_merged_build.py:16:from appbuild.egg import EggConfig, pack_egg
-app/tests/test_merged_build.py:17:from appbuild.toolchain import Toolchain
-app/tests/test_merged_build.py:72:    renamed = application_build._renamed_translation_unit(text, "PyInit_appbuild_demo_abc", source)
-app/tests/test_merged_build.py:75:    assert "PyInit_appbuild_demo_abc" in renamed
-app/tests/test_merged_build.py:109:    assert "appbuild_register_modules" in text
-app/tests/test_merged_build.py:127:    assert "return ['appbuild_register_modules']" in script
-app/tests/test_merged_build.py:128:    assert "PyInit_appbuild" not in script
-app/tests/test_merged_build.py:162:    assert [path.name for path in outputs] == ["appbuild_pkg.cpython-313-x86_64-linux-gnu.so"]
-app/tests/test_merged_build.py:203:    from appbuild.egg_loader import open_egg
-app/tests/test_merged_build.py:206:    relative = "appbuild_bundles/appbuild_pkg.so"
-app/tests/test_merged_build.py:213:    egg = pack_egg(site, tmp_path / "appbuild.dat", ["pkg/mod.py", relative], config)
-app/tests/test_merged_build.py:223:        '    if (!egg.ok || !pyupper::read_bundles_from_payload(egg.payload, "appbuild_bundles/", files, error)) {\n'
+app/tests/test_merged_build.py:14:from builder import application_build, verify
+app/tests/test_merged_build.py:15:from builder.config import TARGETS
+app/tests/test_merged_build.py:16:from builder.egg import EggConfig, pack_egg
+app/tests/test_merged_build.py:17:from builder.toolchain import Toolchain
+app/tests/test_merged_build.py:72:    renamed = application_build._renamed_translation_unit(text, "PyInit_builder_demo_abc", source)
+app/tests/test_merged_build.py:75:    assert "PyInit_builder_demo_abc" in renamed
+app/tests/test_merged_build.py:109:    assert "builder_register_modules" in text
+app/tests/test_merged_build.py:127:    assert "return ['builder_register_modules']" in script
+app/tests/test_merged_build.py:128:    assert "PyInit_builder" not in script
+app/tests/test_merged_build.py:162:    assert [path.name for path in outputs] == ["builder_pkg.cpython-313-x86_64-linux-gnu.so"]
+app/tests/test_merged_build.py:203:    from builder.egg_loader import open_egg
+app/tests/test_merged_build.py:206:    relative = "builder_bundles/builder_pkg.so"
+app/tests/test_merged_build.py:213:    egg = pack_egg(site, tmp_path / "builder.dat", ["pkg/mod.py", relative], config)
+app/tests/test_merged_build.py:223:        '    if (!egg.ok || !pyupper::read_bundles_from_payload(egg.payload, "builder_bundles/", files, error)) {\n'
 app/tests/test_merged_build.py:236:    include = Path(__file__).parents[2] / "launcher" / "src"
-app/tests/test_merged_build.py:266:    relative = f"appbuild_bundles/appbuild_{group}.cp313-darwin.so"
-app/tests/test_merged_build.py:284:    egg = pack_egg(site, tmp_path / "bundle" / "appbuild.dat", ["pkg/__init__.py", relative], config)
+app/tests/test_merged_build.py:266:    relative = f"builder_bundles/builder_{group}.cp313-darwin.so"
+app/tests/test_merged_build.py:284:    egg = pack_egg(site, tmp_path / "bundle" / "builder.dat", ["pkg/__init__.py", relative], config)
 app/tests/test_merged_build.py:297:    launcher = Path(__file__).parents[2] / "launcher" / "src" / "PyUpper.cpp"
-app/tests/test_merged_build.py:299:    assert "appbuild_bundles" in text
-app/tests/test_merged_build.py:300:    assert "appbuild_register_modules" in text
-app/tests/test_config.py:8:from appbuild.config import TARGETS, runtime_spec
-app/tests/test_config.py:18:    from appbuild.config import require_local_python
-app/tests/test_config.py:32:    from appbuild.config import load_app_config, project_version, user_agent
-app/tests/test_config.py:34:    assert user_agent() == f"appbuild/{project_version()}"
-app/tests/test_config.py:39:    import appbuild.config as config
-app/tests/test_config.py:42:        "tool": {"appbuild": {"app": {"name": "Demo Tool", "identifier": "com.example.demo"}}},
-app/tests/test_config.py:50:    from appbuild.config import TARGETS, target_extension_suffix
-app/tests/test_config.py:62:    from appbuild import config
-app/tests/test_config.py:71:    from appbuild import config
-app/tests/test_config.py:79:    from appbuild.toolchain import windows_import_library
-app/tests/test_build_tool_compat.py:17:    from appbuild.compat import tomllib
-app/tests/test_build_tool_compat.py:18:    from appbuild.config import validate_build_python_version
-app/tests/test_build_tool_compat.py:21:    data = tomllib.loads('[tool.appbuild]\nentry = "main.py"\n')
-app/tests/test_build_tool_compat.py:22:    assert data["tool"]["appbuild"]["entry"] == "main.py"
-app/tests/test_build_tool_compat.py:39:    import appbuild
-app/tests/test_build_tool_compat.py:41:    names = sorted(module.name for module in pkgutil.walk_packages(appbuild.__path__, appbuild.__name__ + "."))
-app/tests/test_build_tool_compat.py:42:    assert "appbuild.application_build" in names and "appbuild.pbs" in names
+app/tests/test_merged_build.py:299:    assert "builder_bundles" in text
+app/tests/test_merged_build.py:300:    assert "builder_register_modules" in text
+app/tests/test_config.py:8:from builder.config import TARGETS, runtime_spec
+app/tests/test_config.py:18:    from builder.config import require_local_python
+app/tests/test_config.py:32:    from builder.config import load_app_config, project_version, user_agent
+app/tests/test_config.py:34:    assert user_agent() == f"builder/{project_version()}"
+app/tests/test_config.py:39:    import builder.config as config
+app/tests/test_config.py:42:        "tool": {"builder": {"app": {"name": "Demo Tool", "identifier": "com.example.demo"}}},
+app/tests/test_config.py:50:    from builder.config import TARGETS, target_extension_suffix
+app/tests/test_config.py:62:    from builder import config
+app/tests/test_config.py:71:    from builder import config
+app/tests/test_config.py:79:    from builder.toolchain import windows_import_library
+app/tests/test_build_tool_compat.py:17:    from builder.compat import tomllib
+app/tests/test_build_tool_compat.py:18:    from builder.config import validate_build_python_version
+app/tests/test_build_tool_compat.py:21:    data = tomllib.loads('[tool.builder]\nentry = "main.py"\n')
+app/tests/test_build_tool_compat.py:22:    assert data["tool"]["builder"]["entry"] == "main.py"
+app/tests/test_build_tool_compat.py:39:    import builder
+app/tests/test_build_tool_compat.py:41:    names = sorted(module.name for module in pkgutil.walk_packages(builder.__path__, builder.__name__ + "."))
+app/tests/test_build_tool_compat.py:42:    assert "builder.application_build" in names and "builder.pbs" in names
 app/tests/test_build_tool_compat.py:83:    missing ``from __future__ import annotations`` in ``app/tests/conftest.py``
 app/tests/test_build_tool_compat.py:89:    root = Path(__file__).resolve().parents[2]
-app/tests/test_build_tool_compat.py:90:    from appbuild.config import APP
-app/tests/test_build_tool_compat.py:110:    from appbuild.toolchain import VC_HOST_COMPONENT, VCVARSALL_HOST_TARGET
-app/tests/test_build_tool_compat.py:127:    from appbuild import toolchain
-app/tests/test_build_tool_compat.py:152:    from appbuild import toolchain
-app/tests/test_build_tool_compat.py:184:    from appbuild import toolchain
+app/tests/test_build_tool_compat.py:90:    from builder.config import APP
+app/tests/test_build_tool_compat.py:110:    from builder.toolchain import VC_HOST_COMPONENT, VCVARSALL_HOST_TARGET
+app/tests/test_build_tool_compat.py:127:    from builder import toolchain
+app/tests/test_build_tool_compat.py:152:    from builder import toolchain
+app/tests/test_build_tool_compat.py:184:    from builder import toolchain
 app/tests/test_build_tool_compat.py:192:def test_tracked_pyproject_template_is_complete():
-app/tests/test_build_tool_compat.py:198:    from appbuild.compat import tomllib
-app/tests/test_build_tool_compat.py:199:    from appbuild.config import APP_CONFIG_EXAMPLE
-app/tests/test_build_tool_compat.py:208:    tool = data["tool"]["appbuild"]
-app/tests/test_build_tool_compat.py:229:    from appbuild.compat import tomllib
-app/tests/test_build_tool_compat.py:230:    from appbuild.config import APP_CONFIG_EXAMPLE
-app/tests/test_build_tool_compat.py:233:    exclude = data["tool"]["appbuild"]["native"]["exclude"]
-app/tests/test_build_tool_compat.py:255:    from appbuild.compat import tomllib
-app/tests/test_build_tool_compat.py:256:    from appbuild.config import APP_CONFIG_EXAMPLE
-app/tests/test_build_tool_compat.py:259:    exclude = data["tool"]["appbuild"]["native"]["exclude"]
+app/tests/test_build_tool_compat.py:198:    from builder.compat import tomllib
+app/tests/test_build_tool_compat.py:199:    from builder.config import APP_CONFIG_EXAMPLE
+app/tests/test_build_tool_compat.py:208:    tool = data["tool"]["builder"]
+app/tests/test_build_tool_compat.py:229:    from builder.compat import tomllib
+app/tests/test_build_tool_compat.py:230:    from builder.config import APP_CONFIG_EXAMPLE
+app/tests/test_build_tool_compat.py:233:    exclude = data["tool"]["builder"]["native"]["exclude"]
+app/tests/test_build_tool_compat.py:255:    from builder.compat import tomllib
+app/tests/test_build_tool_compat.py:256:    from builder.config import APP_CONFIG_EXAMPLE
+app/tests/test_build_tool_compat.py:259:    exclude = data["tool"]["builder"]["native"]["exclude"]
 app/tests/test_build_tool_compat.py:268:    root = Path(__file__).parents[2]
 app/tests/test_build_tool_compat.py:270:    assert "app/pyproject.toml" in entries
 app/tests/test_build_tool_compat.py:271:    assert "app/pyproject.toml.example" not in entries
 app/tests/test_build_tool_compat.py:274:VALIDATION_WORKFLOW = Path(__file__).parents[2] / ".github" / "workflows" / "validate.yml"
 app/tests/test_build_tool_compat.py:275:VSCODE_SETTINGS = Path(__file__).parents[2] / ".vscode" / "settings.json"
-app/tests/test_build_tool_compat.py:389:    from appbuild import config
+app/tests/test_build_tool_compat.py:389:    from builder import config
 app/tests/test_build_tool_compat.py:391:    monkeypatch.setattr(config, "APP_CONFIG", tmp_path / "pyproject.toml")
 app/tests/test_build_tool_compat.py:392:    monkeypatch.setattr(config, "APP_CONFIG_EXAMPLE", tmp_path / "pyproject.toml.example")
 app/tests/test_build_tool_compat.py:396:        assert "pyproject.toml.example" in str(exc)
-app/tests/test_build_tool_compat.py:410:    from appbuild import config
+app/tests/test_build_tool_compat.py:410:    from builder import config
 app/tests/test_build_tool_compat.py:416:    monkeypatch.setattr(config, "APP_CONFIG", tmp_path / "pyproject.toml")
 app/tests/test_build_tool_compat.py:417:    monkeypatch.setattr(config, "APP_CONFIG_EXAMPLE", tmp_path / "pyproject.toml.example")
 app/tests/test_build_tool_compat.py:421:    assert "pyproject.toml.example" in str(excinfo.value)
 app/tests/test_build_tool_compat.py:429:    (app / "pyproject.toml").write_text(
-app/tests/test_build_tool_compat.py:435:[tool.appbuild]
-app/tests/test_build_tool_compat.py:438:[tool.appbuild.app]
-app/tests/test_build_tool_compat.py:441:[tool.appbuild.runtime]
-app/tests/test_build_tool_compat.py:452:    A fork can point at its app without editing any appbuild module."""
-app/tests/test_build_tool_compat.py:456:        "from appbuild.config import APP, APP_CONFIG, app_name, entry_module; "
+app/tests/test_build_tool_compat.py:435:[tool.builder]
+app/tests/test_build_tool_compat.py:438:[tool.builder.app]
+app/tests/test_build_tool_compat.py:441:[tool.builder.runtime]
+app/tests/test_build_tool_compat.py:452:    A fork can point at its app without editing any builder module."""
+app/tests/test_build_tool_compat.py:456:        "from builder.config import APP, APP_CONFIG, app_name, entry_module; "
 app/tests/test_build_tool_compat.py:463:        cwd=Path(__file__).parents[2],
 app/tests/test_build_tool_compat.py:471:    assert lines[1] == str((app / "pyproject.toml").resolve())
-app/tests/test_build_tool_compat.py:477:    from appbuild import appdir
+app/tests/test_build_tool_compat.py:477:    from builder import appdir
 app/tests/test_build_tool_compat.py:499:    Copying tools/ into an app repository should not require an app/ folder."""
-app/tests/test_build_tool_compat.py:500:    from appbuild import config
+app/tests/test_build_tool_compat.py:500:    from builder import config
 app/tests/test_build_tool_compat.py:502:    (tmp_path / "pyproject.toml").write_text(
-app/tests/test_build_tool_compat.py:503:        "[tool.appbuild]\nentry = \"main.py\"\n", encoding="utf-8"
+app/tests/test_build_tool_compat.py:503:        "[tool.builder]\nentry = \"main.py\"\n", encoding="utf-8"
 app/tests/test_build_tool_compat.py:505:    monkeypatch.setattr(config, "ROOT", tmp_path)
 app/tests/test_build_tool_compat.py:511:    root = Path(__file__).parents[2]
 app/tests/test_build_tool_compat.py:513:        [sys.executable, "tools/build.py", "--help"],
 app/tests/test_build_tool_compat.py:527:        [sys.executable, "tools/build.py", "--app", str(app), "--doctor"],
 app/tests/test_build_tool_compat.py:528:        cwd=Path(__file__).parents[2],
-app/tests/test_build_tool_compat.py:537:    from appbuild import config
-app/tests/test_build_tool_compat.py:538:    from appbuild.config import TARGETS
+app/tests/test_build_tool_compat.py:537:    from builder import config
+app/tests/test_build_tool_compat.py:538:    from builder.config import TARGETS
 app/tests/test_build_tool_compat.py:547:    # instead of duplicating whatever app/pyproject.toml currently declares.
-app/tests/test_build_tool_compat.py:558:    from appbuild import config
-app/tests/test_build_tool_compat.py:581:    from appbuild.config import TARGETS, target_extension_suffix
-app/tests/test_build_tool_compat.py:604:    from appbuild.config import APP
-app/tests/test_build_tool_compat.py:605:    from appbuild.application_build import module_name, windows_setup_script
-app/tests/test_build_tool_compat.py:636:    from appbuild.application_build import APP, extension_name, module_name, selected_sources
-app/tests/test_build_tool_compat.py:654:    from appbuild import application_build
-app/tests/test_build_tool_compat.py:671:    from appbuild import config
-app/tests/test_build_tool_compat.py:690:    from appbuild import wheels
-app/tests/test_build_tool_compat.py:691:    from appbuild.config import TARGETS
-app/tests/test_build_tool_compat.py:708:    from appbuild import wheels
-app/tests/test_build_tool_compat.py:709:    from appbuild.config import TARGETS
-app/tests/test_build_tool_compat.py:723:    from appbuild.application_build import _supported_cython
-app/tests/test_build_tool_compat.py:732:    from appbuild import application_build
-app/tests/test_build_tool_compat.py:756:    from appbuild import application_build
-app/tests/test_build_tool_compat.py:777:    from appbuild import application_build
-app/tests/test_build_tool_compat.py:809:    from appbuild import fs
-app/tests/test_build_tool_compat.py:834:    from appbuild import fs
-app/tests/test_build_tool_compat.py:856:    from appbuild.fs import copy_file_contents, copy_tree_contents
-app/tests/test_build_tool_compat.py:875:    from appbuild.fs import copy_optional_tree, copy_tree_contents
+app/tests/test_build_tool_compat.py:558:    from builder import config
+app/tests/test_build_tool_compat.py:581:    from builder.config import TARGETS, target_extension_suffix
+app/tests/test_build_tool_compat.py:604:    from builder.config import APP
+app/tests/test_build_tool_compat.py:605:    from builder.application_build import module_name, windows_setup_script
+app/tests/test_build_tool_compat.py:636:    from builder.application_build import APP, extension_name, module_name, selected_sources
+app/tests/test_build_tool_compat.py:654:    from builder import application_build
+app/tests/test_build_tool_compat.py:671:    from builder import config
+app/tests/test_build_tool_compat.py:690:    from builder import wheels
+app/tests/test_build_tool_compat.py:691:    from builder.config import TARGETS
+app/tests/test_build_tool_compat.py:708:    from builder import wheels
+app/tests/test_build_tool_compat.py:709:    from builder.config import TARGETS
+app/tests/test_build_tool_compat.py:723:    from builder.application_build import _supported_cython
+app/tests/test_build_tool_compat.py:732:    from builder import application_build
+app/tests/test_build_tool_compat.py:756:    from builder import application_build
+app/tests/test_build_tool_compat.py:777:    from builder import application_build
+app/tests/test_build_tool_compat.py:809:    from builder import fs
+app/tests/test_build_tool_compat.py:834:    from builder import fs
+app/tests/test_build_tool_compat.py:856:    from builder.fs import copy_file_contents, copy_tree_contents
+app/tests/test_build_tool_compat.py:875:    from builder.fs import copy_optional_tree, copy_tree_contents
 app/tests/test_build_tool_compat.py:899:    launcher = Path(__file__).parents[2] / "launcher" / "src" / "PyUpper.cpp"
-app/tests/test_build_tool_compat.py:913:    assert "_appbuild_static.int" in text
-app/tests/test_build_tool_compat.py:932:    assert "appbuild_embedded::kEntry" in text
-app/tests/test_build_tool_compat.py:933:    assert "appbuild_embedded::kSmoke" in text
-app/tests/test_build_tool_compat.py:941:    assert 'globals().pop("_appbuild_opened_egg")' in text
+app/tests/test_build_tool_compat.py:913:    assert "_builder_static.int" in text
+app/tests/test_build_tool_compat.py:932:    assert "builder_embedded::kEntry" in text
+app/tests/test_build_tool_compat.py:933:    assert "builder_embedded::kSmoke" in text
+app/tests/test_build_tool_compat.py:941:    assert 'globals().pop("_builder_opened_egg")' in text
 app/tests/test_build_tool_compat.py:946:    cmake = (launcher.parents[1] / "CMakeLists.txt").read_text(encoding="utf-8")
-app/tests/test_build_tool_compat.py:957:    If the launcher trusted an untagged archive, replacing bundle/appbuild.dat
+app/tests/test_build_tool_compat.py:957:    If the launcher trusted an untagged archive, replacing bundle/builder.dat
 app/tests/test_build_tool_compat.py:961:    headers = Path(__file__).parents[2] / "launcher" / "src"
-app/tests/test_build_tool_compat.py:986:    from appbuild.package import masked_key_arrays
+app/tests/test_build_tool_compat.py:986:    from builder.package import masked_key_arrays
 app/tests/test_build_tool_compat.py:1011:    cmake = (Path(__file__).parents[2] / "launcher" / "CMakeLists.txt").read_text(encoding="utf-8")
 app/tests/test_build_tool_compat.py:1026:    launcher = Path(__file__).parents[2] / "launcher" / "src" / "PyUpper.cpp"
-app/tests/test_build_tool_compat.py:1042:    from appbuild import package
-app/tests/test_build_tool_compat.py:1043:    from appbuild.config import TARGETS, app_name
-app/tests/test_build_tool_compat.py:1066:    embedded = tmp_path / "launcher" / "macos-arm64" / "appbuild_embedded.cpp"
-app/tests/test_build_tool_compat.py:1082:    from appbuild import package
-app/tests/test_build_tool_compat.py:1083:    from appbuild.config import TARGETS
-app/tests/test_build_tool_compat.py:1084:    from appbuild.package import CMAKE_WINDOWS_PROCESSOR
-app/tests/test_build_tool_compat.py:1130:    from appbuild import package
-app/tests/test_build_tool_compat.py:1131:    from appbuild.config import TARGETS
+app/tests/test_build_tool_compat.py:1042:    from builder import package
+app/tests/test_build_tool_compat.py:1043:    from builder.config import TARGETS, app_name
+app/tests/test_build_tool_compat.py:1066:    embedded = tmp_path / "launcher" / "macos-arm64" / "builder_embedded.cpp"
+app/tests/test_build_tool_compat.py:1082:    from builder import package
+app/tests/test_build_tool_compat.py:1083:    from builder.config import TARGETS
+app/tests/test_build_tool_compat.py:1084:    from builder.package import CMAKE_WINDOWS_PROCESSOR
+app/tests/test_build_tool_compat.py:1130:    from builder import package
+app/tests/test_build_tool_compat.py:1131:    from builder.config import TARGETS
 app/tests/test_build_tool_compat.py:1173:    cmake = (Path(__file__).parents[2] / "launcher" / "CMakeLists.txt").read_text(encoding="utf-8")
-app/tests/test_build_tool_compat.py:1188:    program under ``_appbuild_static.int``, and the smoke program: two copies of
-app/tests/test_build_tool_compat.py:1192:    from appbuild.config import TARGETS, entry_module, entry_source
-app/tests/test_build_tool_compat.py:1193:    from appbuild.package import (
-app/tests/test_build_tool_compat.py:1203:    assert "namespace appbuild_embedded" in text
-app/tests/test_build_tool_compat.py:1225:    from appbuild.package import RAW_STRING_DELIMITER, _embedded_literal
-app/tests/test_build_tool_compat.py:1239:    from appbuild.config import app_name, project_version
-app/tests/test_build_tool_compat.py:1240:    from appbuild.package import _windows_version_resource
-app/tests/test_build_tool_compat.py:1262:    from appbuild.config import TARGETS
-app/tests/test_build_tool_compat.py:1263:    from appbuild.native import bundle
-app/tests/test_build_tool_compat.py:1264:    from appbuild.native.inspect import BinaryInfo
-app/tests/test_build_tool_compat.py:1312:    from appbuild.native import bundle
-app/tests/test_build_tool_compat.py:1313:    from appbuild.native.inspect import BinaryInfo
-app/tests/test_build_tool_compat.py:1359:    from appbuild.native import bundle
-app/tests/test_build_tool_compat.py:1360:    from appbuild.native.inspect import BinaryInfo
-app/tests/test_build_tool_compat.py:1378:    from appbuild.config import TARGETS
-app/tests/test_build_tool_compat.py:1379:    from appbuild.native import bundle, deps
-app/tests/test_build_tool_compat.py:1380:    from appbuild.native.inspect import BinaryInfo
-app/tests/test_build_tool_compat.py:1437:    from appbuild.native import deps
-app/tests/test_build_tool_compat.py:1449:    from appbuild.native.deps import DependencyResolver
-app/tests/test_build_tool_compat.py:1461:    from appbuild.native import deps
-app/tests/test_build_tool_compat.py:1477:    from appbuild.config import TARGETS
-app/tests/test_build_tool_compat.py:1478:    from appbuild.native.inspect import inspect, verify_arch
-app/tests/test_build_tool_compat.py:1522:    from appbuild.native.inspect import PE_SUBSYSTEM, PE_SUBSYSTEM_CONSOLE, PE_SUBSYSTEM_GUI, inspect
-app/tests/test_build_tool_compat.py:1546:    from appbuild.native.inspect import PE_SUBSYSTEM_CONSOLE, PE_SUBSYSTEM_GUI
-app/tests/test_build_tool_compat.py:1547:    from appbuild.verify import _launcher_subsystem_check
-app/tests/test_build_tool_compat.py:1577:    from appbuild.config import TARGETS
-app/tests/test_build_tool_compat.py:1578:    from appbuild.native.inspect import inspect, verify_arch
-app/tests/test_build_tool_compat.py:1600:    from appbuild.config import TARGETS
-app/tests/test_build_tool_compat.py:1601:    from appbuild.native.inspect import inspect, verify_arch
-app/tests/test_build_tool_compat.py:1619:    from appbuild.config import TARGETS
-app/tests/test_build_tool_compat.py:1620:    from appbuild.native.inspect import verify_arch
-app/tests/test_build_tool_compat.py:1628:    assert "[tool.appbuild.native].exclude" in message
-app/tests/test_build_tool_compat.py:1633:    from appbuild import net
-app/tests/test_build_tool_compat.py:1677:    from appbuild import net
-app/tests/test_build_tool_compat.py:1701:    from appbuild.config import RuntimeSpec, TARGETS
-app/tests/test_build_tool_compat.py:1702:    from appbuild.manifest import build_manifest, validate_manifest, write_manifest
-app/tests/test_build_tool_compat.py:1727:    from appbuild.config import load_app_config, project_version, user_agent
-app/tests/test_build_tool_compat.py:1731:    assert user_agent() == f"appbuild/{configured}"
-app/tests/test_build_tool_compat.py:1736:    from appbuild.config import load_app_config, python_version, require_local_python
+app/tests/test_build_tool_compat.py:1188:    program under ``_builder_static.int``, and the smoke program: two copies of
+app/tests/test_build_tool_compat.py:1192:    from builder.config import TARGETS, entry_module, entry_source
+app/tests/test_build_tool_compat.py:1193:    from builder.package import (
+app/tests/test_build_tool_compat.py:1203:    assert "namespace builder_embedded" in text
+app/tests/test_build_tool_compat.py:1225:    from builder.package import RAW_STRING_DELIMITER, _embedded_literal
+app/tests/test_build_tool_compat.py:1239:    from builder.config import app_name, project_version
+app/tests/test_build_tool_compat.py:1240:    from builder.package import _windows_version_resource
+app/tests/test_build_tool_compat.py:1262:    from builder.config import TARGETS
+app/tests/test_build_tool_compat.py:1263:    from builder.native import bundle
+app/tests/test_build_tool_compat.py:1264:    from builder.native.inspect import BinaryInfo
+app/tests/test_build_tool_compat.py:1312:    from builder.native import bundle
+app/tests/test_build_tool_compat.py:1313:    from builder.native.inspect import BinaryInfo
+app/tests/test_build_tool_compat.py:1359:    from builder.native import bundle
+app/tests/test_build_tool_compat.py:1360:    from builder.native.inspect import BinaryInfo
+app/tests/test_build_tool_compat.py:1378:    from builder.config import TARGETS
+app/tests/test_build_tool_compat.py:1379:    from builder.native import bundle, deps
+app/tests/test_build_tool_compat.py:1380:    from builder.native.inspect import BinaryInfo
+app/tests/test_build_tool_compat.py:1437:    from builder.native import deps
+app/tests/test_build_tool_compat.py:1449:    from builder.native.deps import DependencyResolver
+app/tests/test_build_tool_compat.py:1461:    from builder.native import deps
+app/tests/test_build_tool_compat.py:1477:    from builder.config import TARGETS
+app/tests/test_build_tool_compat.py:1478:    from builder.native.inspect import inspect, verify_arch
+app/tests/test_build_tool_compat.py:1522:    from builder.native.inspect import PE_SUBSYSTEM, PE_SUBSYSTEM_CONSOLE, PE_SUBSYSTEM_GUI, inspect
+app/tests/test_build_tool_compat.py:1546:    from builder.native.inspect import PE_SUBSYSTEM_CONSOLE, PE_SUBSYSTEM_GUI
+app/tests/test_build_tool_compat.py:1547:    from builder.verify import _launcher_subsystem_check
+app/tests/test_build_tool_compat.py:1577:    from builder.config import TARGETS
+app/tests/test_build_tool_compat.py:1578:    from builder.native.inspect import inspect, verify_arch
+app/tests/test_build_tool_compat.py:1600:    from builder.config import TARGETS
+app/tests/test_build_tool_compat.py:1601:    from builder.native.inspect import inspect, verify_arch
+app/tests/test_build_tool_compat.py:1619:    from builder.config import TARGETS
+app/tests/test_build_tool_compat.py:1620:    from builder.native.inspect import verify_arch
+app/tests/test_build_tool_compat.py:1628:    assert "[tool.builder.native].exclude" in message
+app/tests/test_build_tool_compat.py:1633:    from builder import net
+app/tests/test_build_tool_compat.py:1677:    from builder import net
+app/tests/test_build_tool_compat.py:1701:    from builder.config import RuntimeSpec, TARGETS
+app/tests/test_build_tool_compat.py:1702:    from builder.manifest import build_manifest, validate_manifest, write_manifest
+app/tests/test_build_tool_compat.py:1727:    from builder.config import load_app_config, project_version, user_agent
+app/tests/test_build_tool_compat.py:1731:    assert user_agent() == f"builder/{configured}"
+app/tests/test_build_tool_compat.py:1736:    from builder.config import load_app_config, python_version, require_local_python
 app/tests/test_build_tool_compat.py:1741:    # app/pyproject.toml; the development Python is discovered separately.
-app/tests/test_build_tool_compat.py:1743:    configured = load_app_config()["tool"]["appbuild"]["runtime"]["python"]
-app/tests/test_build_tool_compat.py:1749:    from appbuild import verify as smoke
-app/tests/test_build_tool_compat.py:1750:    from appbuild.config import TARGETS
-app/tests/test_build_tool_compat.py:1783:    from appbuild import application_build
-app/tests/test_build_tool_compat.py:1784:    from appbuild.config import TARGETS
-app/tests/test_build_tool_compat.py:1785:    from appbuild.toolchain import Toolchain
-app/tests/test_build_tool_compat.py:1865:    from appbuild import application_build
-app/tests/test_build_tool_compat.py:1866:    from appbuild.config import TARGETS
-app/tests/test_build_tool_compat.py:1867:    from appbuild.toolchain import windows_gnu_cpython_defines
-app/tests/test_build_tool_compat.py:1937:    from appbuild import config, runtime
+app/tests/test_build_tool_compat.py:1743:    configured = load_app_config()["tool"]["builder"]["runtime"]["python"]
+app/tests/test_build_tool_compat.py:1749:    from builder import verify as smoke
+app/tests/test_build_tool_compat.py:1750:    from builder.config import TARGETS
+app/tests/test_build_tool_compat.py:1783:    from builder import application_build
+app/tests/test_build_tool_compat.py:1784:    from builder.config import TARGETS
+app/tests/test_build_tool_compat.py:1785:    from builder.toolchain import Toolchain
+app/tests/test_build_tool_compat.py:1865:    from builder import application_build
+app/tests/test_build_tool_compat.py:1866:    from builder.config import TARGETS
+app/tests/test_build_tool_compat.py:1867:    from builder.toolchain import windows_gnu_cpython_defines
+app/tests/test_build_tool_compat.py:1937:    from builder import config, runtime
 app/tests/test_build_tool_compat.py:1985:    launcher = Path(__file__).parents[2] / "launcher" / "src" / "PyUpper.cpp"
-app/tests/test_build_tool_compat.py:2087:        "from appbuild.verify import run_packaged_launcher\n"
+app/tests/test_build_tool_compat.py:2087:        "from builder.verify import run_packaged_launcher\n"
 app/tests/test_build_tool_compat.py:2090:        tools=str(Path(__file__).parents[2] / "tools"),
-app/tests/test_build_tool_compat.py:2111:    from appbuild import application_build
-app/tests/test_build_tool_compat.py:2112:    from appbuild.config import TARGETS
-app/tests/test_build_tool_compat.py:2113:    from appbuild.toolchain import Toolchain
-app/tests/test_build_tool_compat.py:2150:    from appbuild import verify
-app/tests/test_build_tool_compat.py:2151:    from appbuild.config import TARGETS
-app/tests/test_build_tool_compat.py:2152:    from appbuild.native.inspect import BinaryInfo
-app/tests/test_build_tool_compat.py:2154:    from appbuild.config import entry_source
+app/tests/test_build_tool_compat.py:2111:    from builder import application_build
+app/tests/test_build_tool_compat.py:2112:    from builder.config import TARGETS
+app/tests/test_build_tool_compat.py:2113:    from builder.toolchain import Toolchain
+app/tests/test_build_tool_compat.py:2150:    from builder import verify
+app/tests/test_build_tool_compat.py:2151:    from builder.config import TARGETS
+app/tests/test_build_tool_compat.py:2152:    from builder.native.inspect import BinaryInfo
+app/tests/test_build_tool_compat.py:2154:    from builder.config import entry_source
 app/tests/test_build_tool_compat.py:2181:    # whatever `app/pyproject.toml` currently says.
-app/tests/test_build_tool_compat.py:2203:    import appbuild.input_lock as lock
-app/tests/test_build_tool_compat.py:2204:    from appbuild.config import TARGETS
-app/tests/test_build_tool_compat.py:2206:    lock_path = tmp_path / "appbuild.lock.json"
-app/tests/test_build_tool_compat.py:2216:    first = {"format": 5, "project": "appbuild", "python": "3.13.5", "runtime_provider": "local", "targets": {"linux-x86_64": {"sentinel": True}}}
-app/tests/test_build_tool_compat.py:2226:    from appbuild import runtime as runtime_optimize
-app/tests/test_build_tool_compat.py:2241:    from appbuild.native import bundle
-app/tests/test_build_tool_compat.py:2248:    from appbuild.native import bundle
-app/tests/test_build_tool_compat.py:2255:    source = Path(__file__).parents[2] / "tools" / "appbuild" / "native" / "bundle.py"
-app/tests/test_build_tool_compat.py:2262:    import appbuild.native.deps as deps
-app/tests/test_build_tool_compat.py:2263:    from appbuild.config import TARGETS
-app/tests/test_build_tool_compat.py:2282:    import appbuild.native.deps as deps
-app/tests/test_build_tool_compat.py:2283:    from appbuild.config import TARGETS
+app/tests/test_build_tool_compat.py:2203:    import builder.input_lock as lock
+app/tests/test_build_tool_compat.py:2204:    from builder.config import TARGETS
+app/tests/test_build_tool_compat.py:2206:    lock_path = tmp_path / "builder.lock.json"
+app/tests/test_build_tool_compat.py:2216:    first = {"format": 5, "project": "builder", "python": "3.13.5", "runtime_provider": "local", "targets": {"linux-x86_64": {"sentinel": True}}}
+app/tests/test_build_tool_compat.py:2226:    from builder import runtime as runtime_optimize
+app/tests/test_build_tool_compat.py:2241:    from builder.native import bundle
+app/tests/test_build_tool_compat.py:2248:    from builder.native import bundle
+app/tests/test_build_tool_compat.py:2255:    source = Path(__file__).parents[2] / "tools" / "builder" / "native" / "bundle.py"
+app/tests/test_build_tool_compat.py:2262:    import builder.native.deps as deps
+app/tests/test_build_tool_compat.py:2263:    from builder.config import TARGETS
+app/tests/test_build_tool_compat.py:2282:    import builder.native.deps as deps
+app/tests/test_build_tool_compat.py:2283:    from builder.config import TARGETS
 app/tests/test_build_tool_compat.py:2301:    launcher = Path(__file__).parents[2] / "launcher" / "src" / "PyUpper.cpp"
-app/tests/test_build_tool_compat.py:2322:    from appbuild import fs
-app/tests/test_build_tool_compat.py:2376:    from appbuild import fs
-app/tests/test_build_tool_compat.py:2412:    from appbuild import fs
-app/tests/test_build_tool_compat.py:2440:    from appbuild import fs
-app/tests/test_build_tool_compat.py:2473:    import appbuild.package as pkg
-app/tests/test_build_tool_compat.py:2474:    import appbuild.runtime as runtime_module
-app/tests/test_build_tool_compat.py:2475:    from appbuild.config import TARGETS, publish_dir
-app/tests/test_build_tool_compat.py:2529:    from appbuild.config import Target
-app/tests/test_build_tool_compat.py:2530:    from appbuild.toolchain import Toolchain
-app/tests/test_build_tool_compat.py:2542:    from appbuild.toolchain import _safe_archive_members
-app/tests/test_build_tool_compat.py:2562:    from appbuild.toolchain import _zig_host_key
-app/tests/test_build_tool_compat.py:2588:    from appbuild import toolchain
-app/tests/test_build_tool_compat.py:2589:    from appbuild.config import TARGETS
-app/tests/test_build_tool_compat.py:2627:    from appbuild import toolchain
-app/tests/test_build_tool_compat.py:2628:    from appbuild.config import TARGETS
+app/tests/test_build_tool_compat.py:2322:    from builder import fs
+app/tests/test_build_tool_compat.py:2376:    from builder import fs
+app/tests/test_build_tool_compat.py:2412:    from builder import fs
+app/tests/test_build_tool_compat.py:2440:    from builder import fs
+app/tests/test_build_tool_compat.py:2473:    import builder.package as pkg
+app/tests/test_build_tool_compat.py:2474:    import builder.runtime as runtime_module
+app/tests/test_build_tool_compat.py:2475:    from builder.config import TARGETS, publish_dir
+app/tests/test_build_tool_compat.py:2529:    from builder.config import Target
+app/tests/test_build_tool_compat.py:2530:    from builder.toolchain import Toolchain
+app/tests/test_build_tool_compat.py:2542:    from builder.toolchain import _safe_archive_members
+app/tests/test_build_tool_compat.py:2562:    from builder.toolchain import _zig_host_key
+app/tests/test_build_tool_compat.py:2588:    from builder import toolchain
+app/tests/test_build_tool_compat.py:2589:    from builder.config import TARGETS
+app/tests/test_build_tool_compat.py:2627:    from builder import toolchain
+app/tests/test_build_tool_compat.py:2628:    from builder.config import TARGETS
 app/tests/test_launcher_deployment.py:19:    launcher = Path(__file__).parents[2] / "launcher" / "src" / "PyUpper.cpp"
 app/tests/test_launcher_deployment.py:59:    launcher = Path(__file__).parents[2] / "launcher" / "src"
-app/tests/test_launcher_deployment.py:129:        expected = home / "appbuild" / "cache" / "eggs"
-app/tests/test_launcher_deployment.py:131:        expected = home / "Library" / "Caches" / "appbuild" / "eggs"
-app/tests/test_launcher_deployment.py:133:        expected = home / "appbuild" / "eggs"
+app/tests/test_launcher_deployment.py:129:        expected = home / "builder" / "cache" / "eggs"
+app/tests/test_launcher_deployment.py:131:        expected = home / "Library" / "Caches" / "builder" / "eggs"
+app/tests/test_launcher_deployment.py:133:        expected = home / "builder" / "eggs"
 app/tests/test_launcher_deployment.py:152:    source = Path(__file__).parents[2] / "launcher" / "src" / "PyUpper.cpp"
 app/tests/test_cache_leases.py:17:    launcher = Path(__file__).parents[2] / 'launcher/src'
-app/tests/test_package.py:5:from appbuild.config import TARGETS, project_version
-app/tests/test_package.py:6:from appbuild.package import write_release_manifest
+app/tests/test_package.py:5:from builder.config import TARGETS, project_version
+app/tests/test_package.py:6:from builder.package import write_release_manifest
 app/tests/test_app.py:26:    assert paths.resource_root() == Path(paths.__file__).resolve().parents[2] / "resources"
 app/tests/test_app.py:36:    The name is written once, in app/pyproject.toml, and read from there."""
-app/tests/test_app.py:37:    from appbuild.config import app_name as packaged_app_name
+app/tests/test_app.py:37:    from builder.config import app_name as packaged_app_name
 app/tests/test_app.py:70:    project = tmp_path / "app" / "pyproject.toml"
-app/tests/test_app.py:73:        '[project]\nname = "not-the-app-name"\n\n[tool.appbuild.app]\nname = "Real App"  # inline comment\n',
-app/tests/test_audit_regressions.py:16:from appbuild import net
-app/tests/test_audit_regressions.py:17:import appbuild.package as package
-app/tests/test_audit_regressions.py:18:from appbuild.runtime import safe_extract
-app/tests/test_e2e_local.py:18:from appbuild.compat import tomllib
-app/tests/test_e2e_local.py:19:from appbuild.config import host_target
-app/tests/test_e2e_local.py:20:from appbuild.native.bundle import ad_hoc_sign
-app/tests/test_e2e_local.py:21:from appbuild.native.deps import _system_dependency
-app/tests/test_e2e_local.py:22:from appbuild.native.inspect import native_files
-app/tests/test_e2e_local.py:23:from appbuild.toolchain import resolve_toolchain
+app/tests/test_app.py:73:        '[project]\nname = "not-the-app-name"\n\n[tool.builder.app]\nname = "Real App"  # inline comment\n',
+app/tests/test_audit_regressions.py:16:from builder import net
+app/tests/test_audit_regressions.py:17:import builder.package as package
+app/tests/test_audit_regressions.py:18:from builder.runtime import safe_extract
+app/tests/test_e2e_local.py:18:from builder.compat import tomllib
+app/tests/test_e2e_local.py:19:from builder.config import host_target
+app/tests/test_e2e_local.py:20:from builder.native.bundle import ad_hoc_sign
+app/tests/test_e2e_local.py:21:from builder.native.deps import _system_dependency
+app/tests/test_e2e_local.py:22:from builder.native.inspect import native_files
+app/tests/test_e2e_local.py:23:from builder.toolchain import resolve_toolchain
 app/tests/test_e2e_local.py:306:    source_repo = Path(__file__).parents[2]
 app/tests/test_e2e_local.py:318:    pyproject = repo / "app" / "pyproject.toml"
 app/tests/test_e2e_local.py:319:    project = pyproject.read_text(encoding="utf-8")
-app/tests/test_e2e_local.py:320:    start = project.index("[tool.appbuild.runtime]")
-app/tests/test_e2e_local.py:321:    end = project.index("[tool.appbuild.dependencies]")
-app/tests/test_e2e_local.py:323:        "[tool.appbuild.runtime]\n"
-app/tests/test_e2e_local.py:335:        r"^\[tool\.appbuild\.dependencies\]\n",
-app/tests/test_e2e_local.py:341:    assert injected == 1, "app/pyproject.toml must declare [tool.appbuild.dependencies]"
+app/tests/test_e2e_local.py:320:    start = project.index("[tool.builder.runtime]")
+app/tests/test_e2e_local.py:321:    end = project.index("[tool.builder.dependencies]")
+app/tests/test_e2e_local.py:323:        "[tool.builder.runtime]\n"
+app/tests/test_e2e_local.py:335:        r"^\[tool\.builder\.dependencies\]\n",
+app/tests/test_e2e_local.py:341:    assert injected == 1, "app/pyproject.toml must declare [tool.builder.dependencies]"
 app/tests/test_e2e_local.py:352:    pyproject.write_text(project, encoding="utf-8")
 app/tests/test_e2e_local.py:380:        [sys.executable, "tools/build.py", *args],
 app/tests/test_e2e_local.py:394:    Read from the fixture's own ``app/pyproject.toml``: a hardcoded name would
 app/tests/test_e2e_local.py:398:    with (repo / "app" / "pyproject.toml").open("rb") as handle:
-app/tests/test_e2e_local.py:399:        app_name = tomllib.load(handle)["tool"]["appbuild"]["app"]["name"]
+app/tests/test_e2e_local.py:399:        app_name = tomllib.load(handle)["tool"]["builder"]["app"]["name"]
 app/tests/test_e2e_local.py:410:    source = resources.parents[1] if target.os == "macos" else resources
-app/tests/test_e2e_local.py:512:        assert (repo / "appbuild.lock.json").exists()
+app/tests/test_e2e_local.py:512:        assert (repo / "builder.lock.json").exists()
 app/tests/test_mvvm_example.py:446:""", str(Path(__file__).parents[1] / "src")],
 app/tests/test_mvvm.py:13:SRC = Path(__file__).resolve().parents[1] / "src"
-app/tests/test_wheels.py:43:    from appbuild.wheels import _extract_wheel
-app/tests/test_wheels.py:52:    from appbuild.wheels import _top_level_imports
-app/tests/test_wheels.py:59:    from appbuild.wheels import _extract_wheel
-app/tests/test_wheels.py:78:    from appbuild.wheels import _extract_wheel
-app/tests/test_wheels.py:109:    from appbuild.wheels import _extract_wheel, _wheel_records
-app/tests/test_wheels.py:126:    from appbuild.wheels import _extract_wheel
-app/tests/test_wheels.py:138:    from appbuild.wheels import _pip_args
-app/tests/test_wheels.py:139:    from appbuild.config import TARGETS
-app/tests/test_wheels.py:149:    from appbuild.wheels import _pip_args
-app/tests/test_wheels.py:150:    from appbuild.config import TARGETS
-app/tests/test_wheels.py:151:    import appbuild.wheels as wheels
+app/tests/test_wheels.py:43:    from builder.wheels import _extract_wheel
+app/tests/test_wheels.py:52:    from builder.wheels import _top_level_imports
+app/tests/test_wheels.py:59:    from builder.wheels import _extract_wheel
+app/tests/test_wheels.py:78:    from builder.wheels import _extract_wheel
+app/tests/test_wheels.py:109:    from builder.wheels import _extract_wheel, _wheel_records
+app/tests/test_wheels.py:126:    from builder.wheels import _extract_wheel
+app/tests/test_wheels.py:138:    from builder.wheels import _pip_args
+app/tests/test_wheels.py:139:    from builder.config import TARGETS
+app/tests/test_wheels.py:149:    from builder.wheels import _pip_args
+app/tests/test_wheels.py:150:    from builder.config import TARGETS
+app/tests/test_wheels.py:151:    import builder.wheels as wheels
 app/tests/test_wheels.py:157:    assert str((wheels.ROOT / "wheelhouse").resolve()) in args
-app/tests/test_wheels.py:194:    runner. The MSVC toolchain appbuild resolves for the target is the only
-app/tests/test_wheels.py:210:    from appbuild.config import host_target
-app/tests/test_wheels.py:211:    from appbuild.toolchain import resolve_toolchain
-app/tests/test_wheels.py:349:    from appbuild.wheels import _top_level_imports
-app/tests/test_wheels.py:380:    from appbuild.wheels import _top_level_imports
-app/tests/test_wheels.py:405:    import appbuild.wheels as wheels
-app/tests/test_wheels.py:406:    from appbuild.config import host_target
-app/tests/test_startup_bytecode.py:9:from appbuild import package
-app/tests/test_startup_bytecode.py:10:from appbuild.config import TARGETS
-app/tests/test_egg.py:19:from appbuild import egg as egg_module
-app/tests/test_egg.py:20:from appbuild import egg_loader
-app/tests/test_egg.py:21:from appbuild.egg import (
-app/tests/test_egg.py:26:from appbuild.egg_loader import (
-app/tests/test_egg.py:58:def make_egg(tmp_path, files, name="appbuild.dat", key=KEY, compression="stored"):
-app/tests/test_egg.py:163:    # 成员按名称排序；appbuild_manifest.json 排在 mod.py 前。
-app/tests/test_egg.py:173:            "appbuild_bundles/appbuild_pkg.so": b"\x7fELF" + b"\x00" * 512,
-app/tests/test_egg.py:178:        bundle = archive.getinfo("appbuild_bundles/appbuild_pkg.so")
-app/tests/test_egg.py:281:            "appbuild_bundles/appbuild_pkg.so": b"bundle",
-app/tests/test_egg.py:287:    assert not (root / "appbuild_bundles").exists()
-app/tests/test_egg.py:479:    monkeypatch.setattr("appbuild.egg_loader._imp", types.SimpleNamespace(
-app/tests/test_egg.py:602:    monkeypatch.setattr(egg_module, "appbuild_config", lambda: {
-app/tests/test_egg.py:613:    monkeypatch.setattr(egg_module, "appbuild_config", lambda: {})
-app/tests/test_egg.py:622:    monkeypatch.setattr(egg_module, "appbuild_config", lambda: {
-app/tests/test_egg.py:637:    monkeypatch.setattr(egg_module, "appbuild_config", lambda: {"egg": value})
-app/tests/test_egg.py:655:    from appbuild.package import RAW_STRING_DELIMITER, _embedded_literal
-app/tests/test_egg.py:668:    from appbuild.config import TARGETS
-app/tests/test_egg.py:669:    from appbuild.package import write_embedded_source
-app/tests/test_egg.py:698:    assert EGG_NAME == "appbuild.dat"
-app/tests/test_egg.py:704:    from appbuild import verify as verify_module
-app/tests/test_egg.py:884:    from appbuild import application_build
-app/tests/test_egg.py:889:    import appbuild.config as config_module
-app/tests/test_egg.py:892:    import appbuild.native.bundle as bundle_module
-app/tests/test_egg.py:899:    (site / "appbuild_bundles").mkdir()
-app/tests/test_egg.py:900:    (site / "appbuild_bundles" / "bundle.so").write_bytes(b"\x7fELF")
-app/tests/test_egg.py:902:    from appbuild.config import TARGETS
-app/tests/test_egg.py:904:        site, ["pkg/mod.py", "appbuild_bundles/bundle.so"], TARGETS["macos-arm64"])
-app/tests/test_egg.py:915:    from appbuild import application_build
-app/tests/test_egg.py:916:    import appbuild.config as config_module
-app/tests/test_egg.py:920:    import appbuild.native.bundle as bundle_module
-app/tests/test_egg.py:924:    (site / "appbuild_bundles").mkdir(parents=True)
-app/tests/test_egg.py:925:    (site / "appbuild_bundles" / "bundle.so").write_bytes(b"\x7fELF")
-app/tests/test_egg.py:926:    from appbuild.config import TARGETS
-app/tests/test_egg.py:927:    application_build.strip_packed_extensions(site, ["appbuild_bundles/bundle.so"], TARGETS["macos-arm64"])
-app/tests/test_egg.py:954:    from appbuild.egg import _ascii_loader_comments
-app/tests/test_native_deployment.py:14:from appbuild.config import TARGETS
-app/tests/test_native_deployment.py:15:from appbuild import egg
-app/tests/test_native_deployment.py:16:from appbuild.native import bundle, deps
-app/tests/test_native_deployment.py:197:    from appbuild.config import host_target
-app/tests/test_native_deployment.py:251:    from appbuild.native.inspect import inspect
-app/tests/test_native_deployment.py:262:    from appbuild.native.inspect import inspect, verify_arch
-app/tests/test_native_deployment.py:520:    compiled = _elf(site / "appbuild_bundles" / "appbuild_main.so")
-app/tests/test_native_deployment.py:525:    assert files == ["appbuild_bundles/appbuild_main.so", "settings.so.1"]
-app/tests/test_native_deployment.py:531:    from appbuild.egg_loader import MANIFEST_NAME
-app/tests/test_manifest.py:5:from appbuild.config import RuntimeSpec, TARGETS
-app/tests/test_manifest.py:6:from appbuild.manifest import build_manifest, canonical_json, manifest_hash, validate_manifest
-app/tests/test_optimization_fixes.py:9:from appbuild import package, application_build
-app/tests/test_optimization_fixes.py:10:from appbuild.config import TARGETS
-app/tests/test_optimization_fixes.py:89:    from appbuild.fs import workspace_lock
-app/tests/test_optimization_fixes.py:153:    from appbuild import egg_loader as loader
-app/tests/test_optimization_fixes.py:173:    from appbuild import egg_loader as loader
-app/tests/test_optimization_fixes.py:183:    from appbuild.manifest import write_build_info
-app/tests/test_pbs.py:24:    from appbuild.config import TARGETS
-app/tests/test_pbs.py:35:    from appbuild import net, pbs
-app/tests/test_pbs.py:36:    from appbuild.config import TARGETS
-app/tests/test_pbs.py:78:    from appbuild.pbs import release_assets
-app/tests/test_pbs.py:96:    from appbuild.pbs import release_assets
-app/tests/test_pbs.py:104:    from appbuild.pbs import resolve_pbs_inputs
-app/tests/test_pbs.py:128:    from appbuild.pbs import resolve_pbs_inputs
-app/tests/test_pbs.py:144:    from appbuild import pbs
-app/tests/test_pbs.py:166:    from appbuild.pbs import metadata_asset, metadata_key
-app/tests/test_pbs.py:183:    from appbuild.pbs import PBS_RELEASE_URL, PBS_RUNTIME_METADATA_URLS, metadata_key, resolve_pbs_inputs
-app/tests/test_pbs.py:191:    from appbuild import pbs
-app/tests/test_pbs.py:221:    from appbuild import pbs
-app/tests/test_pbs.py:222:    from appbuild.pbs import PBS_RELEASE_URL, metadata_key, resolve_pbs_inputs
-app/tests/test_pbs.py:259:    from appbuild import pbs
-app/tests/test_pbs.py:260:    from appbuild.pbs import PBS_RELEASE_URL, metadata_key, resolve_pbs_inputs
-app/tests/test_pbs.py:283:    from appbuild.pbs import PBS_RELEASE_URL, resolve_pbs_inputs
-app/tests/test_pbs.py:303:    from appbuild import pbs
-app/tests/test_pbs.py:304:    from appbuild.pbs import PBS_RELEASE_URL, PBS_RUNTIME_METADATA_URLS, metadata_key, resolve_pbs_inputs
-app/tests/test_pbs.py:334:    from appbuild import pbs
-app/tests/test_pbs.py:335:    from appbuild.pbs import PBS_RUNTIME_METADATA_URLS, resolve_pbs_inputs
-app/tests/test_pbs.py:355:    from appbuild.pbs import resolve_pbs_inputs, PBS_RELEASE_URL
-app/tests/test_pbs.py:375:    from appbuild.pbs import no_asset_error, release_assets
-app/tests/test_pbs.py:389:    from appbuild.config import TARGETS
-app/tests/test_pbs.py:417:    from appbuild import pbs
-app/tests/test_pbs.py:435:    from appbuild import pbs
-app/tests/test_pbs.py:451:    from appbuild import pbs
-app/tests/test_pbs.py:467:    from appbuild import pbs
-app/tests/test_pbs.py:487:    from appbuild.pbs import _best_sdk, release_assets
-app/tests/test_pbs.py:509:    from appbuild.pbs import _best_sdk, release_assets
-app/tests/test_pbs.py:521:    from appbuild import pbs
-app/tests/test_pbs.py:522:    from appbuild.pbs import PBS_RELEASE_URL, metadata_key, resolve_pbs_inputs
-app/tests/test_pbs.py:549:    from appbuild.pbs import windows_embed_asset
-app/tests/test_pbs.py:550:    from appbuild.config import TARGETS
-app/tests/test_pbs.py:560:    from appbuild import runtime
-app/tests/test_pbs.py:561:    from appbuild.config import TARGETS
-app/tests/test_pbs.py:594:    from appbuild import runtime
-app/tests/test_pbs.py:595:    from appbuild.config import TARGETS
-app/tests/test_pbs.py:617:    from appbuild import runtime
-app/tests/test_pbs.py:618:    from appbuild.config import TARGETS
-app/tests/test_pbs.py:643:    from appbuild import pbs, runtime
-app/tests/test_pbs.py:644:    from appbuild.config import TARGETS
-app/tests/test_pbs.py:675:    from appbuild.pbs import _sdk_include
-app/tests/test_memimporter_lifetime.py:28:    source = (Path(__file__).parents[2] / 'tools/appbuild/vendor/memimporter/MyLoadLibrary.c').read_text(encoding='utf-8')
-app/tests/test_memimporter_lifetime.py:106:    source = (Path(__file__).parents[2] / 'tools/appbuild/vendor/memimporter/MemoryModule.c').read_text(encoding='utf-8')
+app/tests/test_wheels.py:194:    runner. The MSVC toolchain builder resolves for the target is the only
+app/tests/test_wheels.py:210:    from builder.config import host_target
+app/tests/test_wheels.py:211:    from builder.toolchain import resolve_toolchain
+app/tests/test_wheels.py:349:    from builder.wheels import _top_level_imports
+app/tests/test_wheels.py:380:    from builder.wheels import _top_level_imports
+app/tests/test_wheels.py:405:    import builder.wheels as wheels
+app/tests/test_wheels.py:406:    from builder.config import host_target
+app/tests/test_startup_bytecode.py:9:from builder import package
+app/tests/test_startup_bytecode.py:10:from builder.config import TARGETS
+app/tests/test_egg.py:19:from builder import egg as egg_module
+app/tests/test_egg.py:20:from builder import egg_loader
+app/tests/test_egg.py:21:from builder.egg import (
+app/tests/test_egg.py:26:from builder.egg_loader import (
+app/tests/test_egg.py:58:def make_egg(tmp_path, files, name="builder.dat", key=KEY, compression="stored"):
+app/tests/test_egg.py:163:    # 成员按名称排序；builder_manifest.json 排在 mod.py 前。
+app/tests/test_egg.py:173:            "builder_bundles/builder_pkg.so": b"\x7fELF" + b"\x00" * 512,
+app/tests/test_egg.py:178:        bundle = archive.getinfo("builder_bundles/builder_pkg.so")
+app/tests/test_egg.py:281:            "builder_bundles/builder_pkg.so": b"bundle",
+app/tests/test_egg.py:287:    assert not (root / "builder_bundles").exists()
+app/tests/test_egg.py:479:    monkeypatch.setattr("builder.egg_loader._imp", types.SimpleNamespace(
+app/tests/test_egg.py:602:    monkeypatch.setattr(egg_module, "builder_config", lambda: {
+app/tests/test_egg.py:613:    monkeypatch.setattr(egg_module, "builder_config", lambda: {})
+app/tests/test_egg.py:622:    monkeypatch.setattr(egg_module, "builder_config", lambda: {
+app/tests/test_egg.py:637:    monkeypatch.setattr(egg_module, "builder_config", lambda: {"egg": value})
+app/tests/test_egg.py:655:    from builder.package import RAW_STRING_DELIMITER, _embedded_literal
+app/tests/test_egg.py:668:    from builder.config import TARGETS
+app/tests/test_egg.py:669:    from builder.package import write_embedded_source
+app/tests/test_egg.py:698:    assert EGG_NAME == "builder.dat"
+app/tests/test_egg.py:704:    from builder import verify as verify_module
+app/tests/test_egg.py:884:    from builder import application_build
+app/tests/test_egg.py:889:    import builder.config as config_module
+app/tests/test_egg.py:892:    import builder.native.bundle as bundle_module
+app/tests/test_egg.py:899:    (site / "builder_bundles").mkdir()
+app/tests/test_egg.py:900:    (site / "builder_bundles" / "bundle.so").write_bytes(b"\x7fELF")
+app/tests/test_egg.py:902:    from builder.config import TARGETS
+app/tests/test_egg.py:904:        site, ["pkg/mod.py", "builder_bundles/bundle.so"], TARGETS["macos-arm64"])
+app/tests/test_egg.py:915:    from builder import application_build
+app/tests/test_egg.py:916:    import builder.config as config_module
+app/tests/test_egg.py:920:    import builder.native.bundle as bundle_module
+app/tests/test_egg.py:924:    (site / "builder_bundles").mkdir(parents=True)
+app/tests/test_egg.py:925:    (site / "builder_bundles" / "bundle.so").write_bytes(b"\x7fELF")
+app/tests/test_egg.py:926:    from builder.config import TARGETS
+app/tests/test_egg.py:927:    application_build.strip_packed_extensions(site, ["builder_bundles/bundle.so"], TARGETS["macos-arm64"])
+app/tests/test_egg.py:954:    from builder.egg import _ascii_loader_comments
+app/tests/test_native_deployment.py:14:from builder.config import TARGETS
+app/tests/test_native_deployment.py:15:from builder import egg
+app/tests/test_native_deployment.py:16:from builder.native import bundle, deps
+app/tests/test_native_deployment.py:197:    from builder.config import host_target
+app/tests/test_native_deployment.py:251:    from builder.native.inspect import inspect
+app/tests/test_native_deployment.py:262:    from builder.native.inspect import inspect, verify_arch
+app/tests/test_native_deployment.py:520:    compiled = _elf(site / "builder_bundles" / "builder_main.so")
+app/tests/test_native_deployment.py:525:    assert files == ["builder_bundles/builder_main.so", "settings.so.1"]
+app/tests/test_native_deployment.py:531:    from builder.egg_loader import MANIFEST_NAME
+app/tests/test_manifest.py:5:from builder.config import RuntimeSpec, TARGETS
+app/tests/test_manifest.py:6:from builder.manifest import build_manifest, canonical_json, manifest_hash, validate_manifest
+app/tests/test_optimization_fixes.py:9:from builder import package, application_build
+app/tests/test_optimization_fixes.py:10:from builder.config import TARGETS
+app/tests/test_optimization_fixes.py:89:    from builder.fs import workspace_lock
+app/tests/test_optimization_fixes.py:153:    from builder import egg_loader as loader
+app/tests/test_optimization_fixes.py:173:    from builder import egg_loader as loader
+app/tests/test_optimization_fixes.py:183:    from builder.manifest import write_build_info
+app/tests/test_pbs.py:24:    from builder.config import TARGETS
+app/tests/test_pbs.py:35:    from builder import net, pbs
+app/tests/test_pbs.py:36:    from builder.config import TARGETS
+app/tests/test_pbs.py:78:    from builder.pbs import release_assets
+app/tests/test_pbs.py:96:    from builder.pbs import release_assets
+app/tests/test_pbs.py:104:    from builder.pbs import resolve_pbs_inputs
+app/tests/test_pbs.py:128:    from builder.pbs import resolve_pbs_inputs
+app/tests/test_pbs.py:144:    from builder import pbs
+app/tests/test_pbs.py:166:    from builder.pbs import metadata_asset, metadata_key
+app/tests/test_pbs.py:183:    from builder.pbs import PBS_RELEASE_URL, PBS_RUNTIME_METADATA_URLS, metadata_key, resolve_pbs_inputs
+app/tests/test_pbs.py:191:    from builder import pbs
+app/tests/test_pbs.py:221:    from builder import pbs
+app/tests/test_pbs.py:222:    from builder.pbs import PBS_RELEASE_URL, metadata_key, resolve_pbs_inputs
+app/tests/test_pbs.py:259:    from builder import pbs
+app/tests/test_pbs.py:260:    from builder.pbs import PBS_RELEASE_URL, metadata_key, resolve_pbs_inputs
+app/tests/test_pbs.py:283:    from builder.pbs import PBS_RELEASE_URL, resolve_pbs_inputs
+app/tests/test_pbs.py:303:    from builder import pbs
+app/tests/test_pbs.py:304:    from builder.pbs import PBS_RELEASE_URL, PBS_RUNTIME_METADATA_URLS, metadata_key, resolve_pbs_inputs
+app/tests/test_pbs.py:334:    from builder import pbs
+app/tests/test_pbs.py:335:    from builder.pbs import PBS_RUNTIME_METADATA_URLS, resolve_pbs_inputs
+app/tests/test_pbs.py:355:    from builder.pbs import resolve_pbs_inputs, PBS_RELEASE_URL
+app/tests/test_pbs.py:375:    from builder.pbs import no_asset_error, release_assets
+app/tests/test_pbs.py:389:    from builder.config import TARGETS
+app/tests/test_pbs.py:417:    from builder import pbs
+app/tests/test_pbs.py:435:    from builder import pbs
+app/tests/test_pbs.py:451:    from builder import pbs
+app/tests/test_pbs.py:467:    from builder import pbs
+app/tests/test_pbs.py:487:    from builder.pbs import _best_sdk, release_assets
+app/tests/test_pbs.py:509:    from builder.pbs import _best_sdk, release_assets
+app/tests/test_pbs.py:521:    from builder import pbs
+app/tests/test_pbs.py:522:    from builder.pbs import PBS_RELEASE_URL, metadata_key, resolve_pbs_inputs
+app/tests/test_pbs.py:549:    from builder.pbs import windows_embed_asset
+app/tests/test_pbs.py:550:    from builder.config import TARGETS
+app/tests/test_pbs.py:560:    from builder import runtime
+app/tests/test_pbs.py:561:    from builder.config import TARGETS
+app/tests/test_pbs.py:594:    from builder import runtime
+app/tests/test_pbs.py:595:    from builder.config import TARGETS
+app/tests/test_pbs.py:617:    from builder import runtime
+app/tests/test_pbs.py:618:    from builder.config import TARGETS
+app/tests/test_pbs.py:643:    from builder import pbs, runtime
+app/tests/test_pbs.py:644:    from builder.config import TARGETS
+app/tests/test_pbs.py:675:    from builder.pbs import _sdk_include
+app/tests/test_memimporter_lifetime.py:28:    source = (Path(__file__).parents[2] / 'tools/builder/vendor/memimporter/MyLoadLibrary.c').read_text(encoding='utf-8')
+app/tests/test_memimporter_lifetime.py:106:    source = (Path(__file__).parents[2] / 'tools/builder/vendor/memimporter/MemoryModule.c').read_text(encoding='utf-8')
 app/tests/test_doctor.py:9:ROOT = Path(__file__).resolve().parents[2]
 app/tests/test_doctor.py:15:    Load tools/build.py without running its ``main()``."""
-app/tests/test_doctor.py:16:    spec = importlib.util.spec_from_file_location("appbuild_build_cli", ROOT / "tools" / "build.py")
-app/tests/test_doctor.py:27:    from appbuild.config import TARGETS
-app/tests/test_doctor.py:39:    from appbuild.config import TARGETS
-app/tests/test_doctor.py:53:    from appbuild.config import TARGETS
-app/tests/test_qt_prune.py:12:from appbuild.config import TARGETS
-app/tests/test_qt_prune.py:13:from appbuild.qt_prune import QT_COMPAT_MODULE, _qt_module_of, prune, used_qt_modules
-app/tests/test_qt_prune.py:22:    ``prune()`` reads ``[tool.appbuild.optimize]`` for the optional payload
+app/tests/test_doctor.py:16:    spec = importlib.util.spec_from_file_location("builder_build_cli", ROOT / "tools" / "build.py")
+app/tests/test_doctor.py:27:    from builder.config import TARGETS
+app/tests/test_doctor.py:39:    from builder.config import TARGETS
+app/tests/test_doctor.py:53:    from builder.config import TARGETS
+app/tests/test_qt_prune.py:12:from builder.config import TARGETS
+app/tests/test_qt_prune.py:13:from builder.qt_prune import QT_COMPAT_MODULE, _qt_module_of, prune, used_qt_modules
+app/tests/test_qt_prune.py:22:    ``prune()`` reads ``[tool.builder.optimize]`` for the optional payload
 app/tests/test_qt_prune.py:24:    isolation the expected files would depend on the machine's pyproject.toml.
-app/tests/test_qt_prune.py:26:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:192:    from appbuild.config import APP
-app/tests/test_qt_prune.py:193:    from appbuild.qt_prune import QT_COMPAT_MODULE
-app/tests/test_qt_prune.py:203:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:284:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:344:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:373:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:405:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:416:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:436:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:455:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:469:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:483:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:506:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:550:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:577:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:606:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:625:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:647:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:687:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:726:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:763:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:802:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:841:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:866:    from appbuild import qt_prune
-app/tests/test_qt_prune.py:880:    from appbuild import qt_prune
-app/tests/test_cli_lock_help.py:7:from appbuild.fs import workspace_lock
+app/tests/test_qt_prune.py:26:    from builder import qt_prune
+app/tests/test_qt_prune.py:192:    from builder.config import APP
+app/tests/test_qt_prune.py:193:    from builder.qt_prune import QT_COMPAT_MODULE
+app/tests/test_qt_prune.py:203:    from builder import qt_prune
+app/tests/test_qt_prune.py:284:    from builder import qt_prune
+app/tests/test_qt_prune.py:344:    from builder import qt_prune
+app/tests/test_qt_prune.py:373:    from builder import qt_prune
+app/tests/test_qt_prune.py:405:    from builder import qt_prune
+app/tests/test_qt_prune.py:416:    from builder import qt_prune
+app/tests/test_qt_prune.py:436:    from builder import qt_prune
+app/tests/test_qt_prune.py:455:    from builder import qt_prune
+app/tests/test_qt_prune.py:469:    from builder import qt_prune
+app/tests/test_qt_prune.py:483:    from builder import qt_prune
+app/tests/test_qt_prune.py:506:    from builder import qt_prune
+app/tests/test_qt_prune.py:550:    from builder import qt_prune
+app/tests/test_qt_prune.py:577:    from builder import qt_prune
+app/tests/test_qt_prune.py:606:    from builder import qt_prune
+app/tests/test_qt_prune.py:625:    from builder import qt_prune
+app/tests/test_qt_prune.py:647:    from builder import qt_prune
+app/tests/test_qt_prune.py:687:    from builder import qt_prune
+app/tests/test_qt_prune.py:726:    from builder import qt_prune
+app/tests/test_qt_prune.py:763:    from builder import qt_prune
+app/tests/test_qt_prune.py:802:    from builder import qt_prune
+app/tests/test_qt_prune.py:841:    from builder import qt_prune
+app/tests/test_qt_prune.py:866:    from builder import qt_prune
+app/tests/test_qt_prune.py:880:    from builder import qt_prune
+app/tests/test_cli_lock_help.py:7:from builder.fs import workspace_lock
 app/tests/test_cli_lock_help.py:12:    root = Path(__file__).resolve().parents[2]
 app/tests/test_cli_lock_help.py:14:        result = subprocess.run([sys.executable, 'tools/build.py', '--help'],
 app/tests/test_qt_compat.py:147:    src = Path(__file__).resolve().parents[1] / "src"
 app/tests/test_qt_compat.py:175:    src = Path(__file__).resolve().parents[1] / "src"
 app/tests/conftest.py:9:ROOT = Path(__file__).resolve().parents[2]
 app/tests/conftest.py:10:sys.path.insert(0, str(ROOT / "tools"))
-app/tests/conftest.py:11:from appbuild.config import APP  # noqa: E402 - tools/ must be importable first
-app/tests/test_trim.py:9:from appbuild.trim import TrimPolicy, trim_tree
-app/tests/test_trim.py:235:    from appbuild import runtime as runtime_module
-app/tests/test_trim.py:264:    from appbuild import wheels
-app/tests/test_trim.py:315:        "[appbuild.tests.plugins]\njson_probe = json:loads\n", encoding="utf-8"
-app/tests/test_trim.py:327:    assert entry.group == "appbuild.tests.plugins"
-app/tests/test_trim.py:502:    from appbuild.compat import tomllib
-app/tests/test_trim.py:503:    from appbuild.config import APP_CONFIG_EXAMPLE
-app/tests/test_trim.py:504:    from appbuild.trim import GLOBAL_RUNTIME, GLOBAL_SITE_PACKAGES
-app/tests/test_trim.py:507:    trim = data["tool"]["appbuild"]["trim"]
-app/tests/test_verify.py:13:    from appbuild import egg_loader, verify
-app/tests/test_verify.py:14:    from appbuild.config import TARGETS, runtime_spec, target_extension_suffix
-app/tests/test_verify.py:15:    from appbuild.egg import EGG_DIR, EGG_NAME, EggConfig, egg_loader_source, pack_egg
-app/tests/test_verify.py:78:    import appbuild.verify as smoke
-app/tests/test_verify.py:86:    from appbuild.config import TARGETS
-app/tests/test_verify.py:92:    from appbuild import verify
-app/tests/test_verify.py:93:    from appbuild.config import TARGETS, runtime_spec
-app/tests/test_verify.py:116:    from appbuild import verify, runtime
-app/tests/test_verify.py:117:    from appbuild.config import TARGETS
-app/tests/test_verify.py:134:@pytest.mark.parametrize("member", ["module.pyd", "appbuild_bundles/appbuild_demo.pyd"])
-app/tests/test_verify.py:137:    from appbuild import verify
-app/tests/test_verify.py:138:    from appbuild.config import TARGETS
-app/tests/test_verify.py:139:    from appbuild.egg import EggConfig, open_egg_archive, pack_egg, remove_packed_files
-app/tests/test_verify.py:140:    from appbuild.native import deps
-app/tests/test_verify.py:147:    egg = pack_egg(site, tmp_path / "appbuild.dat", [member], config)
-app/tests/test_verify.py:161:    from appbuild import verify
-app/tests/test_verify.py:162:    from appbuild.config import TARGETS
-app/tests/test_verify.py:163:    from appbuild.egg import EggConfig, open_egg_archive, pack_egg
-app/tests/test_verify.py:164:    from appbuild.native import deps
-app/tests/test_verify.py:171:    egg = pack_egg(site, tmp_path / "appbuild.dat", ["module.pyd"], config)
-app/tests/test_incremental_build.py:18:from appbuild import application_build
-app/tests/test_incremental_build.py:19:from appbuild.config import TARGETS
-app/tests/test_incremental_build.py:20:from appbuild.toolchain import Toolchain
-app/tests/test_incremental_build.py:231:    from appbuild import config
-app/tests/test_incremental_build.py:233:    monkeypatch.setattr(config, "appbuild_config", lambda: {})
-app/tests/test_incremental_build.py:237:    monkeypatch.setattr(config, "appbuild_config", lambda: {"build": {"jobs": 3, "incremental": False}})
-app/tests/test_incremental_build.py:241:    monkeypatch.setattr(config, "appbuild_config", lambda: {"build": {"jobs": 0}})
-app/tests/test_incremental_build.py:244:    monkeypatch.setattr(config, "appbuild_config", lambda: {"build": {"jobs": -1}})
-app/tests/test_incremental_build.py:248:    monkeypatch.setattr(config, "appbuild_config", lambda: {"build": {"jobs": "many"}})
-app/tests/test_incremental_build.py:256:    from appbuild import config
-app/tests/test_incremental_build.py:258:    monkeypatch.setattr(config, "appbuild_config", lambda: {"build": {"incremental": value}})
-app/tests/test_release.py:7:from appbuild import release
-app/tests/test_release.py:8:from appbuild import package
-app/tests/test_release.py:9:from appbuild.config import TARGETS
-app/tests/test_cython_dependencies.py:10:from appbuild import application_build as pb
+app/tests/conftest.py:11:from builder.config import APP  # noqa: E402 - tools/ must be importable first
+app/tests/test_trim.py:9:from builder.trim import TrimPolicy, trim_tree
+app/tests/test_trim.py:235:    from builder import runtime as runtime_module
+app/tests/test_trim.py:264:    from builder import wheels
+app/tests/test_trim.py:315:        "[builder.tests.plugins]\njson_probe = json:loads\n", encoding="utf-8"
+app/tests/test_trim.py:327:    assert entry.group == "builder.tests.plugins"
+app/tests/test_trim.py:502:    from builder.compat import tomllib
+app/tests/test_trim.py:503:    from builder.config import APP_CONFIG_EXAMPLE
+app/tests/test_trim.py:504:    from builder.trim import GLOBAL_RUNTIME, GLOBAL_SITE_PACKAGES
+app/tests/test_trim.py:507:    trim = data["tool"]["builder"]["trim"]
+app/tests/test_verify.py:13:    from builder import egg_loader, verify
+app/tests/test_verify.py:14:    from builder.config import TARGETS, runtime_spec, target_extension_suffix
+app/tests/test_verify.py:15:    from builder.egg import EGG_DIR, EGG_NAME, EggConfig, egg_loader_source, pack_egg
+app/tests/test_verify.py:78:    import builder.verify as smoke
+app/tests/test_verify.py:86:    from builder.config import TARGETS
+app/tests/test_verify.py:92:    from builder import verify
+app/tests/test_verify.py:93:    from builder.config import TARGETS, runtime_spec
+app/tests/test_verify.py:116:    from builder import verify, runtime
+app/tests/test_verify.py:117:    from builder.config import TARGETS
+app/tests/test_verify.py:134:@pytest.mark.parametrize("member", ["module.pyd", "builder_bundles/builder_demo.pyd"])
+app/tests/test_verify.py:137:    from builder import verify
+app/tests/test_verify.py:138:    from builder.config import TARGETS
+app/tests/test_verify.py:139:    from builder.egg import EggConfig, open_egg_archive, pack_egg, remove_packed_files
+app/tests/test_verify.py:140:    from builder.native import deps
+app/tests/test_verify.py:147:    egg = pack_egg(site, tmp_path / "builder.dat", [member], config)
+app/tests/test_verify.py:161:    from builder import verify
+app/tests/test_verify.py:162:    from builder.config import TARGETS
+app/tests/test_verify.py:163:    from builder.egg import EggConfig, open_egg_archive, pack_egg
+app/tests/test_verify.py:164:    from builder.native import deps
+app/tests/test_verify.py:171:    egg = pack_egg(site, tmp_path / "builder.dat", ["module.pyd"], config)
+app/tests/test_incremental_build.py:18:from builder import application_build
+app/tests/test_incremental_build.py:19:from builder.config import TARGETS
+app/tests/test_incremental_build.py:20:from builder.toolchain import Toolchain
+app/tests/test_incremental_build.py:231:    from builder import config
+app/tests/test_incremental_build.py:233:    monkeypatch.setattr(config, "builder_config", lambda: {})
+app/tests/test_incremental_build.py:237:    monkeypatch.setattr(config, "builder_config", lambda: {"build": {"jobs": 3, "incremental": False}})
+app/tests/test_incremental_build.py:241:    monkeypatch.setattr(config, "builder_config", lambda: {"build": {"jobs": 0}})
+app/tests/test_incremental_build.py:244:    monkeypatch.setattr(config, "builder_config", lambda: {"build": {"jobs": -1}})
+app/tests/test_incremental_build.py:248:    monkeypatch.setattr(config, "builder_config", lambda: {"build": {"jobs": "many"}})
+app/tests/test_incremental_build.py:256:    from builder import config
+app/tests/test_incremental_build.py:258:    monkeypatch.setattr(config, "builder_config", lambda: {"build": {"incremental": value}})
+app/tests/test_release.py:7:from builder import release
+app/tests/test_release.py:8:from builder import package
+app/tests/test_release.py:9:from builder.config import TARGETS
+app/tests/test_cython_dependencies.py:10:from builder import application_build as pb

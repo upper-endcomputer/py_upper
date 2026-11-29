@@ -27,10 +27,10 @@ def main():
             strings = [node.value] if isinstance(node, ast.Constant) and isinstance(node.value, str) else []
             if isinstance(node, ast.Call) and isinstance(node.func, (ast.Name, ast.Attribute)):
                 function = node.func.id if isinstance(node.func, ast.Name) else node.func.attr
-                if function in ('__import__', 'import_module') and node.args and isinstance(node.args[0], ast.Constant) and 'appbuild' in str(node.args[0].value).split('.'):
+                if function in ('__import__', 'import_module') and node.args and isinstance(node.args[0], ast.Constant) and 'builder' in str(node.args[0].value).split('.'):
                     print('FAIL: dynamic base import in', path)
                     return 1
-            if any('appbuild' in n.split('.') for n in names) or any('launcher/' in s.lower().replace('\\', '/') or s.lower() == 'launcher' for s in strings):
+            if any('builder' in n.split('.') for n in names) or any('launcher/' in s.lower().replace('\\', '/') or s.lower() == 'launcher' for s in strings):
                 # 文档字符串只是说明；源码/动态导入字符串属于依赖边界。
                 if isinstance(node, ast.Constant) and any(isinstance(parent, ast.Expr) and parent.value is node for parent in ast.walk(tree)):
                     continue
@@ -53,7 +53,7 @@ def main():
         failures = sum(c.find('failure') is not None for c in cases)
         skips = [c.find('skipped') for c in cases if c.find('skipped') is not None]
         passed = len(cases) - errors - failures - len(skips)
-        forbidden = any(any(t in ET.tostring(s, encoding='unicode').lower() for t in ('基座', 'appbuild', 'launcher', 'require_base', 'base', 'tools')) for s in skips)
+        forbidden = any(any(t in ET.tostring(s, encoding='unicode').lower() for t in ('基座', 'builder', 'launcher', 'require_base', 'base', 'tools')) for s in skips)
         print(f'app-only: passed={passed}, skipped={len(skips)}, errors={errors}, failures={failures}, forbidden_skip={forbidden}')
         return int(errors != 0 or failures != 0 or passed <= 0 or forbidden)
 
