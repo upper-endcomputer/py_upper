@@ -236,6 +236,8 @@ jobs:
         run: python tools/build.py --doctor --target ${{ matrix.target }}
 
       - name: Full integration build and optional GUI run
+        # ARM64 的 release 在同一调用内完成普通构建、验证与冒烟，再打安装包。
+        if: matrix.target != 'linux-arm64'
         # Git Bash prepends its GNU tar to PATH on Windows. That tar treats
         # drive letters in native CPython's archive arguments as remote hosts.
         shell: python
