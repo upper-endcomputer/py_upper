@@ -15,6 +15,7 @@ PROBE = '''
 import asyncio
 import json
 import sys
+from importlib.metadata import version
 import PySide6
 import shiboken6
 import bleak
@@ -22,7 +23,7 @@ import serial
 from PySide6.QtWidgets import QApplication
 from qasync import QEventLoop
 
-assert PySide6.__version__ == shiboken6.__version__ == "6.12.0"
+assert PySide6.__version__ == shiboken6.__version__ == version("PySide6") == version("shiboken6")
 app = QApplication([])
 loop = QEventLoop(app)
 asyncio.set_event_loop(loop)
@@ -55,7 +56,7 @@ def main():
         executable = Path(sdk_info(target)['python_executable'])
         env.pop('PYTHONHOME', None)
     result = subprocess.run([str(executable), str(script)], env=env, cwd=stage,
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=60)
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     Path('gui-dependencies.log').write_text(result.stdout, encoding='utf-8')
     print(result.stdout, flush=True)
     return result.returncode

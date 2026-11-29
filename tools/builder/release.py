@@ -147,4 +147,5 @@ def build_linux_installers(target, formats=('TGZ', 'DEB'), deb_depends=None, *, 
         for artifact in artifacts:
             shutil.move(str(artifact), release / artifact.name)
         write_release_manifest(target, release)
-        return _publish(work, release, DIST / 'releases' / target.key)
+        # TemporaryDirectory持有work的清理职责；发布器仅清理独立的组装子目录。
+        return _publish(payload, release, DIST / 'releases' / target.key)

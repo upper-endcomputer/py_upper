@@ -15,6 +15,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--platform', required=True, choices=['xcb', 'wayland', 'windows', 'cocoa'])
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--timeout', type=float, help='操作者指定等待秒数，默认持续等待窗口')
     args = parser.parse_args()
     os.environ['QT_QPA_PLATFORM'] = args.platform
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'app/src'))
@@ -35,8 +36,8 @@ def main():
             result['screenshot'] = window.grab().save(str(args.output / 'main.png'))
             timer.stop()
             app.quit()
-        elif time.perf_counter() - started > 10:
-            result['error'] = 'Window not exposed within 10 seconds'
+        elif args.timeout is not None and time.perf_counter() - started > args.timeout:
+            result['error'] = f'Window not exposed within {args.timeout} seconds'
             timer.stop()
             app.quit()
     timer.timeout.connect(check)

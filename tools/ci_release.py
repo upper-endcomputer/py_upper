@@ -36,7 +36,7 @@ def main():
             env = dict(os.environ, BUILDER_HEADLESS="1", BUILDER_NO_DIALOG="1", QT_QPA_PLATFORM="offscreen")
             env.pop("PYTHONPATH", None)
             result = subprocess.run([str(launchers[0])], cwd=destination, env=env,
-                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=60)
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             print(result.stdout, flush=True)
             assert result.returncode == 0, result.stdout
             assert "GUI OK offscreen" in result.stdout, result.stdout

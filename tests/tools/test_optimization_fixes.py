@@ -109,9 +109,11 @@ def test_native_header_content_invalidates_cache(tmp_path):
     assert application_build._native_key(cmd, source, output) != first
 
 
-def test_cache_pruning_preserves_live_entry(tmp_path):
+def test_cache_pruning_preserves_live_entry(tmp_path, monkeypatch):
     """验证缓存清理保留仍被进程租约使用的条目。"""
     from builder import egg_loader as loader
+    assert loader.CACHE_KEEP is None
+    monkeypatch.setattr(loader, 'CACHE_KEEP', 2)
     cache = tmp_path / 'cache'
     cache.mkdir()
     for name in ('egg-old', 'egg-previous', 'egg-current'):

@@ -15,6 +15,10 @@
 // platforms pyconfig.h does not read this macro at all.
 #define Py_NO_ENABLE_SHARED 1
 #include <Python.h>
+// CPython旧Windows头文件重命名snprintf；现代C++标准库不提供std::_snprintf。
+#ifdef snprintf
+#undef snprintf
+#endif
 #include <algorithm>
 #include <chrono>
 #include <codecvt>
@@ -67,6 +71,7 @@ namespace {
 // CPython is never linked into the launcher: every entry point is resolved from
 // the bundled libpython at runtime, so one launcher binary works with any
 // target runtime ABI the build tool ships next to it.
+#if PY_VERSION_HEX >= 0x03080000
 using PreConfigInit = void (*)(PyPreConfig*);
 using PreInitialize = PyStatus (*)(const PyPreConfig*);
 using ConfigInit = void (*)(PyConfig*);
@@ -74,6 +79,7 @@ using ConfigSetString = PyStatus (*)(PyConfig*, wchar_t**, const wchar_t*);
 using WideAppend = PyStatus (*)(PyWideStringList*, const wchar_t*);
 using InitializeFromConfig = PyStatus (*)(const PyConfig*);
 using ConfigClear = void (*)(PyConfig*);
+#endif
 using FinalizeEx = int (*)();
 using IsInitialized = int (*)();
 using RunSimpleString = int (*)(const char*);
@@ -562,6 +568,7 @@ std::string bootstrap(const fs::path& script, const fs::path& entry_file, const 
 }
 
 /** @brief 检查 CPython 状态并打印错误；非成功状态返回真。 */
+#if PY_VERSION_HEX >= 0x03080000
 bool failed(PyStatus s) {
     if (s._type != 0) {
         if (s.err_msg) std::cerr << "CPython: " << s.err_msg << "\n";
@@ -569,6 +576,8 @@ bool failed(PyStatus s) {
     }
     return false;
 }
+
+#endif
 
 struct RuntimeLoad {
     void* handle{};
@@ -718,7 +727,8 @@ fs::path usable_cache_root() {
 // a leftover directory only costs disk space.
 // 除当前版本外保留最近版本；遇到活跃租约时允许暂时超过容量，优先保护运行实例。
 /** @brief 保留当前与最近版本；只有取得独占租约才能删除旧缓存。 */
-void prune_bundle_cache(const fs::path& base, const std::string& keep) {
+void prune_bundle_cache(const fs::path& base, const std::string& keep, std::size_t limit = 0) {
+    if (limit == 0) return;  // 默认不设置缓存数量限制。
     std::error_code ec;
     std::vector<std::pair<fs::file_time_type, fs::path>> entries;
     for (const auto& entry : fs::directory_iterator(base, ec)) {
@@ -731,7 +741,7 @@ void prune_bundle_cache(const fs::path& base, const std::string& keep) {
     }
     // Keep the newest entry besides the one just published, so rolling back to
     // the previous build still starts warm.
-    constexpr std::size_t kKeep = 1;
+    const std::size_t kKeep = limit - 1;
     if (entries.size() <= kKeep) return;
     std::sort(entries.begin(), entries.end(),
               [](const auto& left, const auto& right) { return left.first > right.first; });
@@ -1014,6 +1024,11 @@ RuntimeLoad load_python(const fs::path& home) {
 // 初始化顺序约束：解包并注册内建模块必须先于 CPython 初始化，不能挪入 Python 入口。
 /** @brief 初始化隔离的内嵌 Python、安装归档并执行应用；返回应用或启动失败码，退出时释放库。 */
 int PyUpper::run(const std::vector<std::string>& argv) {
+#if PY_VERSION_HEX < 0x03080000
+    // PEP587未在旧SDK提供：工具宿主可以更旧，但目标初始化不能伪造隔离语义。
+    report_fatal("Target SDK lacks PEP 587 isolated initialization APIs");
+    return 5;
+#else
     auto previous_phase = std::chrono::steady_clock::now();
     const bool timing = std::getenv("BUILDER_STARTUP_TIMING") != nullptr;
     auto phase = [&](const char* name) {
@@ -1269,4 +1284,5 @@ int PyUpper::run(const std::vector<std::string>& argv) {
         report_fatal(std::string("Launcher error: ") + e.what());
         return 9;
     }
+#endif
 }

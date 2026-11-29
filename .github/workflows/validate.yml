@@ -27,7 +27,6 @@ jobs:
       versions: ${{ steps.scope.outputs.versions }}
       host: ${{ steps.scope.outputs.host }}
       runtime: ${{ steps.scope.outputs.runtime }}
-      legacy_host: ${{ steps.scope.outputs.legacy_host }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,7 +60,7 @@ jobs:
               qt = json.load(response)
           compatible = SpecifierSet(qt['info']['requires_python'])
           runtime = next(v for v in reversed(versions) if compatible.contains(Version(v), prereleases=True))
-          values = dict(full='true', versions=json.dumps(versions), host=versions[-1], runtime=runtime, legacy_host=available[(3, 8)])
+          values = dict(full='true', versions=json.dumps(versions), host=versions[-1], runtime=runtime)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               for key, value in values.items():
                   output.write(key + '=' + value + '\n')
@@ -105,7 +104,7 @@ jobs:
           # and test_build_tool_compat exercises that driver directly. CPython
           # >= 3.12 no longer ships setuptools with the interpreter, so it has
           # to be installed explicitly.
-          python -m pip install -U pip setuptools pytest wheel Cython PyYAML
+          python -m pip install -U pip setuptools pytest wheel Cython PyYAML importlib-metadata
           python -m pytest tests -q -rs --junitxml=python-results.xml | tee python-tests.log
       - name: Test copied app for this Python version
         shell: bash
@@ -177,9 +176,18 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      # Cython的目标C ABI能力由其Requires-Python决定；旧目标翻译器单独安装，宿主仍用最新版本。
+      - uses: actions/setup-python@v6
+        if: matrix.runtime-python
+        id: cython-python
+        with:
+          python-version: ${{ matrix.runtime-python }}
+      - name: Install target-compatible Cython translator
+        if: matrix.runtime-python
+        run: python -m pip install --upgrade Cython
       - uses: actions/setup-python@v6
         with:
-          python-version: ${{ matrix.runtime-python && needs.scope.outputs.legacy_host || needs.scope.outputs.host }}
+          python-version: ${{ needs.scope.outputs.host }}
           allow-prereleases: true
 
       # app/pyproject.toml is the Git-ignored working copy; the repository ships
@@ -303,6 +311,7 @@ jobs:
         # drive letters in native CPython's archive arguments as remote hosts.
         shell: python
         env:
+          BUILDER_CYTHON_PYTHON: ${{ steps.cython-python.outputs.python-path }}
           BUILDER_CI_TARGET: ${{ matrix.target }}
           BUILDER_CI_APP_RUN: ${{ matrix.run }}
           BUILDER_HEADLESS: '1'

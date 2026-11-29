@@ -106,11 +106,11 @@ def build_launcher(target: Target, egg=None):
             for name, arg in (("CC", "cc"), ("CXX", "c++")):
                 wrapper = b / f"zig-{arg}.sh"
                 frontend = [tc.compiler, arg, *tc.compiler_args[1:]]
-                wrapper.write_text("#!/bin/sh\nexec " + shlex.join(frontend) + ' "$@"\n', encoding="utf-8")
+                wrapper.write_text("#!/bin/sh\nexec " + " ".join(shlex.quote(arg) for arg in frontend) + ' "$@"\n', encoding="utf-8")
                 make_executable(wrapper)
                 env[name] = str(wrapper)
         rc = b / ("zig-rc.cmd" if platform.system() == "Windows" else "zig-rc.sh")
-        rc.write_text(("@echo off\n" + subprocess.list2cmdline([tc.compiler, "rc"]) + " %*\n") if platform.system() == "Windows" else ("#!/bin/sh\nexec " + shlex.join([tc.compiler, "rc"]) + ' "$@"\n'), encoding="utf-8")
+        rc.write_text(("@echo off\n" + subprocess.list2cmdline([tc.compiler, "rc"]) + " %*\n") if platform.system() == "Windows" else ("#!/bin/sh\nexec " + " ".join(shlex.quote(arg) for arg in [tc.compiler, "rc"]) + ' "$@"\n'), encoding="utf-8")
         if platform.system() != "Windows":
             make_executable(rc)
         # Declaring the cross build keeps CMake from applying Darwin host

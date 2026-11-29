@@ -25,7 +25,7 @@ description = "py_upper standalone Python application"
 # No project-level version bound: tested versions and dependency constraints
 # are documented separately; omission does not promise arbitrary Python support.
 # Runtime dependencies of your application, as requirement strings, e.g.
-# "PySide6==6.12.0", "pyserial==3.5", "bleak==3.0.2", "qasync==0.28.0".
+# "PySide6", "pyserial", "bleak", "qasync".
 # The template ships none: a fork must not inherit the pins of whoever cloned
 # first. Declare yours in the working copy; builder resolves the matching
 # wheels for every target and installs them into the bundle.

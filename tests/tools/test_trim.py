@@ -304,7 +304,10 @@ def test_trim_preserves_runtime_version_and_plugin_discovery(tmp_path, monkeypat
     """验证安全裁剪后版本查询和插件入口点发现仍可使用。
 
     Installed metadata is runtime input even when no module imports it."""
-    from importlib import metadata
+    try:
+        from importlib import metadata
+    except ImportError:
+        import importlib_metadata as metadata
 
     site = tmp_path / "site-packages"
     distribution = site / ("trim_metadata_demo-1.2.3." + metadata_kind)
@@ -335,7 +338,10 @@ def test_trim_preserves_runtime_version_and_plugin_discovery(tmp_path, monkeypat
 @pytest.mark.parametrize("preset", ["release", "minimal"])
 def test_explicit_metadata_trim_removes_both_installed_formats(tmp_path, preset):
     """验证显式元数据裁剪同时处理 dist-info 和 egg-info。"""
-    from importlib import metadata
+    try:
+        from importlib import metadata
+    except ImportError:
+        import importlib_metadata as metadata
 
     site = tmp_path / "site-packages"
     for suffix, name in (("dist-info", "METADATA"), ("egg-info", "PKG-INFO")):

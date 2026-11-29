@@ -813,10 +813,12 @@ def test_manifest_naming_a_missing_member_is_refused(tmp_path):
         EncryptedEggImporter(egg, key, "extract")
 
 
-def test_old_cache_entries_are_pruned_but_the_previous_build_is_kept(tmp_path):
+def test_old_cache_entries_are_pruned_but_the_previous_build_is_kept(tmp_path, monkeypatch):
     """验证缓存清理保留当前及最近一次构建。
 
     A new tag per release must not leave one cache directory per version."""
+    assert egg_loader.CACHE_KEEP is None
+    monkeypatch.setattr(egg_loader, "CACHE_KEEP", 2)
     cache = tmp_path / "egg-cache"
     cache.mkdir()
     stale = []

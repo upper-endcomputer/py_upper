@@ -28,13 +28,13 @@ def test_retry_after_always_produces_a_finite_nonnegative_delay(header):
     """验证非法 Retry-After 不会产生负数、无穷大或 NaN 等待时间。"""
     error = HTTPError('https://example.invalid', 429, 'busy', {'Retry-After': header}, None)
     delay = net._retry_delay(error, 1)
-    assert math.isfinite(delay) and 0 <= delay <= net.MAX_BACKOFF
+    assert math.isfinite(delay) and 0 <= delay
     assert delay == 2.0
 
 
-@pytest.mark.parametrize('header,expected', [('0', 0.0), ('3', 3.0), ('100', net.MAX_BACKOFF)])
-def test_valid_retry_after_is_respected_and_bounded(header, expected):
-    """验证有效重试等待时间被采用并受到最大退避限制。"""
+@pytest.mark.parametrize('header,expected', [('0', 0.0), ('3', 3.0), ('100', 100.0)])
+def test_valid_retry_after_is_respected_without_policy_cap(header, expected):
+    """验证合法服务端等待时间原样采用，不受项目数值上限截断。"""
     error = HTTPError('https://example.invalid', 429, 'busy', {'Retry-After': header}, None)
     assert net._retry_delay(error, 1) == expected
 
@@ -120,3 +120,12 @@ def test_runtime_archive_requires_safe_filter_support(tmp_path, monkeypatch):
     monkeypatch.delattr(tarfile, 'data_filter', raising=False)
     with pytest.raises(RuntimeError, match='tarfile.data_filter'):
         safe_extract(tmp_path / 'unused.tar.gz', tmp_path / 'extracted')
+
+
+def test_network_environment_has_no_policy_upper_bound(monkeypatch):
+    """大于旧上限的操作者配置必须原样到达网络层，默认不设请求截止。"""
+    monkeypatch.setenv('AUDIT_RETRIES', '1000')
+    monkeypatch.setenv('AUDIT_TIMEOUT', '36000')
+    assert net._env_int('AUDIT_RETRIES', 4) == 1000
+    assert net._env_float('AUDIT_TIMEOUT', 45) == 36000
+    assert net.DEFAULT_TIMEOUT is None and net.DEFAULT_RETRIES is None

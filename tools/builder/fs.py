@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 import hashlib
+import itertools
 import os
 import shutil
 import stat
@@ -23,7 +24,7 @@ EXECUTE_BITS = stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH
 # not a verdict. ``winerror`` is the only place that distinction lives: POSIX
 # reports a genuinely undeletable tree with the same ``EACCES``.
 _BUSY_WINERRORS = frozenset({5, 32, 33})  # access denied, sharing violation, lock violation
-_BUSY_ATTEMPTS = 30
+_BUSY_ATTEMPTS = None
 _BUSY_DELAY = 0.25
 
 
@@ -36,7 +37,7 @@ Whether Windows refused a filesystem operation because another process holds the
 
 
 def _housekeeping(step, *, path: Path) -> None:
-    """执行文件操作；只对占用错误做有界重试，耗尽后抛出包含路径的 RuntimeError。
+    """执行文件操作；只对占用错误等待重试，默认不设次数上限；显式限额耗尽时保留详细错误。
 
 Run one filesystem step, waiting out a tree another process still holds.
 
@@ -47,14 +48,14 @@ Run one filesystem step, waiting out a tree another process still holds.
     keeps a locked tree from stalling the build forever; and the message names
     the only things the user can actually act on.
     """
-    for attempt in range(1, _BUSY_ATTEMPTS + 1):
+    for attempt in itertools.count(1):
         try:
             step()
             return
         except OSError as exc:
             if not _busy(exc):
                 raise
-            if attempt == _BUSY_ATTEMPTS:
+            if _BUSY_ATTEMPTS is not None and attempt == _BUSY_ATTEMPTS:
                 raise RuntimeError(
                     f"{path}: Windows still reports this tree in use after {_BUSY_ATTEMPTS} "
                     f"attempts (WinError {exc.winerror}). Another process holds it: close the "

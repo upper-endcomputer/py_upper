@@ -27,13 +27,15 @@ int main() {
     fs::create_directories(base / "merged-current");
     fs::last_write_time(base / "merged-old",
         fs::file_time_type::clock::now() - std::chrono::hours(24));
+    prune_bundle_cache(base, "merged-current");
+    if (!fs::exists(base / "merged-old")) return 4;
     {
         CacheLease active(base / ".lease-merged-old", false);
         if (!active.valid()) return 1;
-        prune_bundle_cache(base, "merged-current");
+        prune_bundle_cache(base, "merged-current", 2);
         if (!fs::exists(base / "merged-old")) return 2;
     }
-    prune_bundle_cache(base, "merged-current");
+    prune_bundle_cache(base, "merged-current", 2);
     return fs::exists(base / "merged-old") ? 3 : 0;
 }
 ''')

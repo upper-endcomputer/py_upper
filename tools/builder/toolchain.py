@@ -168,7 +168,7 @@ def _msvc_environment(bat: Path, vc_target: str) -> dict[str, str]:
 # host platform and the Windows target is selected with clang's -target flag.
 # Zig bundles the Windows headers and static CRT the launcher links. The
 # archive identity is verified against the upstream index before unpacking.
-ZIG_VERSION = os.environ.get("BUILDER_ZIG_VERSION", "0.16.0")
+ZIG_VERSION = os.environ.get("BUILDER_ZIG_VERSION", "master")
 ZIG_INDEX_URL = "https://ziglang.org/download/index.json"
 ZIG_HOST_KEYS = {
     "x86_64": {"Windows": "x86_64-windows", "Darwin": "x86_64-macos", "Linux": "x86_64-linux"},
@@ -195,7 +195,7 @@ def _zig_entry(entry: dict) -> tuple[str, str]:
 
 
 def _zig_release(host_os: str, host_arch: str) -> tuple[str, str]:
-    """从官方索引解析固定版本对应的宿主资产，不静默切换版本。"""
+    """从官方索引解析所选版本的宿主资产，默认跟随上游master。"""
     try:
         index = http_json(ZIG_INDEX_URL)
     except Exception as exc:
@@ -300,7 +300,7 @@ def windows_gnu_cpython_defines(target: Target) -> tuple[str, ...]:
 def ensure_zig(target: Target) -> Toolchain:
     """校验并缓存宿主原生 Zig，生成带目标 triple 的 Windows 编译前端。
 
-    Download and unpack the pinned host-native Zig, then cross-compile.
+    Download and unpack the selected host-native Zig, then cross-compile.
 
     The compiler must run on the build host while emitting target code, so the
     archive is selected by host platform and the Windows target is passed with

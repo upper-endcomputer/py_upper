@@ -65,7 +65,7 @@ CACHE_ATTEMPTS = 3
 # release changes the tag, so without this every version ever installed left its
 # own ~1 MB directory behind forever. The previous entry is kept so a rollback
 # to the previous build still starts warm.
-CACHE_KEEP = 2
+CACHE_KEEP = None
 # Chunk size for hashing cached files: large enough to stay in the fast path of
 # hashlib, small enough that a bundle-sized file is never held twice in memory.
 HASH_CHUNK = 1 << 20
@@ -234,6 +234,8 @@ def _cache_lease(path, exclusive=False):
 # 淘汰旧版本前检查活跃租约；锁文件本身保留，防止不同进程锁住不同 inode。
 # 保留当前及最近版本；旧项仅在取得独占租约后删除，清理失败不阻断启动。
 def _prune_cache(cache_root, keep_name):
+    if CACHE_KEEP is None:
+        return
     # Only entries this loader owns. `merged-*` belongs to the launcher, which
     # extracts the extension bundles before Py_Initialize and is using that
     # directory right now: pruning it here deleted a live cache and forced the

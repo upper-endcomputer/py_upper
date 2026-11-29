@@ -400,6 +400,8 @@ Generate the C translation unit for every selected source.
     """
     root = cython_output_root()
     root.mkdir(parents=True, exist_ok=True)
+    if os.environ.get("BUILDER_CYTHON_PYTHON"):
+        host_python = Path(os.environ["BUILDER_CYTHON_PYTHON"])
     env = _cython_env(host_python)
     version = _cython_version(host_python, env) or "unknown"
     incremental = incremental_build_enabled()

@@ -5,6 +5,7 @@ from __future__ import annotations
 from .fs import unlink_missing
 
 import json
+import itertools
 import math
 import os
 import time
@@ -14,54 +15,53 @@ from pathlib import Path
 from typing import Any, BinaryIO
 
 RETRYABLE_HTTP_STATUS = {408, 425, 429, 500, 502, 503, 504}
-DEFAULT_TIMEOUT = 45.0
-DEFAULT_RETRIES = 4
-MAX_BACKOFF = 20.0
+DEFAULT_TIMEOUT = None
+DEFAULT_RETRIES = None
 
 
-def _env_int(name: str, default: int, minimum: int = 0, maximum: int = 10) -> int:
-    """读取并钳制整数环境选项；解析失败使用默认值。"""
+def _env_int(name: str, default: int, minimum: int = 0, maximum: int | None = None) -> int:
+    """读取非负整数环境选项，不设数值上限；解析失败使用默认值。"""
     try:
         value = int(os.environ.get(name, str(default)))
     except (TypeError, ValueError):
         return default
-    return max(minimum, min(maximum, value))
+    return max(minimum, value) if maximum is None else max(minimum, min(maximum, value))
 
 
-def _env_float(name: str, default: float, minimum: float = 1.0, maximum: float = 300.0) -> float:
-    """读取并钳制浮点环境选项；解析失败使用默认值。"""
+def _env_float(name: str, default: float, minimum: float = 1.0, maximum: float | None = None) -> float:
+    """读取正数环境选项，不设数值上限；解析失败使用默认值。"""
     try:
         value = float(os.environ.get(name, str(default)))
     except (TypeError, ValueError):
         return default
-    return max(minimum, min(maximum, value))
+    return max(minimum, value) if maximum is None else max(minimum, min(maximum, value))
 
 
 def _retry_delay(error: urllib.error.HTTPError, attempt: int) -> float:
-    """优先采用合法 Retry-After 秒数，否则指数退避；等待不超过上限。"""
+    """优先采用合法 Retry-After 秒数，否则指数退避；不截断服务端合法等待时间。"""
     retry_after = error.headers.get("Retry-After") if error.headers else None
     if retry_after:
         try:
             delay = float(retry_after)
             if math.isfinite(delay) and delay >= 0:
-                return min(delay, MAX_BACKOFF)
+                return delay
         except (TypeError, ValueError):
             pass
-    return min(2.0**attempt, MAX_BACKOFF)
+    return 2.0**attempt
 
 
 def open_url(request: urllib.request.Request) -> BinaryIO:
-    """按有界超时和重试策略打开请求；调用者负责关闭返回响应。"""
+    """按操作者配置打开请求，默认不设超时和重试次数上限；调用者负责关闭返回响应。"""
     retries = _env_int("BUILDER_HTTP_RETRIES", DEFAULT_RETRIES)
     timeout = _env_float("BUILDER_HTTP_TIMEOUT", DEFAULT_TIMEOUT)
     last_error: Exception | None = None
 
-    for attempt in range(retries + 1):
+    for attempt in itertools.count():
         try:
             return urllib.request.urlopen(request, timeout=timeout)
         except urllib.error.HTTPError as exc:
             last_error = exc
-            if exc.code not in RETRYABLE_HTTP_STATUS or attempt >= retries:
+            if exc.code not in RETRYABLE_HTTP_STATUS or (retries is not None and attempt >= retries):
                 raise
             delay = _retry_delay(exc, attempt)
             print(
@@ -71,9 +71,9 @@ def open_url(request: urllib.request.Request) -> BinaryIO:
             time.sleep(delay)
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             last_error = exc
-            if attempt >= retries:
+            if (retries is not None and attempt >= retries):
                 raise
-            delay = min(2.0**attempt, MAX_BACKOFF)
+            delay = 2.0**attempt
             print(
                 f"Network request failed for {request.full_url}: {exc}; "
                 f"retrying in {delay:g}s ({attempt + 1}/{retries})"
