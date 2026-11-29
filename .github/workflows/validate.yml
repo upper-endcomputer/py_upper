@@ -279,11 +279,12 @@ jobs:
         run: python -m pytest -q --junitxml=unit-results.xml
 
       - name: Test copied app without the base
-        run: python tools/check_app_tests.py
+        shell: bash
+        run: python tools/check_app_tests.py | tee app-tests.log
 
       - name: Test Windows target configuration differences
         if: matrix.os == 'windows-2025' && (matrix.target == 'windows-x86' || matrix.runtime-python)
-        run: python -m pytest tests/tools/test_config.py tests/tools/test_native_deployment.py tests/tools/test_qt_prune.py -q --junitxml=unit-results.xml
+        run: python -m pytest tests/tools/test_config.py tests/tools/test_native_deployment.py tests/tools/test_qt_prune.py -q --junitxml=target-results.xml
 
       - name: Report failing tests
         if: failure()
@@ -306,7 +307,7 @@ jobs:
       - name: Local end-to-end build with third-party wheel
         env:
           BUILDER_E2E: '1'
-        run: python -m pytest tests/tools/test_e2e_local.py -q
+        run: python -m pytest tests/tools/test_e2e_local.py -q --junitxml=e2e-results.xml
 
       - name: Doctor
         run: python tools/build.py --doctor --target ${{ matrix.target }}
@@ -424,6 +425,9 @@ jobs:
           path: |
             translator.json
             unit-results.xml
+            target-results.xml
+            e2e-results.xml
+            app-tests.log
             run.log
             gui-dependencies.log
           if-no-files-found: error
