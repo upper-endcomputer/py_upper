@@ -131,11 +131,11 @@ def _key_bytes(key_hex):
     return key
 
 
-# 规范化归档成员分隔符并拒绝空段、点段及绝对路径。
+# 规范化成员分隔符并拒绝空段、点段、绝对路径及 Windows 盘符/数据流。
 def _safe_member(name):
     text = name.replace('\\', '/')
     parts = text.split('/')
-    if not text or text.startswith('/') or any(part in ('', '.', '..') for part in parts):
+    if not text or text.startswith('/') or ':' in text or any(part in ('', '.', '..') for part in parts):
         raise ValueError('unsafe egg member: ' + name)
     return '/'.join(parts)
 

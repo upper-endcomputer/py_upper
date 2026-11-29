@@ -111,7 +111,7 @@ inline bool safe_member_name(const std::string& name, const std::string& prefix,
         return false;
     }
     if (name.find('\\') != std::string::npos || name.find('\0') != std::string::npos ||
-        name.front() == '/') {
+        name.front() == '/' || name.find(':') != std::string::npos) {
         error = "unsafe bundle member: " + name;
         return false;
     }

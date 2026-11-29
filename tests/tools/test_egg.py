@@ -402,7 +402,8 @@ def test_extract_cache_rebuilds_an_incomplete_directory(tmp_path):
     assert not list(root.parent.glob(".egg-*"))
 
 
-def test_extract_rejects_unsafe_members_without_leaving_staging_dirs(tmp_path):
+@pytest.mark.parametrize("member", ["../escape.py", "C:/escape.py", "C:escape.py", "pkg/file:stream"])
+def test_extract_rejects_unsafe_members_without_leaving_staging_dirs(tmp_path, member):
     """验证归档路径穿越被拒绝且不会残留解包暂存目录。"""
     import hashlib
     import json
@@ -410,9 +411,9 @@ def test_extract_rejects_unsafe_members_without_leaving_staging_dirs(tmp_path):
     payload = b"VALUE = 1\n"
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
-        archive.writestr("../escape.py", payload)
+        archive.writestr(member, payload)
         archive.writestr(MANIFEST_NAME, json.dumps(
-            {"files": {"../escape.py": hashlib.sha256(payload).hexdigest()}}))
+            {"files": {member: hashlib.sha256(payload).hexdigest()}}))
     key = bytes.fromhex(KEY)
     salt = bytes(16)
     header = MAGIC2 + salt
@@ -631,6 +632,7 @@ def test_egg_config_honours_an_explicit_false(monkeypatch):
 
 @pytest.mark.parametrize("value", [
     {"key_hex": "not-hex"},
+    {"key_hex": "a" * 33},
     {"key_hex": "00"},
     {"backend": "magic"},
     {"compression": "bzip2"},

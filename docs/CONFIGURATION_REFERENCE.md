@@ -129,7 +129,7 @@ cp app/pyproject.toml.example app/pyproject.toml
 
 ## App 名称
 
-项目名固定为 `builder`。最终 App 名称只在**一处**配置：当前应用配置（默认示例是本地 `app/pyproject.toml`，不入库，克隆后由 `app/pyproject.toml.example` 复制而来；自有应用则是 `--app` 指向的 `pyproject.toml`）的 `[tool.builder.app]` 节，当前是 `Upper`：
+构建实现包名为 `builder`；应用发行包名由 `[project].name` 决定。最终 App 名称只在**一处**配置：当前应用配置（默认示例是本地 `app/pyproject.toml`，不入库，克隆后由 `app/pyproject.toml.example` 复制而来；自有应用则是 `--app` 指向的 `pyproject.toml`）的 `[tool.builder.app]` 节，当前是 `Upper`：
 
 ```toml
 [tool.builder.app]
@@ -385,7 +385,7 @@ runtime_keep = []
 `bundle/builder.dat`，不再以散文件留在 `site-packages`。归档格式是
 `MAGIC2 (8 字节) + SALT (16) + TAG (32) + XOR(zip, SHAKE-256(key + SALT))`，
 `TAG = SHAKE-256(key + MAGIC2 + SALT + ciphertext)[:32]`；launcher 在导入应用入口前
-安装内存导入器，所以产物里不会再有 `main.py` / `main.pyd`。
+安装相应后端的导入器，所以产物里不会再有 `main.py` / `main.pyd`。
 
 `TAG` 让归档具备完整性校验：重打包、改一个字节、或用自己的 zip 顶替归档，都会在
 导入任何模块之前失败（`egg authentication failed` / `egg is not authenticated`）。
@@ -404,6 +404,8 @@ key_hex = "047636cf3ddbaae2346f597256416e858ee0b7c8b7448221e5babfbb4f74c20d"
 backend = "auto"          # auto / memory / extract
 compression = "deflated"  # deflated / stored / lzma
 ```
+
+`key_hex` 至少 16 字节，必须为偶数位十六进制。归档成员禁止 Windows 盘符与 ADS 冒号路径，所有平台使用同一限制。
 
 只有应用自己的代码进 egg：应用 `src` 下的 Python 模块、本次构建编译出的
 `.pyd`/`.so`，以及随应用分发的其它非原生文件。第三方 wheel、runtime 和
@@ -499,7 +501,7 @@ Windows 默认是 GUI 子系统（双击不弹控制台），从 cmd/CI 启动�
 
 `--verify` 是静态检查，`--run` 之前的最后一道门是**用目标 Python 真 import**：先由 bundled runtime 导入第三方依赖（合并模式下入口由 launcher 注册后导入），再由打包好的 launcher 验证入口与依赖。这一步能抓住静态检查看不到的问题（扩展链接方式、stdlib 扩展目录、第三方依赖缺失、Qt 裁剪过度）。
 
-CI 在每个原生平台上都跑同一套真实链路：单元测试 → 本地端到端构建（第三方 wheel、应用自带 native 库、lock/`--locked` 往返）→ doctor → 完整 PBS 构建 → 运行。本地 E2E 默认跳过，设置 `BUILDER_E2E=1` 打开。触发范围只有 develop（`push` 与面向 develop 的 `pull_request`）：`feature_*` 分支上的中间提交不跑矩阵，需要单独验证时用 `gh workflow run validate.yml --ref <branch>`。
+CI 配置为每个原生平台执行构建链路（不代表本轮已触发）：单元测试 → 本地端到端构建（第三方 wheel、应用自带 native 库、lock/`--locked` 往返）→ doctor → 完整目标构建 → 按矩阵选择 GUI 运行。Windows x86 不运行 GUI；Linux ARM64 在独立 release 检查中解包 TGZ/DEB 后运行 offscreen GUI。本地 E2E 默认跳过，设置 `BUILDER_E2E=1` 打开。触发范围只有 develop（`push` 与面向 develop 的 `pull_request`）：`feature_*` 分支上的中间提交不跑矩阵，需要单独验证时用 `gh workflow run validate.yml --ref <branch>`。
 
 ## Git
 

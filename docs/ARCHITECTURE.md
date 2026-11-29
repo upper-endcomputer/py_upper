@@ -35,7 +35,7 @@ MVVMQtApplication → MVVMApplication → Model / Service / ViewModel / View
 3. `application_build.py` 编译应用模块并维护增量缓存；`egg.py` / `egg_loader.py` 管理可选归档。`merge=all/directory/none` 是已有配置选择。
 4. `package.py` 编译 launcher 并组装目录；`native/` 解析与补齐动态库闭包；`trim.py` / `qt_prune.py` 实施保留与裁剪策略。
 5. Linux 本机构建在发布前预编译标准库 checked-hash 字节码。launcher 禁止在安装目录写字节码；跨架构构建不运行目标解释器。
-6. `verify.py` 检查布局、架构和依赖，再执行目标 Python 与 launcher import smoke。`--run` 继续调用实际应用入口。
+6. `verify.py` 只静态检查布局、架构和依赖；构建 CLI 随后执行目标 Python 与 launcher import smoke。独立 `--verify` 不执行这些 smoke，`--run` 才继续调用实际应用入口并检查 GUI readiness。
 
 发布替换采用“旧包暂存 → 新包 rename → 删除旧包”，新包 rename 失败恢复旧包。两次 rename 有间隙，进程被强制终止的恢复不在当前保证内；CLI 先在候选目录完成静态与 smoke 检查，非 Linux 正式发布还先完成签名与签名后 smoke；失败不会替换旧应用。
 

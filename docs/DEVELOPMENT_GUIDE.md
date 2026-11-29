@@ -24,7 +24,7 @@ Target Contract（目标契约：OS / 架构 / Python 版本 / ABI / wheel 标�
 
 - **宿主 Python 和目标 Python 完全解耦。** 你可以用 3.11 的开发机给 3.10 的目标打包，甚至交叉到别的架构。目标是哪个版本，只在应用的 `pyproject.toml` 里写一次。
 - **平台差异只在 Target Contract 里表达。** 代码里所有 `if target.os == ...` 都从 `Target`/`TargetPython` 取值，不再各自判断。
-- **自己的代码 Cython 化，第三方库原样安装。** 应用 `src/**/*.py` 编译成 `.so/.pyd`（`__init__.py` 保留为包标记），第三方依赖按目标平台的 wheel 解包进 `site-packages`。
+- **自己的代码 Cython 化，第三方库原样安装。** 应用 `src/**/*.py` 编译成 `.so/.pyd`（合并模式保留 `__init__.py` 包标记，非合并模式可编译包标记），第三方依赖按目标平台的 wheel 解包进 `site-packages`。
 
 构建流水线（`python tools/build.py`）：
 
@@ -49,7 +49,7 @@ Target Contract（目标契约：OS / 架构 / Python 版本 / ABI / wheel 标�
 | Windows（x86 / x86_64 / arm64） | Windows | Visual Studio Build Tools（含 C++）、`cmake`；无 VS 的 macOS/Linux 宿主可用 Zig 交叉构建 |
 | Linux（x86_64 / arm64） | Linux | `gcc`/`g++`、`cmake`、`ninja`、`binutils`；采集外部库时需要 `ldconfig`、`patchelf` |
 
-交叉目标（例如在 macOS 上打 Linux 包）可以 build/verify，但不会冒充在当前机器运行；带平台标记的第三方依赖需要目标平台的宿主，见 §8.1。
+交叉构建依赖目标工具链、SDK 与 wheel，不能据支持矩阵推断任意宿主都能构建任意目标；已接入的 Windows Zig 路径可以 build/verify，但不会在非目标宿主运行；带平台标记的第三方依赖需要目标平台的宿主，见 §8.1。
 
 **Windows 的 Zig 回退（无 VS 构建）：** 在 macOS/Linux 宿主上设置 `BUILDER_WINDOWS_TOOLCHAIN=zig`，构建工具会自动下载、SHA256 校验并使用**宿主原生** Zig（`BUILDER_ZIG_VERSION`，默认 `0.16.0`），用 `zig cc -target <arch>-windows-gnu` 交叉编译 launcher 和 Cython 扩展。注意：
 - 产物使用 MinGW-w64 CRT/ABI（Zig 0.16 不提供 MSVC 交叉 CRT），与 CPython 官方 `python313.lib` 兼容；
@@ -986,7 +986,7 @@ macOS 正式发布会在入 egg 前签名应用扩展，散落的可加载 Mach-
 | macOS | `.app`；codesign、ZIP 公证和 staple | Mach-O 识别、x86_64/ARM64 公证 Accepted/Invalid 分支 | x86_64、ARM64 |
 | Linux | 独立目录；CPack TGZ/DEB/RPM | 缺少 RPM 工具、按目标发布与清单 | x86_64、ARM64 |
 
-三平台均执行单元测试、真实本地 E2E 和完整应用构建。正式应用 GUI 冒烟在 Windows x86_64/ARM64、macOS 双架构和 Linux x86_64 启用；Windows x86 和 Linux ARM64 不执行该 GUI 步骤。签名、公证单元测试使用 mock，不代表真实 Windows 证书或 Apple Developer ID 已验收；当前 CI 未配置正式签名身份。Windows MSI/安装向导和 macOS DMG/PKG 自动生成目前未实现。
+三平台均执行单元测试、真实本地 E2E 和完整应用构建。正式应用 GUI 冒烟在 Windows x86_64/ARM64、macOS 双架构和 Linux x86_64 启用；Windows x86 和 Linux ARM64 不执行该 integration GUI 步骤；Linux ARM64 另在 release job 解包 TGZ/DEB 后执行 offscreen GUI。签名、公证单元测试使用 mock，不代表真实 Windows 证书或 Apple Developer ID 已验收；当前 CI 未配置正式签名身份。Windows MSI/安装向导和 macOS DMG/PKG 自动生成目前未实现。
 
 ## 当前测试目录（2026-11-29）
 

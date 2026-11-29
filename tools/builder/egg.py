@@ -92,7 +92,7 @@ class EggConfig:
     def __post_init__(self) -> None:
         """规范化密钥、后端与压缩方式；无效取值阻止归档生成。"""
         text = str(self.key_hex or "").strip()
-        if not _KEY_PATTERN.match(text):
+        if not _KEY_PATTERN.match(text) or len(text) % 2:
             raise RuntimeError("[tool.builder.egg].key_hex must be a hexadecimal string")
         if len(bytes.fromhex(text)) < 16:
             raise RuntimeError("[tool.builder.egg].key_hex must contain at least 16 bytes")

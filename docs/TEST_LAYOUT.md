@@ -1,3 +1,5 @@
+当前审计补充（2026-11-29）：README/egg 路径校验修复后全量 520 passed / 4 skipped，应用 62 passed，工具 458 passed / 4 skipped；新增 4 个密钥/Windows 归档路径参数化场景，34 个测试模块不变。下面的 516/4 等数字是 a9b7164 及之前测试布局迁移的历史基线。
+
 当前命名更新：基座包为 tools/builder，启动器测试子目录为 tests/tools/builder；本轮移除旧表拒绝测试，517/4 回到 516/4，34 模块；其他断言不变。以下覆盖表保留上轮验证边界；本轮命令原文见 TEST_LAYOUT_VERIFICATION.txt。
 
 # 根 tests 分类布局与 launcher 验证
