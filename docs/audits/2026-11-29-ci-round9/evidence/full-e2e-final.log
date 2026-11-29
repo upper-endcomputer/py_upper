@@ -1,0 +1,47 @@
+....s................................................................... [ 13%]
+........................................................................ [ 26%]
+.........................ss............................................. [ 40%]
+........................................................................ [ 53%]
+........................................................................ [ 66%]
+........................................................................ [ 80%]
+..................................F..................................... [ 93%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+_________ test_ci_required_gate_rejects_missing_validation[False-None] _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff816facf0>
+full = False, failed = None
+
+    @pytest.mark.parametrize('full,failed', [(False, None), (True, None), (False, 'build-tool-compat'), (True, 'native-integration'), (True, 'aggregate-artifacts')])
+    def test_ci_required_gate_rejects_missing_validation(monkeypatch, full, failed):
+        """执行统一门禁原码，快速/完整模式均不能将失败依赖洗成成功。"""
+        import json
+        import textwrap
+        workflow = (ROOT / '.github/workflows/validate.yml').read_text(encoding='utf-8')
+        block = workflow.split('      - name: Enforce selected validation contract\n', 1)[1]
+        code = textwrap.dedent(block.split('        run: |\n', 1)[1])
+        results = {name: {'result': 'success'} for name in ('scope', 'build-tool-compat')}
+        results['scope']['outputs'] = {'full': str(full).lower()}
+        for name in ('native-integration', 'aggregate-artifacts'):
+            results[name] = {'result': 'success' if full else 'skipped'}
+        if failed:
+            results[failed]['result'] = 'failure'
+        monkeypatch.setenv('RESULTS', json.dumps(results))
+        if failed or not full:
+            with pytest.raises(AssertionError):
+                exec(compile(code, 'required-gate', 'exec'), {})
+        else:
+>           exec(compile(code, 'required-gate', 'exec'), {})
+
+tests/tools/test_test_layout.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   AssertionError: partial validation is not allowed
+
+required-gate:6: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] tests/app/test_app.py:78: PySide6 is only required for the packaged application
+SKIPPED [1] tests/tools/test_build_tool_compat.py:2012: the auto-link pragma belongs to the Windows pyconfig.h
+SKIPPED [1] tests/tools/test_build_tool_compat.py:2069: handle inheritance for GUI-subsystem children belongs to Windows
+1 failed, 534 passed, 3 skipped in 142.52s (0:02:22)

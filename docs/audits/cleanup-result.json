@@ -1,0 +1,40 @@
+{
+  "deleted_top_level": [
+    {
+      "path": ".tmp/builder-358900",
+      "allocated_bytes": 4096
+    },
+    {
+      "path": ".tmp/builder-360819",
+      "allocated_bytes": 4096
+    },
+    {
+      "path": ".tmp/builder-rename",
+      "allocated_bytes": 106549248
+    },
+    {
+      "path": ".tmp/ci-audit",
+      "allocated_bytes": 1566507008
+    },
+    {
+      "path": ".tmp/cleanup",
+      "allocated_bytes": 14450688
+    },
+    {
+      "path": ".tmp/framework-integration",
+      "allocated_bytes": 12288
+    },
+    {
+      "path": ".tmp/optimization-audit",
+      "allocated_bytes": 1017192448
+    },
+    {
+      "path": ".tmp/release-lifecycle",
+      "allocated_bytes": 41562112
+    }
+  ],
+  "deleted_entries": 140367,
+  "source_hash_checks": 675,
+  "build_lock_unchanged": true,
+  "review_unchanged": true
+}

@@ -1,0 +1,20 @@
+Using Python 3.10.22 environment at: .tmp/optimization-audit/compat/3.10/venv
+Resolved 14 packages in 421ms
+Downloading cython (3.2MiB)
+ Downloaded cython
+Prepared 9 packages in 115ms
+Installed 14 packages in 9ms
+ + cython==3.3.2
+ + exceptiongroup==1.3.2
+ + importlib-metadata==9.0.1
+ + iniconfig==2.3.1
+ + packaging==26.4
+ + pluggy==1.7.0
+ + pygments==2.21.0
+ + pytest==9.2.0
+ + pyyaml==6.0.4
+ + setuptools==84.2.1
+ + tomli==2.5.0
+ + typing-extensions==4.16.0
+ + wheel==0.48.0
+ + zipp==4.1.2

@@ -1,0 +1,32 @@
+....s................................................................... [ 12%]
+........................................................................ [ 25%]
+.........................ss............................................s [ 38%]
+s....................................................................... [ 51%]
+.....................................................s.................. [ 64%]
+........................................................................ [ 77%]
+........................................................................ [ 89%]
+.........................................................                [100%]
+============================= slowest 15 durations =============================
+5.37s call     tests/tools/test_cython_dependencies.py::test_external_include_changes_generated_code
+2.25s call     tests/tools/builder/test_launcher_deployment.py::test_native_exit_code_and_no_dialog
+1.77s call     tests/tools/test_test_layout.py::test_disk_modules_match_real_collection
+1.72s call     tests/tools/builder/test_cache_leases.py::test_native_pruner_preserves_active_cache
+1.70s setup    tests/tools/builder/test_launcher_deployment.py::test_launcher_uses_loaded_image_even_with_an_unrelated_argv0
+0.93s call     tests/tools/test_merged_build.py::test_native_egg_reader_matches_the_python_egg_format
+0.35s call     tests/tools/test_build_tool_compat.py::test_every_source_module_defers_its_annotations
+0.34s call     tests/tools/test_build_tool_compat.py::test_build_cli_selects_an_external_app_before_config_load
+0.32s call     tests/tools/test_build_tool_compat.py::test_build_cli_documents_the_app_directory_option
+0.32s call     tests/tools/test_cli_lock_help.py::test_help_remains_available_while_build_is_locked
+0.31s call     tests/tools/builder/test_startup_bytecode.py::test_linux_precompile_is_relocatable_and_rejects_stale_source
+0.29s call     tests/tools/test_app_contract.py::test_app_name_agrees_with_the_packaging_configuration
+0.17s call     tests/tools/test_build_tool_compat.py::test_application_directory_can_live_outside_the_framework
+0.17s call     tests/app/test_app.py::test_application_runs_without_base_modules
+0.16s call     tests/tools/test_qt_prune.py::test_configured_modules_reports_a_runtime_that_cannot_import_the_payload
+=========================== short test summary info ============================
+SKIPPED [1] tests/app/test_app.py:78: PySide6 is only required for the packaged application
+SKIPPED [1] tests/tools/test_build_tool_compat.py:1967: the auto-link pragma belongs to the Windows pyconfig.h
+SKIPPED [1] tests/tools/test_build_tool_compat.py:2024: handle inheritance for GUI-subsystem children belongs to Windows
+SKIPPED [1] tests/tools/test_e2e_local.py:484: set BUILDER_E2E=1 to run the full local build E2E
+SKIPPED [1] tests/tools/test_e2e_local.py:523: set BUILDER_E2E=1 to run the full local build E2E
+SKIPPED [1] tests/tools/test_native_deployment.py:204: requires cc, patchelf and readelf
+555 passed, 6 skipped in 19.83s

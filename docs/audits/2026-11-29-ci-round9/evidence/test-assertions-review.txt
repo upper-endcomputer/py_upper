@@ -1,0 +1,34 @@
+-    assert math.isfinite(delay) and 0 <= delay <= net.MAX_BACKOFF
++    assert math.isfinite(delay) and 0 <= delay
++    assert net._env_int('AUDIT_RETRIES', 4) == 1000
++    assert net._env_float('AUDIT_TIMEOUT', 45) == 36000
++    assert net.DEFAULT_TIMEOUT is None and net.DEFAULT_RETRIES is None
++    assert not hasattr(config, "CYTHON_MIN_PYTHON")
++    assert triggers == {"push": None, "pull_request": None,
+-            assert stripped == "tags: ['v*']"
+-            assert stripped == "- cron: '23 2 * * *'"
+-    assert triggers["push"] == ["develop"]
+-    assert triggers["pull_request"] == ["develop"]
+-    assert triggers["workflow_dispatch"] is None
+-    assert set(triggers) == {"push", "pull_request", "workflow_dispatch", "schedule"}
+-    assert "    tags: ['v*']" in text
+-    assert "    - cron: '23 2 * * *'" in text
+-    assert "BUILDER_CI_RUNTIME_PYTHON: ${{ matrix.runtime-python || env.PYTHON_STABLE }}" in text
+-    assert "dependencies: '[\"PySide2==5.15.2.1\"]'" in text
++    assert "BUILDER_CI_RUNTIME_PYTHON: ${{ matrix.runtime-python || needs.scope.outputs.runtime }}" in text
++    assert "dependencies: '[\"PySide2\"]'" in text
+-    assert config.pip_transfer_args() == ["--timeout", "120", "--retries", "10"]
++    assert config.pip_transfer_args() == []
+-    assert config.pip_transfer_args() == ["--timeout", "45", "--retries", "10"]
++    assert config.pip_transfer_args() == ["--timeout", "45"]
+-    assert not _supported_cython("3.0.12")
++    assert _supported_cython("3.0.12")
++    assert _supported_cython("3.3.2")
++    assert _supported_cython("99.0.0a1")
++    assert not _supported_cython(None)
++    assert not _supported_cython("invalid")
++    assert CYTHON_REQUIREMENT == "Cython"
++    assert egg_loader.CACHE_KEEP is None
++    assert loader.CACHE_KEEP is None
+-    assert all(Path(p).parent.as_posix() in ('tests/app', 'tests/tools', 'tests/tools/builder') for p in disk)
+-        assert not list((ROOT / directory).rglob('test_*.py')), directory

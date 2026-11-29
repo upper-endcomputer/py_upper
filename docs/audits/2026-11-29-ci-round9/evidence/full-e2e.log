@@ -1,0 +1,140 @@
+....s................................................................... [ 13%]
+........................................................................ [ 26%]
+.........................ss.......................................FF.... [ 40%]
+........................................................................ [ 53%]
+........................................................................ [ 66%]
+........................................................................ [ 80%]
+........................................................................ [ 93%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+___________ test_local_build_end_to_end_with_third_party_dependency ____________
+
+    @pytest.mark.skipif(os.environ.get("BUILDER_E2E") != "1", reason="set BUILDER_E2E=1 to run the full local build E2E")
+    def test_local_build_end_to_end_with_third_party_dependency():
+        """执行包含第三方依赖的完整构建、锁定复建和搬迁运行。"""
+        target = host_target()
+        temp_root = _prepare_repo()
+        try:
+            repo = temp_root / "repo"
+            result = _run_build(repo, "--run", "--target", target.key)
+>           assert result.returncode == 0, result.stdout + "\n" + result.stderr
+E           AssertionError: [1/6] Runtime + SDK
+E             [2/6] Third-party dependencies
+E             Dependency resolution: host fallback; target environment markers are not guaranteed. Prefer a target-native lock and wheelhouse.
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m pip download --disable-pip-version-check --only-binary=:all: --prefer-binary --cache-dir /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-29ko6w_e/repo/.cache/pip --dest /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-29ko6w_e/repo/build/wheels/linux-arm64 --timeout 120 --retries 10 --implementation cp --python-version 3.14 --abi cp314 --abi abi3 --abi none --platform manylinux_2_39_aarch64 --platform manylinux_2_34_aarch64 --no-index --find-links /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-29ko6w_e/repo/build/e2e-wheelhouse demo-pkg==1.0.0 demo-native==1.0.0
+E             Looking in links: /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-29ko6w_e/repo/build/e2e-wheelhouse
+E             Processing /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-29ko6w_e/repo/build/e2e-wheelhouse/demo_pkg-1.0.0-py3-none-any.whl
+E             Processing /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-29ko6w_e/repo/build/e2e-wheelhouse/demo_native-1.0.0-cp314-cp314-manylinux_2_39_aarch64.whl
+E             Saved /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-29ko6w_e/repo/build/wheels/linux-arm64/demo_pkg-1.0.0-py3-none-any.whl
+E             Saved /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-29ko6w_e/repo/build/wheels/linux-arm64/demo_native-1.0.0-cp314-cp314-manylinux_2_39_aarch64.whl
+E             Successfully downloaded demo-pkg demo-native
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m pip install --disable-pip-version-check --no-input --upgrade --target /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-29ko6w_e/repo/build/host-tools/cython-py3_14 --timeout 120 --retries 10 Cython
+E             Collecting Cython
+E               Downloading cython-3.3.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (5.0 kB)
+E             Downloading cython-3.3.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (3.3 MB)
+E                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.3/3.3 MB 55.7 MB/s  0:00:00
+E             Installing collected packages: Cython
+E             Successfully installed Cython-3.3.2
+E             Cython: 17 of 17 module(s) changed
+E             + +/opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../build/cache/cython/application.c application.py
+E              /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../build/cache/cython/main.c main.py+
+E              /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../build/cache/cython/mvvm/async_lifecycle.c async_lifecycle.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/core/base_view_model.c base_view_model.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/core/command.c command.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/core/observable.c observable.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/models/about_model.c about_model.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/models/base_model.c base_model.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../build/cache/cython/mvvm/mvvm_application.c mvvm_application.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../build/cache/cython/mvvm/mvvm_bootstrap.c mvvm_bootstrap.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/services/greeting.c greeting.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/view_models/main_vm.c main_vm.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/views/about_window.c about_window.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/views/base_view.c base_view.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/views/main_window.c main_window.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../build/cache/cython/utils/paths.c paths.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../build/cache/cython/utils/qt_compat.c qt_compat.py
+E             Compile: 1 of 1 merged bundle(s) changed
+E             + merged _all (17 module(s)) -> builder_bundles/builder__all.cpython-314-aarch64-linux-gnu.so
+E             Encrypted egg: 8 application file(s), backend=auto
+E             Python stage ready: /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-29ko6w_e/repo/build/staging/linux-arm64/site-packages
+E             [3/6] Target launcher
+E             -- Configuring incomplete, errors occurred!
+E             ERROR: command failed with exit code 1: cmake -S /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-29ko6w_e/repo/launcher -B /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-29ko6w_e/repo/build/launcher/linux-arm64 -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILDER_PYTHON_INCLUDE=/home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-29ko6w_e/repo/build/e2e-sdk/linux-arm64/3.14.9/include/python3.14 -DBUILDER_APP_NAME=Upper -DBUILDER_CACHE_NAMESPACE=78822f6babd5b58e4e5400734d38db4b -DBUILDER_EMBEDDED_SOURCE=/home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-29ko6w_e/repo/build/launcher/linux-arm64/builder_embedded.cpp
+E             
+E             WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+E             CMake Error: CMake was unable to find a build program corresponding to "Ninja".  CMAKE_MAKE_PROGRAM is not set.  You probably need to select a different build tool.
+E             CMake Error: CMAKE_CXX_COMPILER not set, after EnableLanguage
+E             
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['/home/agent/shared_workspace/pc/py_upper/.tmp/ci-audit/venv/bin/python', 'tools/build.py', '--... You probably need to select a different build tool.\nCMake Error: CMAKE_CXX_COMPILER not set, after EnableLanguage\n').returncode
+
+tests/tools/test_e2e_local.py:492: AssertionError
+__________ test_local_build_embeds_application_owned_native_libraries __________
+
+    @pytest.mark.skipif(os.environ.get("BUILDER_E2E") != "1", reason="set BUILDER_E2E=1 to run the full local build E2E")
+    def test_local_build_embeds_application_owned_native_libraries():
+        """执行含应用自有原生依赖的完整构建，验证搬迁后仍能加载。
+    
+        Application-owned libraries must resolve their own dependency closure."""
+        target = host_target()
+        temp_root = _prepare_repo()
+        try:
+            repo = temp_root / "repo"
+            _make_app_native_tree(repo, target)
+            result = _run_build(repo, "--run", "--target", target.key)
+>           assert result.returncode == 0, result.stdout + "\n" + result.stderr
+E           AssertionError: [1/6] Runtime + SDK
+E             [2/6] Third-party dependencies
+E             Dependency resolution: host fallback; target environment markers are not guaranteed. Prefer a target-native lock and wheelhouse.
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m pip download --disable-pip-version-check --only-binary=:all: --prefer-binary --cache-dir /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-qn42g91m/repo/.cache/pip --dest /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-qn42g91m/repo/build/wheels/linux-arm64 --timeout 120 --retries 10 --implementation cp --python-version 3.14 --abi cp314 --abi abi3 --abi none --platform manylinux_2_39_aarch64 --platform manylinux_2_34_aarch64 --no-index --find-links /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-qn42g91m/repo/build/e2e-wheelhouse demo-pkg==1.0.0 demo-native==1.0.0
+E             Looking in links: /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-qn42g91m/repo/build/e2e-wheelhouse
+E             Processing /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-qn42g91m/repo/build/e2e-wheelhouse/demo_pkg-1.0.0-py3-none-any.whl
+E             Processing /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-qn42g91m/repo/build/e2e-wheelhouse/demo_native-1.0.0-cp314-cp314-manylinux_2_39_aarch64.whl
+E             Saved /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-qn42g91m/repo/build/wheels/linux-arm64/demo_pkg-1.0.0-py3-none-any.whl
+E             Saved /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-qn42g91m/repo/build/wheels/linux-arm64/demo_native-1.0.0-cp314-cp314-manylinux_2_39_aarch64.whl
+E             Successfully downloaded demo-pkg demo-native
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m pip install --disable-pip-version-check --no-input --upgrade --target /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-qn42g91m/repo/build/host-tools/cython-py3_14 --timeout 120 --retries 10 Cython
+E             Collecting Cython
+E               Using cached cython-3.3.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (5.0 kB)
+E             Using cached cython-3.3.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (3.3 MB)
+E             Installing collected packages: Cython
+E             Successfully installed Cython-3.3.2
+E             Cython: 17 of 17 module(s) changed
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../build/cache/cython/application.c application.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../build/cache/cython/main.c main.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../build/cache/cython/mvvm/async_lifecycle.c async_lifecycle.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/core/base_view_model.c base_view_model.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/core/command.c command.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/core/observable.c observable.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/models/about_model.c about_model.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/models/base_model.c base_model.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../build/cache/cython/mvvm/mvvm_application.c mvvm_application.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../build/cache/cython/mvvm/mvvm_bootstrap.c mvvm_bootstrap.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/services/greeting.c greeting.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/view_models/main_vm.c main_vm.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/views/about_window.c about_window.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/views/base_view.c base_view.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/views/main_window.c main_window.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../build/cache/cython/utils/paths.c paths.py
+E             + /opt/hermes/tools/python-3.14.9+20261021-linux-arm64/bin/python3.14 -m cython --force --depfile -3 -o ../../../build/cache/cython/utils/qt_compat.c qt_compat.py
+E             Compile: 1 of 1 merged bundle(s) changed
+E             + merged _all (17 module(s)) -> builder_bundles/builder__all.cpython-314-aarch64-linux-gnu.so
+E             Encrypted egg: 8 application file(s), backend=auto
+E             Python stage ready: /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-qn42g91m/repo/build/staging/linux-arm64/site-packages
+E             [3/6] Target launcher
+E             -- Configuring incomplete, errors occurred!
+E             ERROR: command failed with exit code 1: cmake -S /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-qn42g91m/repo/launcher -B /home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-qn42g91m/repo/build/launcher/linux-arm64 -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILDER_PYTHON_INCLUDE=/home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-qn42g91m/repo/build/e2e-sdk/linux-arm64/3.14.9/include/python3.14 -DBUILDER_APP_NAME=Upper -DBUILDER_CACHE_NAMESPACE=78822f6babd5b58e4e5400734d38db4b -DBUILDER_EMBEDDED_SOURCE=/home/agent/shared_workspace/pc/py_upper/.tmp/py-upper-e2e-qn42g91m/repo/build/launcher/linux-arm64/builder_embedded.cpp
+E             
+E             WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+E             CMake Error: CMake was unable to find a build program corresponding to "Ninja".  CMAKE_MAKE_PROGRAM is not set.  You probably need to select a different build tool.
+E             CMake Error: CMAKE_CXX_COMPILER not set, after EnableLanguage
+E             
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['/home/agent/shared_workspace/pc/py_upper/.tmp/ci-audit/venv/bin/python', 'tools/build.py', '--... You probably need to select a different build tool.\nCMake Error: CMAKE_CXX_COMPILER not set, after EnableLanguage\n').returncode
+
+tests/tools/test_e2e_local.py:534: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] tests/app/test_app.py:78: PySide6 is only required for the packaged application
+SKIPPED [1] tests/tools/test_build_tool_compat.py:2012: the auto-link pragma belongs to the Windows pyconfig.h
+SKIPPED [1] tests/tools/test_build_tool_compat.py:2069: handle inheritance for GUI-subsystem children belongs to Windows
+2 failed, 533 passed, 3 skipped in 114.74s (0:01:54)

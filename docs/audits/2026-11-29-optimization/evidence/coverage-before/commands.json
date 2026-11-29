@@ -1,0 +1,42 @@
+[
+  {
+    "command": [
+      "/home/agent/shared_workspace/pc/py_upper/.tmp/ci-audit/venv/bin/python",
+      "-m",
+      "coverage",
+      "run",
+      "-m",
+      "pytest",
+      "-q",
+      "-rs",
+      "-p",
+      "no:cacheprovider",
+      "--basetemp=/home/agent/shared_workspace/pc/py_upper/.tmp/optimization-audit/coverage-before/tmp",
+      "--durations=15",
+      "--junitxml=/home/agent/shared_workspace/pc/py_upper/.tmp/optimization-audit/coverage-before/junit.xml",
+      "-k",
+      "not test_input_lock_toolchain"
+    ],
+    "rc": 0
+  },
+  {
+    "command": [
+      "/home/agent/shared_workspace/pc/py_upper/.tmp/ci-audit/venv/bin/python",
+      "-m",
+      "coverage",
+      "combine"
+    ],
+    "rc": 0
+  },
+  {
+    "command": [
+      "/home/agent/shared_workspace/pc/py_upper/.tmp/ci-audit/venv/bin/python",
+      "-m",
+      "coverage",
+      "json",
+      "-o",
+      "/home/agent/shared_workspace/pc/py_upper/.tmp/optimization-audit/coverage-before/coverage.json"
+    ],
+    "rc": 0
+  }
+]

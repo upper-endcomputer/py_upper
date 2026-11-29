@@ -1,0 +1,62 @@
+{
+  "packaged_total": {
+    "total": {
+      "first": 0.22472123999614269,
+      "repeat_median": 0.21656359999906272,
+      "repeat_min": 0.21532084001228213,
+      "repeat_max": 0.2862391200615093,
+      "repeat_pstdev": 0.02782333321373055
+    }
+  },
+  "source_phases": {
+    "total": {
+      "first": 0.24152479995973408,
+      "repeat_median": 0.20937307993881404,
+      "repeat_min": 0.2045883199898526,
+      "repeat_max": 0.23148943996056914,
+      "repeat_pstdev": 0.009607849269220307
+    },
+    "interpreter_ready": {
+      "first": 0.05722016002982855,
+      "repeat_median": 0.03940640005748719,
+      "repeat_min": 0.03884908009786159,
+      "repeat_max": 0.04720624000765383,
+      "repeat_pstdev": 0.003154604445629255
+    },
+    "site_packages_imported": {
+      "first": 0.06527443998493254,
+      "repeat_median": 0.06669100001454353,
+      "repeat_min": 0.06468863994814456,
+      "repeat_max": 0.07146592007484287,
+      "repeat_pstdev": 0.002421580570407353
+    },
+    "qt_imported": {
+      "first": 0.042483999975956976,
+      "repeat_median": 0.03627120004966855,
+      "repeat_min": 0.03533923998475075,
+      "repeat_max": 0.0522363199852407,
+      "repeat_pstdev": 0.006395127455402446
+    },
+    "readiness": {
+      "first": 0.04194032005034387,
+      "repeat_median": 0.03854312002658844,
+      "repeat_min": 0.03831935999915004,
+      "repeat_max": 0.04065236006863415,
+      "repeat_pstdev": 0.0008733017691431252
+    },
+    "cleanup": {
+      "first": 0.0002873599296435714,
+      "repeat_median": 0.0003073600819334388,
+      "repeat_min": 0.000299959909170866,
+      "repeat_max": 0.00032680004369467497,
+      "repeat_pstdev": 9.388729035518217e-06
+    },
+    "process_exit": {
+      "first": 0.03431851998902857,
+      "repeat_median": 0.0266569999512285,
+      "repeat_min": 0.02607040002476424,
+      "repeat_max": 0.02801403997000307,
+      "repeat_pstdev": 0.000674985981383463
+    }
+  }
+}

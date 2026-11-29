@@ -1,0 +1,8 @@
+{
+  "id": 46237981717,
+  "head_sha": "50fbd4c195a014623011371f4e748e2cb28796c3",
+  "status": "completed",
+  "conclusion": "success",
+  "run_started_at": "2026-11-29T07:26:07Z",
+  "source": "public GitHub HTML; run start uses push trigger timestamp, not REST run_started_at"
+}

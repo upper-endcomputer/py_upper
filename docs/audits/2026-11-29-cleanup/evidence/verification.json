@@ -1,0 +1,12 @@
+{
+  "deleted_paths": 3702,
+  "deleted_entries": 360491,
+  "deleted_allocated_bytes": 12171345920,
+  "before_bytes": "13890703360\t.tmp",
+  "after_bytes": "1726943232\t.tmp",
+  "after_human": "1.7G\t.tmp",
+  "skipped": 2474,
+  "status_equal": true,
+  "missing_retained": [],
+  "remaining_deleted": []
+}

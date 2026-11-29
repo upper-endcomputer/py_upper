@@ -1,0 +1,3272 @@
+{
+  "total_count": 21,
+  "jobs": [
+    {
+      "id": 141259964631,
+      "run_id": 46235326988,
+      "workflow_name": "builder validation",
+      "head_branch": "develop",
+      "run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46235326988",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU_SlOM8AAAAg48AA1w",
+      "head_sha": "24fa1990ca76b8357e699715819e91fab4417448",
+      "url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/jobs/141259964631",
+      "html_url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46235326988/job/141259964631",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-29T06:51:00Z",
+      "started_at": "2026-11-29T06:51:02Z",
+      "completed_at": "2026-11-29T06:51:09Z",
+      "name": "CI / scope",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T06:51:03Z",
+          "completed_at": "2026-11-29T06:51:04Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-29T06:51:04Z",
+          "completed_at": "2026-11-29T06:51:06Z"
+        },
+        {
+          "name": "Run import json",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-29T06:51:06Z",
+          "completed_at": "2026-11-29T06:51:06Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-29T06:51:06Z",
+          "completed_at": "2026-11-29T06:51:06Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-29T06:51:06Z",
+          "completed_at": "2026-11-29T06:51:06Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141259964631",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000001558,
+      "runner_name": "GitHub Actions 1000001558",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 141259999650,
+      "run_id": 46235326988,
+      "workflow_name": "builder validation",
+      "head_branch": "develop",
+      "run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46235326988",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU_SlOM8AAAAg48CJog",
+      "head_sha": "24fa1990ca76b8357e699715819e91fab4417448",
+      "url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/jobs/141259999650",
+      "html_url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46235326988/job/141259999650",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-29T06:51:09Z",
+      "started_at": "2026-11-29T06:51:45Z",
+      "completed_at": "2026-11-29T06:53:03Z",
+      "name": "native-integration (ubuntu-24.04-arm, linux-arm64, false)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T06:51:46Z",
+          "completed_at": "2026-11-29T06:51:47Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-29T06:51:47Z",
+          "completed_at": "2026-11-29T06:51:49Z"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-29T06:51:49Z",
+          "completed_at": "2026-11-29T06:51:57Z"
+        },
+        {
+          "name": "Create the local configuration with the repository's dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-29T06:51:57Z",
+          "completed_at": "2026-11-29T06:51:57Z"
+        },
+        {
+          "name": "Cache builder build inputs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-29T06:51:57Z",
+          "completed_at": "2026-11-29T06:52:05Z"
+        },
+        {
+          "name": "Install Python build tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-29T06:52:05Z",
+          "completed_at": "2026-11-29T06:52:19Z"
+        },
+        {
+          "name": "Install Linux build tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-29T06:52:19Z",
+          "completed_at": "2026-11-29T06:52:44Z"
+        },
+        {
+          "name": "Install macOS build tools",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-11-29T06:52:44Z",
+          "completed_at": "2026-11-29T06:52:44Z"
+        },
+        {
+          "name": "Unit tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-29T06:52:44Z",
+          "completed_at": "2026-11-29T06:52:58Z"
+        },
+        {
+          "name": "Test copied app without the base",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 10,
+          "started_at": "2026-11-29T06:52:58Z",
+          "completed_at": "2026-11-29T06:52:58Z"
+        },
+        {
+          "name": "Test Windows target configuration differences",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11,
+          "started_at": "2026-11-29T06:52:58Z",
+          "completed_at": "2026-11-29T06:52:58Z"
+        },
+        {
+          "name": "Report failing tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-29T06:52:58Z",
+          "completed_at": "2026-11-29T06:52:58Z"
+        },
+        {
+          "name": "Local end-to-end build with third-party wheel",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13,
+          "started_at": "2026-11-29T06:52:58Z",
+          "completed_at": "2026-11-29T06:52:58Z"
+        },
+        {
+          "name": "Doctor",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 14,
+          "started_at": "2026-11-29T06:52:58Z",
+          "completed_at": "2026-11-29T06:52:58Z"
+        },
+        {
+          "name": "Full integration build and optional GUI run",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 15,
+          "started_at": "2026-11-29T06:52:58Z",
+          "completed_at": "2026-11-29T06:52:58Z"
+        },
+        {
+          "name": "Build real Linux TGZ and DEB releases",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 16,
+          "started_at": "2026-11-29T06:52:58Z",
+          "completed_at": "2026-11-29T06:52:58Z"
+        },
+        {
+          "name": "Verify release hashes and extracted launchers",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 17,
+          "started_at": "2026-11-29T06:52:58Z",
+          "completed_at": "2026-11-29T06:52:58Z"
+        },
+        {
+          "name": "Upload TGZ release",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 18,
+          "started_at": "2026-11-29T06:52:58Z",
+          "completed_at": "2026-11-29T06:52:58Z"
+        },
+        {
+          "name": "Upload DEB release",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 19,
+          "started_at": "2026-11-29T06:52:58Z",
+          "completed_at": "2026-11-29T06:52:58Z"
+        },
+        {
+          "name": "Upload packaged artifact",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 20,
+          "started_at": "2026-11-29T06:52:58Z",
+          "completed_at": "2026-11-29T06:52:58Z"
+        },
+        {
+          "name": "Verify Qt 6.12 and async dependency compatibility",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 21,
+          "started_at": "2026-11-29T06:52:58Z",
+          "completed_at": "2026-11-29T06:52:58Z"
+        },
+        {
+          "name": "Upload native test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-11-29T06:52:58Z",
+          "completed_at": "2026-11-29T06:52:59Z"
+        },
+        {
+          "name": "Post Cache builder build inputs",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 42,
+          "started_at": "2026-11-29T06:52:59Z",
+          "completed_at": "2026-11-29T06:52:59Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 43,
+          "started_at": "2026-11-29T06:52:59Z",
+          "completed_at": "2026-11-29T06:52:59Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 44,
+          "started_at": "2026-11-29T06:52:59Z",
+          "completed_at": "2026-11-29T06:53:00Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 45,
+          "started_at": "2026-11-29T06:53:00Z",
+          "completed_at": "2026-11-29T06:53:00Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141259999650",
+      "labels": [
+        "ubuntu-24.04-arm"
+      ],
+      "runner_id": 1000001575,
+      "runner_name": "GitHub Actions 1000001575",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 141259999661,
+      "run_id": 46235326988,
+      "workflow_name": "builder validation",
+      "head_branch": "develop",
+      "run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46235326988",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU_SlOM8AAAAg48CJrQ",
+      "head_sha": "24fa1990ca76b8357e699715819e91fab4417448",
+      "url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/jobs/141259999661",
+      "html_url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46235326988/job/141259999661",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-29T06:51:09Z",
+      "started_at": "2026-11-29T06:51:11Z",
+      "completed_at": "2026-11-29T06:55:01Z",
+      "name": "native-integration (windows-11-arm, windows-arm64, true)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T06:51:12Z",
+          "completed_at": "2026-11-29T06:51:14Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-29T06:51:14Z",
+          "completed_at": "2026-11-29T06:51:26Z"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-29T06:51:26Z",
+          "completed_at": "2026-11-29T06:53:18Z"
+        },
+        {
+          "name": "Create the local configuration with the repository's dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-29T06:53:18Z",
+          "completed_at": "2026-11-29T06:53:18Z"
+        },
+        {
+          "name": "Cache builder build inputs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-29T06:53:18Z",
+          "completed_at": "2026-11-29T06:53:35Z"
+        },
+        {
+          "name": "Install Python build tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-29T06:53:35Z",
+          "completed_at": "2026-11-29T06:53:59Z"
+        },
+        {
+          "name": "Install Linux build tools",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-11-29T06:53:59Z",
+          "completed_at": "2026-11-29T06:53:59Z"
+        },
+        {
+          "name": "Install macOS build tools",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-11-29T06:53:59Z",
+          "completed_at": "2026-11-29T06:53:59Z"
+        },
+        {
+          "name": "Unit tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-29T06:53:59Z",
+          "completed_at": "2026-11-29T06:54:53Z"
+        },
+        {
+          "name": "Test copied app without the base",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 10,
+          "started_at": "2026-11-29T06:54:53Z",
+          "completed_at": "2026-11-29T06:54:54Z"
+        },
+        {
+          "name": "Test Windows target configuration differences",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11,
+          "started_at": "2026-11-29T06:54:54Z",
+          "completed_at": "2026-11-29T06:54:54Z"
+        },
+        {
+          "name": "Report failing tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-29T06:54:54Z",
+          "completed_at": "2026-11-29T06:54:54Z"
+        },
+        {
+          "name": "Local end-to-end build with third-party wheel",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13,
+          "started_at": "2026-11-29T06:54:54Z",
+          "completed_at": "2026-11-29T06:54:54Z"
+        },
+        {
+          "name": "Doctor",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 14,
+          "started_at": "2026-11-29T06:54:54Z",
+          "completed_at": "2026-11-29T06:54:54Z"
+        },
+        {
+          "name": "Full integration build and optional GUI run",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 15,
+          "started_at": "2026-11-29T06:54:54Z",
+          "completed_at": "2026-11-29T06:54:54Z"
+        },
+        {
+          "name": "Build real Linux TGZ and DEB releases",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 16,
+          "started_at": "2026-11-29T06:54:54Z",
+          "completed_at": "2026-11-29T06:54:54Z"
+        },
+        {
+          "name": "Verify release hashes and extracted launchers",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 17,
+          "started_at": "2026-11-29T06:54:54Z",
+          "completed_at": "2026-11-29T06:54:54Z"
+        },
+        {
+          "name": "Upload TGZ release",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 18,
+          "started_at": "2026-11-29T06:54:54Z",
+          "completed_at": "2026-11-29T06:54:54Z"
+        },
+        {
+          "name": "Upload DEB release",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 19,
+          "started_at": "2026-11-29T06:54:54Z",
+          "completed_at": "2026-11-29T06:54:54Z"
+        },
+        {
+          "name": "Upload packaged artifact",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 20,
+          "started_at": "2026-11-29T06:54:54Z",
+          "completed_at": "2026-11-29T06:54:54Z"
+        },
+        {
+          "name": "Verify Qt 6.12 and async dependency compatibility",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 21,
+          "started_at": "2026-11-29T06:54:54Z",
+          "completed_at": "2026-11-29T06:54:54Z"
+        },
+        {
+          "name": "Upload native test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-11-29T06:54:54Z",
+          "completed_at": "2026-11-29T06:54:55Z"
+        },
+        {
+          "name": "Post Cache builder build inputs",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 42,
+          "started_at": "2026-11-29T06:54:55Z",
+          "completed_at": "2026-11-29T06:54:55Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 43,
+          "started_at": "2026-11-29T06:54:55Z",
+          "completed_at": "2026-11-29T06:54:55Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 44,
+          "started_at": "2026-11-29T06:54:55Z",
+          "completed_at": "2026-11-29T06:54:59Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 45,
+          "started_at": "2026-11-29T06:54:59Z",
+          "completed_at": "2026-11-29T06:54:59Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141259999661",
+      "labels": [
+        "windows-11-arm"
+      ],
+      "runner_id": 1000001563,
+      "runner_name": "GitHub Actions 1000001563",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 141259999679,
+      "run_id": 46235326988,
+      "workflow_name": "builder validation",
+      "head_branch": "develop",
+      "run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46235326988",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU_SlOM8AAAAg48CJvw",
+      "head_sha": "24fa1990ca76b8357e699715819e91fab4417448",
+      "url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/jobs/141259999679",
+      "html_url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46235326988/job/141259999679",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-29T06:51:09Z",
+      "started_at": "2026-11-29T06:51:10Z",
+      "completed_at": "2026-11-29T06:54:20Z",
+      "name": "native-integration (windows-2025, windows-x86, false, [\"pyserial\"])",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T06:51:11Z",
+          "completed_at": "2026-11-29T06:51:12Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-29T06:51:12Z",
+          "completed_at": "2026-11-29T06:51:19Z"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-29T06:51:19Z",
+          "completed_at": "2026-11-29T06:52:59Z"
+        },
+        {
+          "name": "Create the local configuration with the repository's dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-29T06:52:59Z",
+          "completed_at": "2026-11-29T06:52:59Z"
+        },
+        {
+          "name": "Cache builder build inputs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-29T06:52:59Z",
+          "completed_at": "2026-11-29T06:53:02Z"
+        },
+        {
+          "name": "Install Python build tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-29T06:53:02Z",
+          "completed_at": "2026-11-29T06:53:24Z"
+        },
+        {
+          "name": "Install Linux build tools",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-11-29T06:53:24Z",
+          "completed_at": "2026-11-29T06:53:24Z"
+        },
+        {
+          "name": "Install macOS build tools",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-11-29T06:53:24Z",
+          "completed_at": "2026-11-29T06:53:24Z"
+        },
+        {
+          "name": "Unit tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-29T06:53:24Z",
+          "completed_at": "2026-11-29T06:54:15Z"
+        },
+        {
+          "name": "Test copied app without the base",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 10,
+          "started_at": "2026-11-29T06:54:15Z",
+          "completed_at": "2026-11-29T06:54:16Z"
+        },
+        {
+          "name": "Test Windows target configuration differences",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11,
+          "started_at": "2026-11-29T06:54:16Z",
+          "completed_at": "2026-11-29T06:54:16Z"
+        },
+        {
+          "name": "Report failing tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-29T06:54:16Z",
+          "completed_at": "2026-11-29T06:54:16Z"
+        },
+        {
+          "name": "Local end-to-end build with third-party wheel",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13,
+          "started_at": "2026-11-29T06:54:16Z",
+          "completed_at": "2026-11-29T06:54:16Z"
+        },
+        {
+          "name": "Doctor",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 14,
+          "started_at": "2026-11-29T06:54:16Z",
+          "completed_at": "2026-11-29T06:54:16Z"
+        },
+        {
+          "name": "Full integration build and optional GUI run",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 15,
+          "started_at": "2026-11-29T06:54:16Z",
+          "completed_at": "2026-11-29T06:54:16Z"
+        },
+        {
+          "name": "Build real Linux TGZ and DEB releases",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 16,
+          "started_at": "2026-11-29T06:54:16Z",
+          "completed_at": "2026-11-29T06:54:16Z"
+        },
+        {
+          "name": "Verify release hashes and extracted launchers",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 17,
+          "started_at": "2026-11-29T06:54:16Z",
+          "completed_at": "2026-11-29T06:54:16Z"
+        },
+        {
+          "name": "Upload TGZ release",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 18,
+          "started_at": "2026-11-29T06:54:16Z",
+          "completed_at": "2026-11-29T06:54:16Z"
+        },
+        {
+          "name": "Upload DEB release",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 19,
+          "started_at": "2026-11-29T06:54:16Z",
+          "completed_at": "2026-11-29T06:54:16Z"
+        },
+        {
+          "name": "Upload packaged artifact",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 20,
+          "started_at": "2026-11-29T06:54:16Z",
+          "completed_at": "2026-11-29T06:54:16Z"
+        },
+        {
+          "name": "Verify Qt 6.12 and async dependency compatibility",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 21,
+          "started_at": "2026-11-29T06:54:16Z",
+          "completed_at": "2026-11-29T06:54:16Z"
+        },
+        {
+          "name": "Upload native test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-11-29T06:54:16Z",
+          "completed_at": "2026-11-29T06:54:17Z"
+        },
+        {
+          "name": "Post Cache builder build inputs",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 42,
+          "started_at": "2026-11-29T06:54:17Z",
+          "completed_at": "2026-11-29T06:54:17Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 43,
+          "started_at": "2026-11-29T06:54:17Z",
+          "completed_at": "2026-11-29T06:54:17Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 44,
+          "started_at": "2026-11-29T06:54:17Z",
+          "completed_at": "2026-11-29T06:54:19Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 45,
+          "started_at": "2026-11-29T06:54:19Z",
+          "completed_at": "2026-11-29T06:54:19Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141259999679",
+      "labels": [
+        "windows-2025"
+      ],
+      "runner_id": 1000001562,
+      "runner_name": "GitHub Actions 1000001562",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 141259999682,
+      "run_id": 46235326988,
+      "workflow_name": "builder validation",
+      "head_branch": "develop",
+      "run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46235326988",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU_SlOM8AAAAg48CJwg",
+      "head_sha": "24fa1990ca76b8357e699715819e91fab4417448",
+      "url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/jobs/141259999682",
+      "html_url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46235326988/job/141259999682",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-29T06:51:09Z",
+      "started_at": "2026-11-29T06:51:15Z",
+      "completed_at": "2026-11-29T06:54:27Z",
+      "name": "native-integration (macos-15-intel, macos-x86_64, true)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T06:51:16Z",
+          "completed_at": "2026-11-29T06:51:19Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-29T06:51:19Z",
+          "completed_at": "2026-11-29T06:51:23Z"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-29T06:51:23Z",
+          "completed_at": "2026-11-29T06:52:55Z"
+        },
+        {
+          "name": "Create the local configuration with the repository's dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-29T06:52:55Z",
+          "completed_at": "2026-11-29T06:52:55Z"
+        },
+        {
+          "name": "Cache builder build inputs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-29T06:52:55Z",
+          "completed_at": "2026-11-29T06:53:28Z"
+        },
+        {
+          "name": "Install Python build tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-29T06:53:28Z",
+          "completed_at": "2026-11-29T06:53:53Z"
+        },
+        {
+          "name": "Install Linux build tools",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-11-29T06:53:53Z",
+          "completed_at": "2026-11-29T06:53:53Z"
+        },
+        {
+          "name": "Install macOS build tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-29T06:53:53Z",
+          "completed_at": "2026-11-29T06:53:54Z"
+        },
+        {
+          "name": "Unit tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-29T06:53:54Z",
+          "completed_at": "2026-11-29T06:54:22Z"
+        },
+        {
+          "name": "Test copied app without the base",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 10,
+          "started_at": "2026-11-29T06:54:22Z",
+          "completed_at": "2026-11-29T06:54:22Z"
+        },
+        {
+          "name": "Test Windows target configuration differences",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11,
+          "started_at": "2026-11-29T06:54:22Z",
+          "completed_at": "2026-11-29T06:54:22Z"
+        },
+        {
+          "name": "Report failing tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-29T06:54:22Z",
+          "completed_at": "2026-11-29T06:54:22Z"
+        },
+        {
+          "name": "Local end-to-end build with third-party wheel",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13,
+          "started_at": "2026-11-29T06:54:22Z",
+          "completed_at": "2026-11-29T06:54:22Z"
+        },
+        {
+          "name": "Doctor",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 14,
+          "started_at": "2026-11-29T06:54:22Z",
+          "completed_at": "2026-11-29T06:54:22Z"
+        },
+        {
+          "name": "Full integration build and optional GUI run",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 15,
+          "started_at": "2026-11-29T06:54:22Z",
+          "completed_at": "2026-11-29T06:54:22Z"
+        },
+        {
+          "name": "Build real Linux TGZ and DEB releases",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 16,
+          "started_at": "2026-11-29T06:54:22Z",
+          "completed_at": "2026-11-29T06:54:22Z"
+        },
+        {
+          "name": "Verify release hashes and extracted launchers",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 17,
+          "started_at": "2026-11-29T06:54:22Z",
+          "completed_at": "2026-11-29T06:54:22Z"
+        },
+        {
+          "name": "Upload TGZ release",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 18,
+          "started_at": "2026-11-29T06:54:22Z",
+          "completed_at": "2026-11-29T06:54:22Z"
+        },
+        {
+          "name": "Upload DEB release",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 19,
+          "started_at": "2026-11-29T06:54:22Z",
+          "completed_at": "2026-11-29T06:54:22Z"
+        },
+        {
+          "name": "Upload packaged artifact",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 20,
+          "started_at": "2026-11-29T06:54:22Z",
+          "completed_at": "2026-11-29T06:54:22Z"
+        },
+        {
+          "name": "Verify Qt 6.12 and async dependency compatibility",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 21,
+          "started_at": "2026-11-29T06:54:22Z",
+          "completed_at": "2026-11-29T06:54:22Z"
+        },
+        {
+          "name": "Upload native test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-11-29T06:54:22Z",
+          "completed_at": "2026-11-29T06:54:23Z"
+        },
+        {
+          "name": "Post Cache builder build inputs",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 42,
+          "started_at": "2026-11-29T06:54:23Z",
+          "completed_at": "2026-11-29T06:54:23Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 43,
+          "started_at": "2026-11-29T06:54:23Z",
+          "completed_at": "2026-11-29T06:54:23Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 44,
+          "started_at": "2026-11-29T06:54:23Z",
+          "completed_at": "2026-11-29T06:54:24Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 45,
+          "started_at": "2026-11-29T06:54:24Z",
+          "completed_at": "2026-11-29T06:54:25Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141259999682",
+      "labels": [
+        "macos-15-intel"
+      ],
+      "runner_id": 1000001559,
+      "runner_name": "GitHub Actions 1000001559",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 141259999689,
+      "run_id": 46235326988,
+      "workflow_name": "builder validation",
+      "head_branch": "develop",
+      "run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46235326988",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU_SlOM8AAAAg48CJyQ",
+      "head_sha": "24fa1990ca76b8357e699715819e91fab4417448",
+      "url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/jobs/141259999689",
+      "html_url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46235326988/job/141259999689",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-29T06:51:09Z",
+      "started_at": "2026-11-29T06:51:11Z",
+      "completed_at": "2026-11-29T06:51:31Z",
+      "name": "native-integration (windows-2025, windows-x86_64, 3.8.10, true, [\"PySide2\"], py38-compat-windows-...",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T06:51:12Z",
+          "completed_at": "2026-11-29T06:51:13Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-29T06:51:13Z",
+          "completed_at": "2026-11-29T06:51:22Z"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 3,
+          "started_at": "2026-11-29T06:51:22Z",
+          "completed_at": "2026-11-29T06:51:26Z"
+        },
+        {
+          "name": "Create the local configuration with the repository's dependencies",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2026-11-29T06:51:26Z",
+          "completed_at": "2026-11-29T06:51:26Z"
+        },
+        {
+          "name": "Cache builder build inputs",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-11-29T06:51:26Z",
+          "completed_at": "2026-11-29T06:51:26Z"
+        },
+        {
+          "name": "Install Python build tools",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-11-29T06:51:26Z",
+          "completed_at": "2026-11-29T06:51:26Z"
+        },
+        {
+          "name": "Install Linux build tools",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-11-29T06:51:26Z",
+          "completed_at": "2026-11-29T06:51:26Z"
+        },
+        {
+          "name": "Install macOS build tools",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-11-29T06:51:26Z",
+          "completed_at": "2026-11-29T06:51:26Z"
+        },
+        {
+          "name": "Unit tests",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-29T06:51:26Z",
+          "completed_at": "2026-11-29T06:51:26Z"
+        },
+        {
+          "name": "Test copied app without the base",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-11-29T06:51:26Z",
+          "completed_at": "2026-11-29T06:51:26Z"
+        },
+        {
+          "name": "Test Windows target configuration differences",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11,
+          "started_at": "2026-11-29T06:51:26Z",
+          "completed_at": "2026-11-29T06:51:26Z"
+        },
+        {
+          "name": "Report failing tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-29T06:51:26Z",
+          "completed_at": "2026-11-29T06:51:27Z"
+        },
+        {
+          "name": "Local end-to-end build with third-party wheel",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13,
+          "started_at": "2026-11-29T06:51:27Z",
+          "completed_at": "2026-11-29T06:51:27Z"
+        },
+        {
+          "name": "Doctor",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 14,
+          "started_at": "2026-11-29T06:51:27Z",
+          "completed_at": "2026-11-29T06:51:27Z"
+        },
+        {
+          "name": "Full integration build and optional GUI run",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 15,
+          "started_at": "2026-11-29T06:51:27Z",
+          "completed_at": "2026-11-29T06:51:27Z"
+        },
+        {
+          "name": "Build real Linux TGZ and DEB releases",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 16,
+          "started_at": "2026-11-29T06:51:27Z",
+          "completed_at": "2026-11-29T06:51:27Z"
+        },
+        {
+          "name": "Verify release hashes and extracted launchers",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 17,
+          "started_at": "2026-11-29T06:51:27Z",
+          "completed_at": "2026-11-29T06:51:27Z"
+        },
+        {
+          "name": "Upload TGZ release",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 18,
+          "started_at": "2026-11-29T06:51:27Z",
+          "completed_at": "2026-11-29T06:51:27Z"
+        },
+        {
+          "name": "Upload DEB release",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 19,
+          "started_at": "2026-11-29T06:51:27Z",
+          "completed_at": "2026-11-29T06:51:27Z"
+        },
+        {
+          "name": "Upload packaged artifact",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 20,
+          "started_at": "2026-11-29T06:51:27Z",
+          "completed_at": "2026-11-29T06:51:27Z"
+        },
+        {
+          "name": "Verify Qt 6.12 and async dependency compatibility",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 21,
+          "started_at": "2026-11-29T06:51:27Z",
+          "completed_at": "2026-11-29T06:51:27Z"
+        },
+        {
+          "name": "Upload native test evidence",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 22,
+          "started_at": "2026-11-29T06:51:27Z",
+          "completed_at": "2026-11-29T06:51:27Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 43,
+          "started_at": "2026-11-29T06:51:27Z",
+          "completed_at": "2026-11-29T06:51:27Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 44,
+          "started_at": "2026-11-29T06:51:27Z",
+          "completed_at": "2026-11-29T06:51:29Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 45,
+          "started_at": "2026-11-29T06:51:30Z",
+          "completed_at": "2026-11-29T06:51:30Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141259999689",
+      "labels": [
+        "windows-2025"
+      ],
+      "runner_id": 1000001566,
+      "runner_name": "GitHub Actions 1000001566",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 141259999695,
+      "run_id": 46235326988,
+      "workflow_name": "builder validation",
+      "head_branch": "develop",
+      "run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46235326988",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU_SlOM8AAAAg48CJzw",
+      "head_sha": "24fa1990ca76b8357e699715819e91fab4417448",
+      "url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/jobs/141259999695",
+      "html_url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46235326988/job/141259999695",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-29T06:51:09Z",
+      "started_at": "2026-11-29T06:51:12Z",
+      "completed_at": "2026-11-29T06:52:38Z",
+      "name": "native-integration (ubuntu-24.04, linux-x86_64, true)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T06:51:13Z",
+          "completed_at": "2026-11-29T06:51:15Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-29T06:51:15Z",
+          "completed_at": "2026-11-29T06:51:20Z"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-29T06:51:20Z",
+          "completed_at": "2026-11-29T06:51:27Z"
+        },
+        {
+          "name": "Create the local configuration with the repository's dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-29T06:51:27Z",
+          "completed_at": "2026-11-29T06:51:27Z"
+        },
+        {
+          "name": "Cache builder build inputs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-29T06:51:27Z",
+          "completed_at": "2026-11-29T06:51:39Z"
+        },
+        {
+          "name": "Install Python build tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-29T06:51:39Z",
+          "completed_at": "2026-11-29T06:51:54Z"
+        },
+        {
+          "name": "Install Linux build tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-29T06:51:54Z",
+          "completed_at": "2026-11-29T06:52:21Z"
+        },
+        {
+          "name": "Install macOS build tools",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-11-29T06:52:21Z",
+          "completed_at": "2026-11-29T06:52:21Z"
+        },
+        {
+          "name": "Unit tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-29T06:52:21Z",
+          "completed_at": "2026-11-29T06:52:34Z"
+        },
+        {
+          "name": "Test copied app without the base",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 10,
+          "started_at": "2026-11-29T06:52:34Z",
+          "completed_at": "2026-11-29T06:52:34Z"
+        },
+        {
+          "name": "Test Windows target configuration differences",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11,
+          "started_at": "2026-11-29T06:52:34Z",
+          "completed_at": "2026-11-29T06:52:34Z"
+        },
+        {
+          "name": "Report failing tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-29T06:52:34Z",
+          "completed_at": "2026-11-29T06:52:34Z"
+        },
+        {
+          "name": "Local end-to-end build with third-party wheel",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13,
+          "started_at": "2026-11-29T06:52:34Z",
+          "completed_at": "2026-11-29T06:52:34Z"
+        },
+        {
+          "name": "Doctor",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 14,
+          "started_at": "2026-11-29T06:52:34Z",
+          "completed_at": "2026-11-29T06:52:34Z"
+        },
+        {
+          "name": "Full integration build and optional GUI run",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 15,
+          "started_at": "2026-11-29T06:52:34Z",
+          "completed_at": "2026-11-29T06:52:34Z"
+        },
+        {
+          "name": "Build real Linux TGZ and DEB releases",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 16,
+          "started_at": "2026-11-29T06:52:34Z",
+          "completed_at": "2026-11-29T06:52:34Z"
+        },
+        {
+          "name": "Verify release hashes and extracted launchers",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 17,
+          "started_at": "2026-11-29T06:52:34Z",
+          "completed_at": "2026-11-29T06:52:34Z"
+        },
+        {
+          "name": "Upload TGZ release",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 18,
+          "started_at": "2026-11-29T06:52:34Z",
+          "completed_at": "2026-11-29T06:52:34Z"
+        },
+        {
+          "name": "Upload DEB release",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 19,
+          "started_at": "2026-11-29T06:52:34Z",
+          "completed_at": "2026-11-29T06:52:34Z"
+        },
+        {
+          "name": "Upload packaged artifact",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 20,
+          "started_at": "2026-11-29T06:52:34Z",
+          "completed_at": "2026-11-29T06:52:34Z"
+        },
+        {
+          "name": "Verify Qt 6.12 and async dependency compatibility",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 21,
+          "started_at": "2026-11-29T06:52:34Z",
+          "completed_at": "2026-11-29T06:52:34Z"
+        },
+        {
+          "name": "Upload native test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-11-29T06:52:34Z",
+          "completed_at": "2026-11-29T06:52:36Z"
+        },
+        {
+          "name": "Post Cache builder build inputs",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 42,
+          "started_at": "2026-11-29T06:52:36Z",
+          "completed_at": "2026-11-29T06:52:36Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 43,
+          "started_at": "2026-11-29T06:52:36Z",
+          "completed_at": "2026-11-29T06:52:36Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 44,
+          "started_at": "2026-11-29T06:52:36Z",
+          "completed_at": "2026-11-29T06:52:36Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 45,
+          "started_at": "2026-11-29T06:52:36Z",
+          "completed_at": "2026-11-29T06:52:36Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141259999695",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000001560,
+      "runner_name": "GitHub Actions 1000001560",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 141259999697,
+      "run_id": 46235326988,
+      "workflow_name": "builder validation",
+      "head_branch": "develop",
+      "run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46235326988",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU_SlOM8AAAAg48CJ0Q",
+      "head_sha": "24fa1990ca76b8357e699715819e91fab4417448",
+      "url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/jobs/141259999697",
+      "html_url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46235326988/job/141259999697",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-29T06:51:09Z",
+      "started_at": "2026-11-29T06:51:11Z",
+      "completed_at": "2026-11-29T06:54:20Z",
+      "name": "native-integration (windows-2025, windows-x86_64, true)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T06:51:12Z",
+          "completed_at": "2026-11-29T06:51:13Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-29T06:51:13Z",
+          "completed_at": "2026-11-29T06:51:19Z"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-29T06:51:19Z",
+          "completed_at": "2026-11-29T06:53:07Z"
+        },
+        {
+          "name": "Create the local configuration with the repository's dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-29T06:53:07Z",
+          "completed_at": "2026-11-29T06:53:08Z"
+        },
+        {
+          "name": "Cache builder build inputs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-29T06:53:08Z",
+          "completed_at": "2026-11-29T06:53:16Z"
+        },
+        {
+          "name": "Install Python build tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-29T06:53:16Z",
+          "completed_at": "2026-11-29T06:53:36Z"
+        },
+        {
+          "name": "Install Linux build tools",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-11-29T06:53:36Z",
+          "completed_at": "2026-11-29T06:53:36Z"
+        },
+        {
+          "name": "Install macOS build tools",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-11-29T06:53:36Z",
+          "completed_at": "2026-11-29T06:53:36Z"
+        },
+        {
+          "name": "Unit tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-29T06:53:36Z",
+          "completed_at": "2026-11-29T06:54:15Z"
+        },
+        {
+          "name": "Test copied app without the base",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 10,
+          "started_at": "2026-11-29T06:54:15Z",
+          "completed_at": "2026-11-29T06:54:15Z"
+        },
+        {
+          "name": "Test Windows target configuration differences",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11,
+          "started_at": "2026-11-29T06:54:15Z",
+          "completed_at": "2026-11-29T06:54:15Z"
+        },
+        {
+          "name": "Report failing tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-29T06:54:15Z",
+          "completed_at": "2026-11-29T06:54:15Z"
+        },
+        {
+          "name": "Local end-to-end build with third-party wheel",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13,
+          "started_at": "2026-11-29T06:54:15Z",
+          "completed_at": "2026-11-29T06:54:15Z"
+        },
+        {
+          "name": "Doctor",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 14,
+          "started_at": "2026-11-29T06:54:15Z",
+          "completed_at": "2026-11-29T06:54:15Z"
+        },
+        {
+          "name": "Full integration build and optional GUI run",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 15,
+          "started_at": "2026-11-29T06:54:15Z",
+          "completed_at": "2026-11-29T06:54:15Z"
+        },
+        {
+          "name": "Build real Linux TGZ and DEB releases",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 16,
+          "started_at": "2026-11-29T06:54:15Z",
+          "completed_at": "2026-11-29T06:54:15Z"
+        },
+        {
+          "name": "Verify release hashes and extracted launchers",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 17,
+          "started_at": "2026-11-29T06:54:15Z",
+          "completed_at": "2026-11-29T06:54:15Z"
+        },
+        {
+          "name": "Upload TGZ release",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 18,
+          "started_at": "2026-11-29T06:54:15Z",
+          "completed_at": "2026-11-29T06:54:15Z"
+        },
+        {
+          "name": "Upload DEB release",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 19,
+          "started_at": "2026-11-29T06:54:15Z",
+          "completed_at": "2026-11-29T06:54:15Z"
+        },
+        {
+          "name": "Upload packaged artifact",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 20,
+          "started_at": "2026-11-29T06:54:15Z",
+          "completed_at": "2026-11-29T06:54:15Z"
+        },
+        {
+          "name": "Verify Qt 6.12 and async dependency compatibility",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 21,
+          "started_at": "2026-11-29T06:54:15Z",
+          "completed_at": "2026-11-29T06:54:15Z"
+        },
+        {
+          "name": "Upload native test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-11-29T06:54:15Z",
+          "completed_at": "2026-11-29T06:54:16Z"
+        },
+        {
+          "name": "Post Cache builder build inputs",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 42,
+          "started_at": "2026-11-29T06:54:16Z",
+          "completed_at": "2026-11-29T06:54:16Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 43,
+          "started_at": "2026-11-29T06:54:16Z",
+          "completed_at": "2026-11-29T06:54:16Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 44,
+          "started_at": "2026-11-29T06:54:16Z",
+          "completed_at": "2026-11-29T06:54:18Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 45,
+          "started_at": "2026-11-29T06:54:18Z",
+          "completed_at": "2026-11-29T06:54:18Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141259999697",
+      "labels": [
+        "windows-2025"
+      ],
+      "runner_id": 1000001568,
+      "runner_name": "GitHub Actions 1000001568",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 141259999698,
+      "run_id": 46235326988,
+      "workflow_name": "builder validation",
+      "head_branch": "develop",
+      "run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46235326988",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU_SlOM8AAAAg48CJ0g",
+      "head_sha": "24fa1990ca76b8357e699715819e91fab4417448",
+      "url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/jobs/141259999698",
+      "html_url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46235326988/job/141259999698",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-29T06:51:09Z",
+      "started_at": "2026-11-29T06:51:10Z",
+      "completed_at": "2026-11-29T06:51:44Z",
+      "name": "Build Tool Python 3.10.22",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T06:51:11Z",
+          "completed_at": "2026-11-29T06:51:12Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-29T06:51:12Z",
+          "completed_at": "2026-11-29T06:51:13Z"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-29T06:51:13Z",
+          "completed_at": "2026-11-29T06:51:20Z"
+        },
+        {
+          "name": "Create the local configuration from the template",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-29T06:51:20Z",
+          "completed_at": "2026-11-29T06:51:20Z"
+        },
+        {
+          "name": "Check maintenance documentation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-29T06:51:20Z",
+          "completed_at": "2026-11-29T06:51:20Z"
+        },
+        {
+          "name": "Verify Build Tool imports",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-29T06:51:20Z",
+          "completed_at": "2026-11-29T06:51:21Z"
+        },
+        {
+          "name": "Run full Python version tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-29T06:51:21Z",
+          "completed_at": "2026-11-29T06:51:40Z"
+        },
+        {
+          "name": "Test copied app for this Python version",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-29T06:51:41Z",
+          "completed_at": "2026-11-29T06:51:41Z"
+        },
+        {
+          "name": "Upload Python test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-29T06:51:41Z",
+          "completed_at": "2026-11-29T06:51:42Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-29T06:51:42Z",
+          "completed_at": "2026-11-29T06:51:42Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-11-29T06:51:42Z",
+          "completed_at": "2026-11-29T06:51:43Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-11-29T06:51:43Z",
+          "completed_at": "2026-11-29T06:51:43Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141259999698",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": 1000001561,
+      "runner_name": "GitHub Actions 1000001561",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 141259999704,
+      "run_id": 46235326988,
+      "workflow_name": "builder validation",
+      "head_branch": "develop",
+      "run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46235326988",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU_SlOM8AAAAg48CJ2A",
+      "head_sha": "24fa1990ca76b8357e699715819e91fab4417448",
+      "url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/jobs/141259999704",
+      "html_url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46235326988/job/141259999704",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-29T06:51:09Z",
+      "started_at": "2026-11-29T06:51:11Z",
+      "completed_at": "2026-11-29T06:51:37Z",
+      "name": "Build Tool Python 3.11.18",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T06:51:11Z",
+          "completed_at": "2026-11-29T06:51:12Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-29T06:51:12Z",
+          "completed_at": "2026-11-29T06:51:13Z"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-29T06:51:13Z",
+          "completed_at": "2026-11-29T06:51:13Z"
+        },
+        {
+          "name": "Create the local configuration from the template",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-29T06:51:13Z",
+          "completed_at": "2026-11-29T06:51:14Z"
+        },
+        {
+          "name": "Check maintenance documentation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-29T06:51:14Z",
+          "completed_at": "2026-11-29T06:51:14Z"
+        },
+        {
+          "name": "Verify Build Tool imports",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-29T06:51:14Z",
+          "completed_at": "2026-11-29T06:51:14Z"
+        },
+        {
+          "name": "Run full Python version tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-29T06:51:14Z",
+          "completed_at": "2026-11-29T06:51:33Z"
+        },
+        {
+          "name": "Test copied app for this Python version",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-29T06:51:33Z",
+          "completed_at": "2026-11-29T06:51:34Z"
+        },
+        {
+          "name": "Upload Python test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-29T06:51:34Z",
+          "completed_at": "2026-11-29T06:51:35Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-29T06:51:35Z",
+          "completed_at": "2026-11-29T06:51:35Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-11-29T06:51:35Z",
+          "completed_at": "2026-11-29T06:51:35Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-11-29T06:51:35Z",
+          "completed_at": "2026-11-29T06:51:35Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141259999704",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": 1000001564,
+      "runner_name": "GitHub Actions 1000001564",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 141259999712,
+      "run_id": 46235326988,
+      "workflow_name": "builder validation",
+      "head_branch": "develop",
+      "run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46235326988",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU_SlOM8AAAAg48CJ4A",
+      "head_sha": "24fa1990ca76b8357e699715819e91fab4417448",
+      "url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/jobs/141259999712",
+      "html_url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46235326988/job/141259999712",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-29T06:51:09Z",
+      "started_at": "2026-11-29T06:51:11Z",
+      "completed_at": "2026-11-29T06:51:48Z",
+      "name": "Build Tool Python 3.9.25",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T06:51:12Z",
+          "completed_at": "2026-11-29T06:51:13Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-29T06:51:13Z",
+          "completed_at": "2026-11-29T06:51:14Z"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-29T06:51:14Z",
+          "completed_at": "2026-11-29T06:51:23Z"
+        },
+        {
+          "name": "Create the local configuration from the template",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-29T06:51:23Z",
+          "completed_at": "2026-11-29T06:51:23Z"
+        },
+        {
+          "name": "Check maintenance documentation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-29T06:51:23Z",
+          "completed_at": "2026-11-29T06:51:24Z"
+        },
+        {
+          "name": "Verify Build Tool imports",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-29T06:51:24Z",
+          "completed_at": "2026-11-29T06:51:24Z"
+        },
+        {
+          "name": "Run full Python version tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-29T06:51:24Z",
+          "completed_at": "2026-11-29T06:51:43Z"
+        },
+        {
+          "name": "Test copied app for this Python version",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-29T06:51:43Z",
+          "completed_at": "2026-11-29T06:51:44Z"
+        },
+        {
+          "name": "Upload Python test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-29T06:51:44Z",
+          "completed_at": "2026-11-29T06:51:45Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-29T06:51:45Z",
+          "completed_at": "2026-11-29T06:51:45Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-11-29T06:51:45Z",
+          "completed_at": "2026-11-29T06:51:45Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-11-29T06:51:45Z",
+          "completed_at": "2026-11-29T06:51:45Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141259999712",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": 1000001571,
+      "runner_name": "GitHub Actions 1000001571",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 141259999718,
+      "run_id": 46235326988,
+      "workflow_name": "builder validation",
+      "head_branch": "develop",
+      "run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46235326988",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU_SlOM8AAAAg48CJ5g",
+      "head_sha": "24fa1990ca76b8357e699715819e91fab4417448",
+      "url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/jobs/141259999718",
+      "html_url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46235326988/job/141259999718",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-29T06:51:09Z",
+      "started_at": "2026-11-29T06:51:11Z",
+      "completed_at": "2026-11-29T06:52:12Z",
+      "name": "native-integration (macos-15, macos-arm64, true)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T06:51:11Z",
+          "completed_at": "2026-11-29T06:51:11Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-29T06:51:11Z",
+          "completed_at": "2026-11-29T06:51:14Z"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-29T06:51:14Z",
+          "completed_at": "2026-11-29T06:51:44Z"
+        },
+        {
+          "name": "Create the local configuration with the repository's dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-29T06:51:44Z",
+          "completed_at": "2026-11-29T06:51:44Z"
+        },
+        {
+          "name": "Cache builder build inputs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-29T06:51:44Z",
+          "completed_at": "2026-11-29T06:51:53Z"
+        },
+        {
+          "name": "Install Python build tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-29T06:51:53Z",
+          "completed_at": "2026-11-29T06:52:00Z"
+        },
+        {
+          "name": "Install Linux build tools",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-11-29T06:52:00Z",
+          "completed_at": "2026-11-29T06:52:00Z"
+        },
+        {
+          "name": "Install macOS build tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-29T06:52:00Z",
+          "completed_at": "2026-11-29T06:52:00Z"
+        },
+        {
+          "name": "Unit tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-29T06:52:00Z",
+          "completed_at": "2026-11-29T06:52:08Z"
+        },
+        {
+          "name": "Test copied app without the base",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 10,
+          "started_at": "2026-11-29T06:52:08Z",
+          "completed_at": "2026-11-29T06:52:08Z"
+        },
+        {
+          "name": "Test Windows target configuration differences",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11,
+          "started_at": "2026-11-29T06:52:08Z",
+          "completed_at": "2026-11-29T06:52:08Z"
+        },
+        {
+          "name": "Report failing tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-29T06:52:08Z",
+          "completed_at": "2026-11-29T06:52:08Z"
+        },
+        {
+          "name": "Local end-to-end build with third-party wheel",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13,
+          "started_at": "2026-11-29T06:52:08Z",
+          "completed_at": "2026-11-29T06:52:08Z"
+        },
+        {
+          "name": "Doctor",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 14,
+          "started_at": "2026-11-29T06:52:08Z",
+          "completed_at": "2026-11-29T06:52:08Z"
+        },
+        {
+          "name": "Full integration build and optional GUI run",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 15,
+          "started_at": "2026-11-29T06:52:08Z",
+          "completed_at": "2026-11-29T06:52:08Z"
+        },
+        {
+          "name": "Build real Linux TGZ and DEB releases",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 16,
+          "started_at": "2026-11-29T06:52:08Z",
+          "completed_at": "2026-11-29T06:52:08Z"
+        },
+        {
+          "name": "Verify release hashes and extracted launchers",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 17,
+          "started_at": "2026-11-29T06:52:08Z",
+          "completed_at": "2026-11-29T06:52:08Z"
+        },
+        {
+          "name": "Upload TGZ release",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 18,
+          "started_at": "2026-11-29T06:52:08Z",
+          "completed_at": "2026-11-29T06:52:08Z"
+        },
+        {
+          "name": "Upload DEB release",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 19,
+          "started_at": "2026-11-29T06:52:08Z",
+          "completed_at": "2026-11-29T06:52:08Z"
+        },
+        {
+          "name": "Upload packaged artifact",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 20,
+          "started_at": "2026-11-29T06:52:08Z",
+          "completed_at": "2026-11-29T06:52:08Z"
+        },
+        {
+          "name": "Verify Qt 6.12 and async dependency compatibility",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 21,
+          "started_at": "2026-11-29T06:52:08Z",
+          "completed_at": "2026-11-29T06:52:08Z"
+        },
+        {
+          "name": "Upload native test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-11-29T06:52:08Z",
+          "completed_at": "2026-11-29T06:52:09Z"
+        },
+        {
+          "name": "Post Cache builder build inputs",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 42,
+          "started_at": "2026-11-29T06:52:09Z",
+          "completed_at": "2026-11-29T06:52:09Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 43,
+          "started_at": "2026-11-29T06:52:09Z",
+          "completed_at": "2026-11-29T06:52:09Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 44,
+          "started_at": "2026-11-29T06:52:09Z",
+          "completed_at": "2026-11-29T06:52:09Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 45,
+          "started_at": "2026-11-29T06:52:09Z",
+          "completed_at": "2026-11-29T06:52:10Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141259999718",
+      "labels": [
+        "macos-15"
+      ],
+      "runner_id": 1000001567,
+      "runner_name": "GitHub Actions 1000001567",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 141259999721,
+      "run_id": 46235326988,
+      "workflow_name": "builder validation",
+      "head_branch": "develop",
+      "run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46235326988",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU_SlOM8AAAAg48CJ6Q",
+      "head_sha": "24fa1990ca76b8357e699715819e91fab4417448",
+      "url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/jobs/141259999721",
+      "html_url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46235326988/job/141259999721",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-29T06:51:09Z",
+      "started_at": "2026-11-29T06:51:38Z",
+      "completed_at": "2026-11-29T06:52:08Z",
+      "name": "Build Tool Python 3.12.16",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T06:51:39Z",
+          "completed_at": "2026-11-29T06:51:40Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-29T06:51:40Z",
+          "completed_at": "2026-11-29T06:51:42Z"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-29T06:51:42Z",
+          "completed_at": "2026-11-29T06:51:42Z"
+        },
+        {
+          "name": "Create the local configuration from the template",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-29T06:51:42Z",
+          "completed_at": "2026-11-29T06:51:42Z"
+        },
+        {
+          "name": "Check maintenance documentation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-29T06:51:42Z",
+          "completed_at": "2026-11-29T06:51:42Z"
+        },
+        {
+          "name": "Verify Build Tool imports",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-29T06:51:42Z",
+          "completed_at": "2026-11-29T06:51:42Z"
+        },
+        {
+          "name": "Run full Python version tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-29T06:51:42Z",
+          "completed_at": "2026-11-29T06:52:03Z"
+        },
+        {
+          "name": "Test copied app for this Python version",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-29T06:52:03Z",
+          "completed_at": "2026-11-29T06:52:04Z"
+        },
+        {
+          "name": "Upload Python test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-29T06:52:04Z",
+          "completed_at": "2026-11-29T06:52:05Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-29T06:52:05Z",
+          "completed_at": "2026-11-29T06:52:05Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-11-29T06:52:05Z",
+          "completed_at": "2026-11-29T06:52:06Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-11-29T06:52:06Z",
+          "completed_at": "2026-11-29T06:52:06Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141259999721",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": 1000001574,
+      "runner_name": "GitHub Actions 1000001574",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 141259999724,
+      "run_id": 46235326988,
+      "workflow_name": "builder validation",
+      "head_branch": "develop",
+      "run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46235326988",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU_SlOM8AAAAg48CJ7A",
+      "head_sha": "24fa1990ca76b8357e699715819e91fab4417448",
+      "url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/jobs/141259999724",
+      "html_url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46235326988/job/141259999724",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-29T06:51:09Z",
+      "started_at": "2026-11-29T06:51:32Z",
+      "completed_at": "2026-11-29T06:52:10Z",
+      "name": "Build Tool Python 3.16.0-alpha.2",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T06:51:32Z",
+          "completed_at": "2026-11-29T06:51:33Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-29T06:51:33Z",
+          "completed_at": "2026-11-29T06:51:34Z"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-29T06:51:34Z",
+          "completed_at": "2026-11-29T06:51:42Z"
+        },
+        {
+          "name": "Create the local configuration from the template",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-29T06:51:42Z",
+          "completed_at": "2026-11-29T06:51:42Z"
+        },
+        {
+          "name": "Check maintenance documentation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-29T06:51:42Z",
+          "completed_at": "2026-11-29T06:51:43Z"
+        },
+        {
+          "name": "Verify Build Tool imports",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-29T06:51:43Z",
+          "completed_at": "2026-11-29T06:51:43Z"
+        },
+        {
+          "name": "Run full Python version tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-29T06:51:43Z",
+          "completed_at": "2026-11-29T06:52:06Z"
+        },
+        {
+          "name": "Test copied app for this Python version",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 8,
+          "started_at": "2026-11-29T06:52:06Z",
+          "completed_at": "2026-11-29T06:52:07Z"
+        },
+        {
+          "name": "Upload Python test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-29T06:52:07Z",
+          "completed_at": "2026-11-29T06:52:07Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 17,
+          "started_at": "2026-11-29T06:52:07Z",
+          "completed_at": "2026-11-29T06:52:07Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-11-29T06:52:07Z",
+          "completed_at": "2026-11-29T06:52:08Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-11-29T06:52:08Z",
+          "completed_at": "2026-11-29T06:52:08Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141259999724",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": 1000001573,
+      "runner_name": "GitHub Actions 1000001573",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 141259999726,
+      "run_id": 46235326988,
+      "workflow_name": "builder validation",
+      "head_branch": "develop",
+      "run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46235326988",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU_SlOM8AAAAg48CJ7g",
+      "head_sha": "24fa1990ca76b8357e699715819e91fab4417448",
+      "url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/jobs/141259999726",
+      "html_url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46235326988/job/141259999726",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-29T06:51:09Z",
+      "started_at": "2026-11-29T06:51:10Z",
+      "completed_at": "2026-11-29T06:51:42Z",
+      "name": "Build Tool Python 3.13.18",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T06:51:11Z",
+          "completed_at": "2026-11-29T06:51:12Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-29T06:51:12Z",
+          "completed_at": "2026-11-29T06:51:13Z"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-29T06:51:13Z",
+          "completed_at": "2026-11-29T06:51:13Z"
+        },
+        {
+          "name": "Create the local configuration from the template",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-29T06:51:13Z",
+          "completed_at": "2026-11-29T06:51:14Z"
+        },
+        {
+          "name": "Check maintenance documentation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-29T06:51:14Z",
+          "completed_at": "2026-11-29T06:51:15Z"
+        },
+        {
+          "name": "Verify Build Tool imports",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-29T06:51:15Z",
+          "completed_at": "2026-11-29T06:51:15Z"
+        },
+        {
+          "name": "Run full Python version tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-29T06:51:15Z",
+          "completed_at": "2026-11-29T06:51:38Z"
+        },
+        {
+          "name": "Test copied app for this Python version",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-29T06:51:38Z",
+          "completed_at": "2026-11-29T06:51:39Z"
+        },
+        {
+          "name": "Upload Python test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-29T06:51:39Z",
+          "completed_at": "2026-11-29T06:51:40Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-29T06:51:40Z",
+          "completed_at": "2026-11-29T06:51:40Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-11-29T06:51:40Z",
+          "completed_at": "2026-11-29T06:51:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-11-29T06:51:40Z",
+          "completed_at": "2026-11-29T06:51:40Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141259999726",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": 1000001570,
+      "runner_name": "GitHub Actions 1000001570",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 141259999730,
+      "run_id": 46235326988,
+      "workflow_name": "builder validation",
+      "head_branch": "develop",
+      "run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46235326988",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU_SlOM8AAAAg48CJ8g",
+      "head_sha": "24fa1990ca76b8357e699715819e91fab4417448",
+      "url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/jobs/141259999730",
+      "html_url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46235326988/job/141259999730",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-29T06:51:09Z",
+      "started_at": "2026-11-29T06:51:26Z",
+      "completed_at": "2026-11-29T06:51:48Z",
+      "name": "Build Tool Python 3.14.10",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T06:51:27Z",
+          "completed_at": "2026-11-29T06:51:27Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-29T06:51:27Z",
+          "completed_at": "2026-11-29T06:51:28Z"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-29T06:51:28Z",
+          "completed_at": "2026-11-29T06:51:28Z"
+        },
+        {
+          "name": "Create the local configuration from the template",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-29T06:51:28Z",
+          "completed_at": "2026-11-29T06:51:28Z"
+        },
+        {
+          "name": "Check maintenance documentation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-29T06:51:28Z",
+          "completed_at": "2026-11-29T06:51:28Z"
+        },
+        {
+          "name": "Verify Build Tool imports",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-29T06:51:28Z",
+          "completed_at": "2026-11-29T06:51:29Z"
+        },
+        {
+          "name": "Run full Python version tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-29T06:51:29Z",
+          "completed_at": "2026-11-29T06:51:41Z"
+        },
+        {
+          "name": "Test copied app for this Python version",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 8,
+          "started_at": "2026-11-29T06:51:41Z",
+          "completed_at": "2026-11-29T06:51:41Z"
+        },
+        {
+          "name": "Upload Python test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-29T06:51:41Z",
+          "completed_at": "2026-11-29T06:51:46Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 17,
+          "started_at": "2026-11-29T06:51:46Z",
+          "completed_at": "2026-11-29T06:51:46Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-11-29T06:51:46Z",
+          "completed_at": "2026-11-29T06:51:47Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-11-29T06:51:47Z",
+          "completed_at": "2026-11-29T06:51:47Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141259999730",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": 1000001572,
+      "runner_name": "GitHub Actions 1000001572",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 141259999736,
+      "run_id": 46235326988,
+      "workflow_name": "builder validation",
+      "head_branch": "develop",
+      "run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46235326988",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU_SlOM8AAAAg48CJ-A",
+      "head_sha": "24fa1990ca76b8357e699715819e91fab4417448",
+      "url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/jobs/141259999736",
+      "html_url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46235326988/job/141259999736",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-29T06:51:09Z",
+      "started_at": "2026-11-29T06:51:11Z",
+      "completed_at": "2026-11-29T06:51:48Z",
+      "name": "Build Tool Python 3.15.2",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T06:51:11Z",
+          "completed_at": "2026-11-29T06:51:12Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-29T06:51:12Z",
+          "completed_at": "2026-11-29T06:51:14Z"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-29T06:51:14Z",
+          "completed_at": "2026-11-29T06:51:14Z"
+        },
+        {
+          "name": "Create the local configuration from the template",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-29T06:51:14Z",
+          "completed_at": "2026-11-29T06:51:15Z"
+        },
+        {
+          "name": "Check maintenance documentation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-29T06:51:15Z",
+          "completed_at": "2026-11-29T06:51:15Z"
+        },
+        {
+          "name": "Verify Build Tool imports",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-29T06:51:15Z",
+          "completed_at": "2026-11-29T06:51:15Z"
+        },
+        {
+          "name": "Run full Python version tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-29T06:51:15Z",
+          "completed_at": "2026-11-29T06:51:40Z"
+        },
+        {
+          "name": "Test copied app for this Python version",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 8,
+          "started_at": "2026-11-29T06:51:40Z",
+          "completed_at": "2026-11-29T06:51:40Z"
+        },
+        {
+          "name": "Upload Python test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-29T06:51:40Z",
+          "completed_at": "2026-11-29T06:51:46Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 17,
+          "started_at": "2026-11-29T06:51:46Z",
+          "completed_at": "2026-11-29T06:51:46Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-11-29T06:51:46Z",
+          "completed_at": "2026-11-29T06:51:46Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-11-29T06:51:46Z",
+          "completed_at": "2026-11-29T06:51:46Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141259999736",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": 1000001569,
+      "runner_name": "GitHub Actions 1000001569",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 141259999745,
+      "run_id": 46235326988,
+      "workflow_name": "builder validation",
+      "head_branch": "develop",
+      "run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46235326988",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU_SlOM8AAAAg48CKAQ",
+      "head_sha": "24fa1990ca76b8357e699715819e91fab4417448",
+      "url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/jobs/141259999745",
+      "html_url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46235326988/job/141259999745",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-29T06:51:09Z",
+      "started_at": "2026-11-29T06:51:10Z",
+      "completed_at": "2026-11-29T06:51:41Z",
+      "name": "Build Tool Python 3.8.18",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T06:51:11Z",
+          "completed_at": "2026-11-29T06:51:12Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-29T06:51:12Z",
+          "completed_at": "2026-11-29T06:51:13Z"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-29T06:51:13Z",
+          "completed_at": "2026-11-29T06:51:21Z"
+        },
+        {
+          "name": "Create the local configuration from the template",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-29T06:51:21Z",
+          "completed_at": "2026-11-29T06:51:21Z"
+        },
+        {
+          "name": "Check maintenance documentation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-29T06:51:21Z",
+          "completed_at": "2026-11-29T06:51:21Z"
+        },
+        {
+          "name": "Verify Build Tool imports",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-29T06:51:21Z",
+          "completed_at": "2026-11-29T06:51:22Z"
+        },
+        {
+          "name": "Run full Python version tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-29T06:51:22Z",
+          "completed_at": "2026-11-29T06:51:38Z"
+        },
+        {
+          "name": "Test copied app for this Python version",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-29T06:51:38Z",
+          "completed_at": "2026-11-29T06:51:39Z"
+        },
+        {
+          "name": "Upload Python test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-29T06:51:39Z",
+          "completed_at": "2026-11-29T06:51:39Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-29T06:51:39Z",
+          "completed_at": "2026-11-29T06:51:39Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-11-29T06:51:39Z",
+          "completed_at": "2026-11-29T06:51:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-11-29T06:51:40Z",
+          "completed_at": "2026-11-29T06:51:40Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141259999745",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": 1000001565,
+      "runner_name": "GitHub Actions 1000001565",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 141259999750,
+      "run_id": 46235326988,
+      "workflow_name": "builder validation",
+      "head_branch": "develop",
+      "run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46235326988",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU_SlOM8AAAAg48CKBg",
+      "head_sha": "24fa1990ca76b8357e699715819e91fab4417448",
+      "url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/jobs/141259999750",
+      "html_url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46235326988/job/141259999750",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-29T06:51:09Z",
+      "started_at": "2026-11-29T06:51:43Z",
+      "completed_at": "2026-11-29T06:52:13Z",
+      "name": "Build Tool Python 3.7.17",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T06:51:44Z",
+          "completed_at": "2026-11-29T06:51:44Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-29T06:51:44Z",
+          "completed_at": "2026-11-29T06:51:46Z"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-29T06:51:46Z",
+          "completed_at": "2026-11-29T06:51:53Z"
+        },
+        {
+          "name": "Create the local configuration from the template",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-29T06:51:53Z",
+          "completed_at": "2026-11-29T06:51:53Z"
+        },
+        {
+          "name": "Check maintenance documentation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-29T06:51:53Z",
+          "completed_at": "2026-11-29T06:51:53Z"
+        },
+        {
+          "name": "Verify Build Tool imports",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-29T06:51:53Z",
+          "completed_at": "2026-11-29T06:51:54Z"
+        },
+        {
+          "name": "Run full Python version tests",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 7,
+          "started_at": "2026-11-29T06:51:54Z",
+          "completed_at": "2026-11-29T06:52:10Z"
+        },
+        {
+          "name": "Test copied app for this Python version",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-11-29T06:52:10Z",
+          "completed_at": "2026-11-29T06:52:10Z"
+        },
+        {
+          "name": "Upload Python test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-29T06:52:10Z",
+          "completed_at": "2026-11-29T06:52:11Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 17,
+          "started_at": "2026-11-29T06:52:11Z",
+          "completed_at": "2026-11-29T06:52:11Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-11-29T06:52:11Z",
+          "completed_at": "2026-11-29T06:52:11Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-11-29T06:52:11Z",
+          "completed_at": "2026-11-29T06:52:11Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141259999750",
+      "labels": [
+        "ubuntu-22.04"
+      ],
+      "runner_id": 1000001576,
+      "runner_name": "GitHub Actions 1000001576",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 141260858270,
+      "run_id": 46235326988,
+      "workflow_name": "builder validation",
+      "head_branch": "develop",
+      "run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46235326988",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU_SlOM8AAAAg482jng",
+      "head_sha": "24fa1990ca76b8357e699715819e91fab4417448",
+      "url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/jobs/141260858270",
+      "html_url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46235326988/job/141260858270",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-29T06:55:01Z",
+      "started_at": "2026-11-29T06:55:04Z",
+      "completed_at": "2026-11-29T06:55:08Z",
+      "name": "CI / required",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T06:55:04Z",
+          "completed_at": "2026-11-29T06:55:05Z"
+        },
+        {
+          "name": "Enforce selected validation contract",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 2,
+          "started_at": "2026-11-29T06:55:05Z",
+          "completed_at": "2026-11-29T06:55:06Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-29T06:55:06Z",
+          "completed_at": "2026-11-29T06:55:06Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141260858270",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000001577,
+      "runner_name": "GitHub Actions 1000001577",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 141260859061,
+      "run_id": 46235326988,
+      "workflow_name": "builder validation",
+      "head_branch": "develop",
+      "run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/runs/46235326988",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU_SlOM8AAAAg482mtQ",
+      "head_sha": "24fa1990ca76b8357e699715819e91fab4417448",
+      "url": "https://api.github.com/repos/upper-endcomputer/py_upper/actions/jobs/141260859061",
+      "html_url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46235326988/job/141260859061",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-11-29T06:55:02Z",
+      "started_at": "2026-11-29T06:55:02Z",
+      "completed_at": "2026-11-29T06:55:01Z",
+      "name": "aggregate-artifacts",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/upper-endcomputer/py_upper/check-runs/141260859061",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    }
+  ]
+}

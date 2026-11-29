@@ -1,0 +1,281 @@
+Collecting PySide6
+  Using cached pyside6-6.12.0-cp310-abi3-macosx_14_0_universal2.whl.metadata (5.5 kB)
+Collecting pyserial
+  Using cached pyserial-3.5-py2.py3-none-any.whl.metadata (1.6 kB)
+Collecting bleak
+  Using cached bleak-3.1.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting qasync
+  Using cached qasync-0.28.0-py3-none-any.whl.metadata (4.6 kB)
+Collecting PySide6_Essentials==6.12.0 (from PySide6)
+  Using cached pyside6_essentials-6.12.0-cp310-abi3-macosx_14_0_universal2.whl.metadata (3.7 kB)
+Collecting PySide6_Addons==6.12.0 (from PySide6)
+  Using cached pyside6_addons-6.12.0-cp310-abi3-macosx_14_0_universal2.whl.metadata (4.2 kB)
+Collecting PySide6_WebEngine==6.12.0.140 (from PySide6)
+  Using cached pyside6_webengine-6.12.0.140-cp310-abi3-macosx_14_0_universal2.whl.metadata (3.5 kB)
+Collecting PySide6_Pdf==6.12.0.140 (from PySide6)
+  Using cached pyside6_pdf-6.12.0.140-cp310-abi3-macosx_14_0_universal2.whl.metadata (3.4 kB)
+Collecting shiboken6==6.12.0 (from PySide6_Essentials==6.12.0->PySide6)
+  Using cached shiboken6-6.12.0-cp310-abi3-macosx_14_0_universal2.whl.metadata (2.5 kB)
+Collecting pyobjc-core>=10.3 (from bleak)
+  Using cached pyobjc_core-13.1-cp315-cp315-macosx_10_15_universal2.whl.metadata (2.8 kB)
+Collecting pyobjc-framework-corebluetooth>=10.3 (from bleak)
+  Using cached pyobjc_framework_corebluetooth-13.1-cp315-cp315-macosx_10_15_universal2.whl.metadata (2.6 kB)
+Collecting pyobjc-framework-libdispatch>=10.3 (from bleak)
+  Using cached pyobjc_framework_libdispatch-13.1-cp315-cp315-macosx_10_15_universal2.whl.metadata (2.5 kB)
+Collecting pyobjc-framework-Cocoa>=13.1 (from pyobjc-framework-corebluetooth>=10.3->bleak)
+  Using cached pyobjc_framework_cocoa-13.1-cp315-cp315-macosx_10_15_universal2.whl.metadata (2.6 kB)
+Using cached pyside6-6.12.0-cp310-abi3-macosx_14_0_universal2.whl (577 kB)
+Using cached pyside6_addons-6.12.0-cp310-abi3-macosx_14_0_universal2.whl (90.5 MB)
+Using cached pyside6_essentials-6.12.0-cp310-abi3-macosx_14_0_universal2.whl (116.0 MB)
+Using cached pyside6_pdf-6.12.0.140-cp310-abi3-macosx_14_0_universal2.whl (8.6 MB)
+Using cached pyside6_webengine-6.12.0.140-cp310-abi3-macosx_14_0_universal2.whl (249.8 MB)
+Using cached shiboken6-6.12.0-cp310-abi3-macosx_14_0_universal2.whl (479 kB)
+Using cached pyserial-3.5-py2.py3-none-any.whl (90 kB)
+Using cached bleak-3.1.0-py3-none-any.whl (176 kB)
+Using cached qasync-0.28.0-py3-none-any.whl (16 kB)
+Using cached pyobjc_core-13.1-cp315-cp315-macosx_10_15_universal2.whl (767 kB)
+Using cached pyobjc_framework_corebluetooth-13.1-cp315-cp315-macosx_10_15_universal2.whl (13 kB)
+Using cached pyobjc_framework_cocoa-13.1-cp315-cp315-macosx_10_15_universal2.whl (392 kB)
+Using cached pyobjc_framework_libdispatch-13.1-cp315-cp315-macosx_10_15_universal2.whl (16 kB)
+Saved /Users/runner/work/py_upper/py_upper/build/wheels/macos-x86_64/pyside6-6.12.0-cp310-abi3-macosx_14_0_universal2.whl
+Saved /Users/runner/work/py_upper/py_upper/build/wheels/macos-x86_64/pyside6_addons-6.12.0-cp310-abi3-macosx_14_0_universal2.whl
+Saved /Users/runner/work/py_upper/py_upper/build/wheels/macos-x86_64/pyside6_essentials-6.12.0-cp310-abi3-macosx_14_0_universal2.whl
+Saved /Users/runner/work/py_upper/py_upper/build/wheels/macos-x86_64/pyside6_pdf-6.12.0.140-cp310-abi3-macosx_14_0_universal2.whl
+Saved /Users/runner/work/py_upper/py_upper/build/wheels/macos-x86_64/pyside6_webengine-6.12.0.140-cp310-abi3-macosx_14_0_universal2.whl
+Saved /Users/runner/work/py_upper/py_upper/build/wheels/macos-x86_64/shiboken6-6.12.0-cp310-abi3-macosx_14_0_universal2.whl
+Saved /Users/runner/work/py_upper/py_upper/build/wheels/macos-x86_64/pyserial-3.5-py2.py3-none-any.whl
+Saved /Users/runner/work/py_upper/py_upper/build/wheels/macos-x86_64/bleak-3.1.0-py3-none-any.whl
+Saved /Users/runner/work/py_upper/py_upper/build/wheels/macos-x86_64/qasync-0.28.0-py3-none-any.whl
+Saved /Users/runner/work/py_upper/py_upper/build/wheels/macos-x86_64/pyobjc_core-13.1-cp315-cp315-macosx_10_15_universal2.whl
+Saved /Users/runner/work/py_upper/py_upper/build/wheels/macos-x86_64/pyobjc_framework_corebluetooth-13.1-cp315-cp315-macosx_10_15_universal2.whl
+Saved /Users/runner/work/py_upper/py_upper/build/wheels/macos-x86_64/pyobjc_framework_cocoa-13.1-cp315-cp315-macosx_10_15_universal2.whl
+Saved /Users/runner/work/py_upper/py_upper/build/wheels/macos-x86_64/pyobjc_framework_libdispatch-13.1-cp315-cp315-macosx_10_15_universal2.whl
+Successfully downloaded PySide6 PySide6_Addons PySide6_Essentials PySide6_Pdf PySide6_WebEngine shiboken6 pyserial bleak qasync pyobjc-core pyobjc-framework-corebluetooth pyobjc-framework-Cocoa pyobjc-framework-libdispatch
+-- The CXX compiler identification is AppleClang 17.0.0.17000013
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.6s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/runner/work/py_upper/py_upper/build/launcher/macos-x86_64
+[1/4] Building CXX object CMakeFiles/PyUpper.dir/builder_embedded.cpp.o
+[2/4] Building CXX object CMakeFiles/PyUpper.dir/src/main.cpp.o
+[3/4] Building CXX object CMakeFiles/PyUpper.dir/src/PyUpper.cpp.o
+/Users/runner/work/py_upper/py_upper/launcher/src/PyUpper.cpp:137:73: warning: 'codecvt_utf8<wchar_t>' is deprecated [-Wdeprecated-declarations]
+  137 | std::wstring W(const std::string& s) { return std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(s); }
+      |                                                                         ^
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/codecvt:193:28: note: 'codecvt_utf8<wchar_t>' has been explicitly marked deprecated here
+  193 | class _LIBCPP_TEMPLATE_VIS _LIBCPP_DEPRECATED_IN_CXX17 codecvt_utf8 : public __codecvt_utf8<_Elem> {
+      |                            ^
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:731:41: note: expanded from macro '_LIBCPP_DEPRECATED_IN_CXX17'
+  731 | #    define _LIBCPP_DEPRECATED_IN_CXX17 _LIBCPP_DEPRECATED
+      |                                         ^
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:696:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  696 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+/Users/runner/work/py_upper/py_upper/launcher/src/PyUpper.cpp:137:52: warning: 'wstring_convert<std::codecvt_utf8<wchar_t>>' is deprecated [-Wdeprecated-declarations]
+  137 | std::wstring W(const std::string& s) { return std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(s); }
+      |                                                    ^
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/locale:3145:28: note: 'wstring_convert<std::codecvt_utf8<wchar_t>>' has been explicitly marked deprecated here
+ 3145 | class _LIBCPP_TEMPLATE_VIS _LIBCPP_DEPRECATED_IN_CXX17 wstring_convert {
+      |                            ^
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:731:41: note: expanded from macro '_LIBCPP_DEPRECATED_IN_CXX17'
+  731 | #    define _LIBCPP_DEPRECATED_IN_CXX17 _LIBCPP_DEPRECATED
+      |                                         ^
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:696:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  696 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+2 warnings generated.
+[4/4] Linking CXX executable PyUpper
+SMOKE PASS 4 modules (launcher registers merged bundles)
+SMOKE PASS launcher
+qt.qpa.fonts: Populating font family aliases took 174 ms. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost. 
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+Hello from py_upper
+GUI OK offscreen
+[1/6] Runtime + SDK
+[2/6] Third-party dependencies
++ /Users/runner/work/py_upper/py_upper/runtimes/macos-x86_64/3.15.2/bin/python3.15 -m pip download --disable-pip-version-check --only-binary=:all: --prefer-binary --cache-dir /Users/runner/work/py_upper/py_upper/.cache/pip --dest /Users/runner/work/py_upper/py_upper/build/wheels/macos-x86_64 PySide6 pyserial bleak qasync
+Qt pruning: removed 383 file(s) and 181 director(ies), freed 1202 MB
+Trim (site-packages): removed 5 file(s) and 0 director(ies), freed 1.8 MB
+Third-party optimization: removed 391 files and 183 directories
+Cython: 17 of 17 module(s) changed
++ /Library/Frameworks/Python.framework/Versions/3.16/bin/python3.16 -m cython --force --depfile -3 -o ../../build/cache/cython/application.c application.py
++ /Library/Frameworks/Python.framework/Versions/3.16/bin/python3.16 -m cython --force --depfile -3 -o ../../build/cache/cython/main.c main.py
++ /Library/Frameworks/Python.framework/Versions/3.16/bin/python3.16 -m cython --force --depfile -3 -o ../../../build/cache/cython/mvvm/async_lifecycle.c async_lifecycle.py
++ /Library/Frameworks/Python.framework/Versions/3.16/bin/python3.16 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/core/base_view_model.c base_view_model.py
++ /Library/Frameworks/Python.framework/Versions/3.16/bin/python3.16 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/core/command.c command.py
++ /Library/Frameworks/Python.framework/Versions/3.16/bin/python3.16 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/core/observable.c observable.py
++ /Library/Frameworks/Python.framework/Versions/3.16/bin/python3.16 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/models/about_model.c about_model.py
++ /Library/Frameworks/Python.framework/Versions/3.16/bin/python3.16 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/models/base_model.c base_model.py
++ /Library/Frameworks/Python.framework/Versions/3.16/bin/python3.16 -m cython --force --depfile -3 -o ../../../build/cache/cython/mvvm/mvvm_application.c mvvm_application.py
++ /Library/Frameworks/Python.framework/Versions/3.16/bin/python3.16 -m cython --force --depfile -3 -o ../../../build/cache/cython/mvvm/mvvm_bootstrap.c mvvm_bootstrap.py
++ /Library/Frameworks/Python.framework/Versions/3.16/bin/python3.16 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/services/greeting.c greeting.py
++ /Library/Frameworks/Python.framework/Versions/3.16/bin/python3.16 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/view_models/main_vm.c main_vm.py
++ /Library/Frameworks/Python.framework/Versions/3.16/bin/python3.16 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/views/about_window.c about_window.py
++ /Library/Frameworks/Python.framework/Versions/3.16/bin/python3.16 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/views/base_view.c base_view.py
++ /Library/Frameworks/Python.framework/Versions/3.16/bin/python3.16 -m cython --force --depfile -3 -o ../../../../build/cache/cython/mvvm/views/main_window.c main_window.py
++ /Library/Frameworks/Python.framework/Versions/3.16/bin/python3.16 -m cython --force --depfile -3 -o ../../../build/cache/cython/utils/paths.c paths.py
++ /Library/Frameworks/Python.framework/Versions/3.16/bin/python3.16 -m cython --force --depfile -3 -o ../../../build/cache/cython/utils/qt_compat.c qt_compat.py
+Compile: 1 of 1 merged bundle(s) changed
++ merged _all (17 module(s)) -> builder_bundles/builder__all.cpython-315-darwin.so
+Encrypted egg: 8 application file(s), backend=auto
+Python stage ready: /Users/runner/work/py_upper/py_upper/build/staging/macos-x86_64/site-packages
+[3/6] Target launcher
+[4/6] Package + native dependency closure
+Trim (runtime): removed 391 file(s) and 9 director(ies), freed 3.7 MB
+[5/6] Static verification
+PASS staging
+PASS application site-packages
+PASS runtime manifest format=4
+PASS entry module Cythonized: main
+PASS encrypted egg builder.dat
+PASS encrypted egg authenticated
+PASS encrypted egg members=9
+PASS egg manifest covers every member
+PASS egg manifest digests are SHA-256
+PASS egg merged bundle _all
+PASS merged bundle not loose _all
+PASS merged bundle stored builder_bundles/builder__all.cpython-315-darwin.so
+PASS arch bundle builder_bundles/builder__all.cpython-315-darwin.so=x86_64
+PASS merged bundle modules _all=17
+PASS source removed application
+PASS no per-module extension application
+PASS source removed main
+PASS no per-module extension main
+PASS egg package marker mvvm
+PASS package marker not loose mvvm
+PASS package marker not compiled mvvm
+PASS source removed mvvm.async_lifecycle
+PASS no per-module extension mvvm.async_lifecycle
+PASS egg package marker mvvm.core
+PASS package marker not loose mvvm.core
+PASS package marker not compiled mvvm.core
+PASS source removed mvvm.core.base_view_model
+PASS no per-module extension mvvm.core.base_view_model
+PASS source removed mvvm.core.command
+PASS no per-module extension mvvm.core.command
+PASS source removed mvvm.core.observable
+PASS no per-module extension mvvm.core.observable
+PASS egg package marker mvvm.models
+PASS package marker not loose mvvm.models
+PASS package marker not compiled mvvm.models
+PASS source removed mvvm.models.about_model
+PASS no per-module extension mvvm.models.about_model
+PASS source removed mvvm.models.base_model
+PASS no per-module extension mvvm.models.base_model
+PASS source removed mvvm.mvvm_application
+PASS no per-module extension mvvm.mvvm_application
+PASS source removed mvvm.mvvm_bootstrap
+PASS no per-module extension mvvm.mvvm_bootstrap
+PASS egg package marker mvvm.services
+PASS package marker not loose mvvm.services
+PASS package marker not compiled mvvm.services
+PASS source removed mvvm.services.greeting
+PASS no per-module extension mvvm.services.greeting
+PASS egg package marker mvvm.view_models
+PASS package marker not loose mvvm.view_models
+PASS package marker not compiled mvvm.view_models
+PASS source removed mvvm.view_models.main_vm
+PASS no per-module extension mvvm.view_models.main_vm
+PASS egg package marker mvvm.views
+PASS package marker not loose mvvm.views
+PASS package marker not compiled mvvm.views
+PASS source removed mvvm.views.about_window
+PASS no per-module extension mvvm.views.about_window
+PASS source removed mvvm.views.base_view
+PASS no per-module extension mvvm.views.base_view
+PASS source removed mvvm.views.main_window
+PASS no per-module extension mvvm.views.main_window
+PASS egg package marker utils
+PASS package marker not loose utils
+PASS package marker not compiled utils
+PASS source removed utils.paths
+PASS no per-module extension utils.paths
+PASS source removed utils.qt_compat
+PASS no per-module extension utils.qt_compat
+PASS no generated source/cache files in site-packages
+PASS third-party wheel manifest
+PASS third-party requirements match
+PASS third-party direct imports recorded
+PASS package
+PASS launcher
+PASS no entry sidecar next to the launcher
+PASS embedded entry main
+PASS embedded egg loader
+PASS egg key not stored as plain hex
+PASS runtime pip/ensurepip removed
+PASS launcher arch=x86_64
+PASS packaged egg authenticated
+PASS packaged egg members=9
+PASS egg manifest covers every member
+PASS egg manifest digests are SHA-256
+PASS packaged egg merged bundle _all
+PASS packaged merged bundle not loose _all
+PASS merged bundle stored builder_bundles/builder__all.cpython-315-darwin.so
+PASS arch bundle builder_bundles/builder__all.cpython-315-darwin.so=x86_64
+PASS packaged merged bundle modules _all=17
+PASS packaged source removed application
+PASS packaged no per-module extension application
+PASS packaged source removed main
+PASS packaged no per-module extension main
+PASS packaged egg package marker mvvm
+PASS packaged package marker not loose mvvm
+PASS packaged package marker not compiled mvvm
+PASS packaged source removed mvvm.async_lifecycle
+PASS packaged no per-module extension mvvm.async_lifecycle
+PASS packaged egg package marker mvvm.core
+PASS packaged package marker not loose mvvm.core
+PASS packaged package marker not compiled mvvm.core
+PASS packaged source removed mvvm.core.base_view_model
+PASS packaged no per-module extension mvvm.core.base_view_model
+PASS packaged source removed mvvm.core.command
+PASS packaged no per-module extension mvvm.core.command
+PASS packaged source removed mvvm.core.observable
+PASS packaged no per-module extension mvvm.core.observable
+PASS packaged egg package marker mvvm.models
+PASS packaged package marker not loose mvvm.models
+PASS packaged package marker not compiled mvvm.models
+PASS packaged source removed mvvm.models.about_model
+PASS packaged no per-module extension mvvm.models.about_model
+PASS packaged source removed mvvm.models.base_model
+PASS packaged no per-module extension mvvm.models.base_model
+PASS packaged source removed mvvm.mvvm_application
+PASS packaged no per-module extension mvvm.mvvm_application
+PASS packaged source removed mvvm.mvvm_bootstrap
+PASS packaged no per-module extension mvvm.mvvm_bootstrap
+PASS packaged egg package marker mvvm.services
+PASS packaged package marker not loose mvvm.services
+PASS packaged package marker not compiled mvvm.services
+PASS packaged source removed mvvm.services.greeting
+PASS packaged no per-module extension mvvm.services.greeting
+PASS packaged egg package marker mvvm.view_models
+PASS packaged package marker not loose mvvm.view_models
+PASS packaged package marker not compiled mvvm.view_models
+PASS packaged source removed mvvm.view_models.main_vm
+PASS packaged no per-module extension mvvm.view_models.main_vm
+PASS packaged egg package marker mvvm.views
+PASS packaged package marker not loose mvvm.views
+PASS packaged package marker not compiled mvvm.views
+PASS packaged source removed mvvm.views.about_window
+PASS packaged no per-module extension mvvm.views.about_window
+PASS packaged source removed mvvm.views.base_view
+PASS packaged no per-module extension mvvm.views.base_view
+PASS packaged source removed mvvm.views.main_window
+PASS packaged no per-module extension mvvm.views.main_window
+PASS packaged egg package marker utils
+PASS packaged package marker not loose utils
+PASS packaged package marker not compiled utils
+PASS packaged source removed utils.paths
+PASS packaged no per-module extension utils.paths
+PASS packaged source removed utils.qt_compat
+PASS packaged no per-module extension utils.qt_compat
+PASS egg native dependencies portable
+PASS native binaries checked=50
+[6/6] Target runtime smoke
++ /Users/runner/work/py_upper/py_upper/runtimes/macos-x86_64/3.15.2/bin/python3.15 /Users/runner/work/py_upper/py_upper/build/smoke/macos-x86_64/target.py
++ /Users/runner/work/py_upper/py_upper/build/publish/macos-x86_64.10567/Upper.app/Contents/MacOS/Upper [launcher smoke]
+Application exit code: 0

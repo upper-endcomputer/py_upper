@@ -1,0 +1,586 @@
+[
+  {
+    "id": "S01",
+    "name": "分支过滤",
+    "file": ".github/workflows/validate.yml",
+    "original_lines": [
+      10,
+      13
+    ],
+    "original": "develop only",
+    "current": "push/PR无分支过滤",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "触发契约解析on结构，严格相等"
+  },
+  {
+    "id": "S02",
+    "name": "tag过滤",
+    "file": ".github/workflows/validate.yml",
+    "original_lines": [
+      11
+    ],
+    "original": "v* only",
+    "current": "push无tag过滤",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "同上；未创建tag"
+  },
+  {
+    "id": "S03",
+    "name": "路径/事件重活过滤",
+    "file": ".github/workflows/validate.yml",
+    "original_lines": [
+      56
+    ],
+    "original": "非CI变更走快速路径",
+    "current": "所有触发full=true",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "native/aggregate必跑"
+  },
+  {
+    "id": "S04",
+    "name": "手工Python矩阵及稳定版截止",
+    "file": ".github/workflows/validate.yml",
+    "original_lines": [
+      78
+    ],
+    "original": "3.8至3.15.2固定8项",
+    "current": "官方可安装清单每minor最新，含alpha/beta/rc",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "10腿真实测试，不设置stable过滤"
+  },
+  {
+    "id": "S05",
+    "name": "固定宿主与汇总解释器",
+    "file": ".github/workflows/validate.yml",
+    "original_lines": [
+      30
+    ],
+    "original": "3.15.2",
+    "current": "scope输出最新可安装3.16 alpha",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "native/aggregate setup-python与实际job成功"
+  },
+  {
+    "id": "S06",
+    "name": "宿主Python最低拒绝",
+    "file": "tools/builder/config.py",
+    "original_lines": [
+      54
+    ],
+    "original": "3.8硬下限",
+    "current": "删除常量及拒绝分支",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "3.7全量与应用副本成功"
+  },
+  {
+    "id": "S07",
+    "name": "pip版本上限",
+    "file": ".github/workflows/validate.yml",
+    "original_lines": [
+      107
+    ],
+    "original": "pip<25.1",
+    "current": "pip",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "上游Requires-Python由pip执行"
+  },
+  {
+    "id": "S08",
+    "name": "pytest版本上限",
+    "file": ".github/workflows/validate.yml",
+    "original_lines": [
+      107
+    ],
+    "original": "pytest<8",
+    "current": "pytest",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "各版安装可用pytest后全量运行"
+  },
+  {
+    "id": "S09",
+    "name": "Cython范围",
+    "file": "tools/builder/application_build.py",
+    "original_lines": [
+      26
+    ],
+    "original": ">=3.1,<3.3",
+    "current": "Cython（无范围）",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "可识别版本包括未来major；旧目标用独立目标解释器解析编译器"
+  },
+  {
+    "id": "S10",
+    "name": "setuptools区间与环境分支",
+    "file": "app/pyproject.toml.example",
+    "original_lines": [
+      15,
+      16
+    ],
+    "original": ">=71,<72与>=77分支",
+    "current": "setuptools",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "模板和本地副本已解除"
+  },
+  {
+    "id": "S11",
+    "name": "模板Cython范围",
+    "file": "app/pyproject.toml.example",
+    "original_lines": [
+      18
+    ],
+    "original": ">=3.1,<3.3",
+    "current": "Cython",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "TOML解析/真实构建"
+  },
+  {
+    "id": "S12",
+    "name": "tomli范围",
+    "file": "tools/requirements.txt",
+    "original_lines": [
+      5
+    ],
+    "original": ">=2,<3",
+    "current": "tomli；仅stdlib不存在时需要",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "保留Python<3.11条件是stdlib能力分支"
+  },
+  {
+    "id": "S13",
+    "name": "PySide6 pin",
+    "file": ".github/workflows/validate.yml",
+    "original_lines": [
+      195
+    ],
+    "original": "PySide6==6.12.0",
+    "current": "PySide6",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "resolved Qt与shiboken版本/元数据一致验证"
+  },
+  {
+    "id": "S14",
+    "name": "pyserial pin",
+    "file": ".github/workflows/validate.yml",
+    "original_lines": [
+      144,
+      195
+    ],
+    "original": "pyserial==3.5",
+    "current": "pyserial",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "x86真实构建及GUI串口回环"
+  },
+  {
+    "id": "S15",
+    "name": "bleak pin",
+    "file": ".github/workflows/validate.yml",
+    "original_lines": [
+      195
+    ],
+    "original": "bleak==3.0.2",
+    "current": "bleak",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "真实目标BLE导入/API；不冒充无线实测"
+  },
+  {
+    "id": "S16",
+    "name": "qasync pin",
+    "file": ".github/workflows/validate.yml",
+    "original_lines": [
+      195
+    ],
+    "original": "qasync==0.28.0",
+    "current": "qasync",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "真实Qt事件循环协程"
+  },
+  {
+    "id": "S17",
+    "name": "PySide2 pin",
+    "file": ".github/workflows/validate.yml",
+    "original_lines": [
+      158
+    ],
+    "original": "PySide2==5.15.2.1",
+    "current": "PySide2",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "Windows3.8真实构建/GUI专项"
+  },
+  {
+    "id": "S18",
+    "name": "Action版本钉住",
+    "file": ".github/workflows/validate.yml",
+    "original_lines": [
+      40,
+      81,
+      84,
+      114,
+      173,
+      177,
+      228,
+      366,
+      377,
+      387,
+      405,
+      420,
+      424,
+      434,
+      441,
+      447,
+      505
+    ],
+    "original": "checkout/cache/upload/download/setup固定major",
+    "current": "actions/*@main",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "最终SHA真实runner验收；上游变化会直接暴露"
+  },
+  {
+    "id": "S19",
+    "name": "串行并发组",
+    "file": ".github/workflows/validate.yml",
+    "original_lines": [
+      19
+    ],
+    "original": "同ref串行+queue:max",
+    "current": "不设置concurrency/max-parallel",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "旧运行未取消；并行受平台账户配额"
+  },
+  {
+    "id": "S20",
+    "name": "注释门禁单版本过滤",
+    "file": ".github/workflows/validate.yml",
+    "original_lines": [
+      92
+    ],
+    "original": "仅PYTHON_STABLE",
+    "current": "每个版本执行",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "维护门禁全项目148文件0问题"
+  },
+  {
+    "id": "S21",
+    "name": "Windows宿主步骤过滤",
+    "file": ".github/workflows/validate.yml",
+    "original_lines": [
+      260,
+      264,
+      290,
+      296
+    ],
+    "original": "x86/Py38不跑宿主全量/app/E2E/doctor",
+    "current": "8native均执行；专项另存JUnit",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "单测+专项两份报告，避免覆盖原报告"
+  },
+  {
+    "id": "S22",
+    "name": "native条件跳过",
+    "file": ".github/workflows/validate.yml",
+    "original_lines": [
+      126
+    ],
+    "original": "full=false可跳过",
+    "current": "删除if，native必跑",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "required强制success"
+  },
+  {
+    "id": "S23",
+    "name": "required接受部分覆盖",
+    "file": ".github/workflows/validate.yml",
+    "original_lines": [
+      529
+    ],
+    "original": "false模式接受native/aggregate skipped",
+    "current": "full必须true；所有needs必须success",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "原缺失/失败负例保留并增加拒绝partial"
+  },
+  {
+    "id": "S24",
+    "name": "测试目录白名单",
+    "file": "tests/tools/test_test_layout.py",
+    "original_lines": [
+      15
+    ],
+    "original": "只允许3个目录",
+    "current": "全仓Git项目文件；严格对比真实收集集合",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "未忽略未跟踪测试纳入；无重复与无漏测断言保留"
+  },
+  {
+    "id": "S25",
+    "name": "pytest路径限定",
+    "file": "pytest.ini",
+    "original_lines": [
+      3
+    ],
+    "original": "testpaths=tests",
+    "current": "根conftest按项目归属；取消testpaths和目录递归排除",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "CI pytest无路径参数；全仓本地535P3S"
+  },
+  {
+    "id": "S26",
+    "name": "维护门禁只查已跟踪",
+    "file": "tools/check_comments.py",
+    "original_lines": [
+      14
+    ],
+    "original": "git ls-files",
+    "current": "cached + others --exclude-standard",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "不设目录白名单；生成/第三方安装树不当第一方源文件"
+  },
+  {
+    "id": "S27",
+    "name": "CMake版本门槛",
+    "file": "launcher/CMakeLists.txt",
+    "original_lines": [
+      2
+    ],
+    "original": "3.25",
+    "current": "使用实际安装CMAKE_VERSION的policy语义",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "真实8native构建；不声明任意旧CMake均可用"
+  },
+  {
+    "id": "S28",
+    "name": "Zig默认固定release",
+    "file": "tools/builder/toolchain.py",
+    "original_lines": [
+      171
+    ],
+    "original": "0.16.0",
+    "current": "master；操作者显式选择仍允许",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "下载仍校验上游SHA；本轮native用MSVC，Zig跨编译未重实测"
+  },
+  {
+    "id": "S29",
+    "name": "Qt探针固定版本",
+    "file": "tools/ci_gui_dependencies.py",
+    "original_lines": [
+      25
+    ],
+    "original": "==6.12.0",
+    "current": "模块版本==shiboken==两者安装元数据版本",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "版本一致性断言未放松"
+  },
+  {
+    "id": "S30",
+    "name": "GUI依赖探针截止",
+    "file": "tools/ci_gui_dependencies.py",
+    "original_lines": [
+      58
+    ],
+    "original": "60秒",
+    "current": "移除；受job360分钟限制",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "真实目标probe成功"
+  },
+  {
+    "id": "S31",
+    "name": "发行冒烟截止",
+    "file": "tools/ci_release.py",
+    "original_lines": [
+      39
+    ],
+    "original": "60秒",
+    "current": "移除；受job360分钟限制",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "TGZ/DEB提取与launcher冒烟成功"
+  },
+  {
+    "id": "S32",
+    "name": "桌面探针截止",
+    "file": "tools/desktop_probe.py",
+    "original_lines": [
+      38
+    ],
+    "original": "10秒",
+    "current": "默认等待；仅操作者显式--timeout截止",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "本轮未做物理桌面验收，不能冒充已测"
+  },
+  {
+    "id": "S33",
+    "name": "HTTP默认请求/重试截止",
+    "file": "tools/builder/net.py",
+    "original_lines": [
+      15,
+      16
+    ],
+    "original": "45秒/4次",
+    "current": "默认None，不截断；可显式配置",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "重试回归/真实公开下载"
+  },
+  {
+    "id": "S34",
+    "name": "HTTP参数数值夹紧",
+    "file": "tools/builder/net.py",
+    "original_lines": [
+      20,
+      29
+    ],
+    "original": "次数<=10；timeout 1..300",
+    "current": "无上界，非负API语义保留；0=无截止",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "1000次/36000秒严格回归"
+  },
+  {
+    "id": "S35",
+    "name": "Retry-After截断",
+    "file": "tools/builder/net.py",
+    "original_lines": [
+      17
+    ],
+    "original": "最多20秒",
+    "current": "尊重服务端合法值，不截断",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "100秒精确断言；非法NaN/Inf/负数负例保持"
+  },
+  {
+    "id": "S36",
+    "name": "Windows文件占用重试上限",
+    "file": "tools/builder/fs.py",
+    "original_lines": [
+      26
+    ],
+    "original": "30次",
+    "current": "默认None",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "显式次数的错误诊断与原文件保护断言保持"
+  },
+  {
+    "id": "S37",
+    "name": "Python缓存数量",
+    "file": "tools/builder/egg_loader.py",
+    "original_lines": [
+      68
+    ],
+    "original": "2",
+    "current": "None，不默认淘汰",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "显式清理时仍验证活跃租约/非本进程缓存不误删"
+  },
+  {
+    "id": "S38",
+    "name": "Native缓存数量",
+    "file": "launcher/src/PyUpper.cpp",
+    "original_lines": [
+      734
+    ],
+    "original": "当前+前一版本",
+    "current": "默认limit=0=无限；显式清理保留租约",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "C++探针新增默认保留证据，原活跃/释放断言保持"
+  },
+  {
+    "id": "S39",
+    "name": "缓存发布重试次数",
+    "file": "tools/builder/egg_loader.py",
+    "original_lines": [
+      63
+    ],
+    "original": "3",
+    "current": "仅目录竞争继续；真实文件系统错误抛出",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "缓存安全81项通过，真实E2E通过"
+  },
+  {
+    "id": "S40",
+    "name": "诊断输出行上限",
+    "file": "tools/builder/toolchain.py",
+    "original_lines": [
+      120
+    ],
+    "original": "40行",
+    "current": "None，输出全部诊断",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "原异常语义不变"
+  },
+  {
+    "id": "S41",
+    "name": "pip项目默认截止",
+    "file": "tools/builder/config.py",
+    "original_lines": [
+      546,
+      547
+    ],
+    "original": "120秒/10次",
+    "current": "仅传递操作者显式配置；否则由pip自身默认处理",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "默认参数严格为空，配置优先级断言保留"
+  },
+  {
+    "id": "S42",
+    "name": "串口回环探针截止",
+    "file": "tools/ci_gui_dependencies.py",
+    "original_lines": [
+      34
+    ],
+    "original": "1秒",
+    "current": "默认阻塞读取；受job截止约束",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "保留write/read长度及内容严格断言；真实GUI目标执行"
+  },
+  {
+    "id": "S43",
+    "name": "过时支持口径",
+    "file": "README.md",
+    "original_lines": [
+      102
+    ],
+    "original": "3.8..3.15/只稳定/旧pin/旧queue",
+    "current": "README/开发/配置/测试布局同步当前规则",
+    "classification": "自设",
+    "status": "已解除",
+    "proof": "全文rg核对；历史报告保留不改写"
+  }
+]

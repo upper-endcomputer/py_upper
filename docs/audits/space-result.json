@@ -1,0 +1,19 @@
+{
+  "before_tmp": {
+    "du_bytes": 2746318848,
+    "du_human": "2.6G\t/home/agent/shared_workspace/pc/py_upper/.tmp",
+    "regular_files": 76909,
+    "regular_files_before_task_script": 76908
+  },
+  "before_docs_audits_bytes": 0,
+  "after_tmp_bytes": 24576,
+  "after_tmp_human": "24K\t.tmp",
+  "remaining": [
+    ".tmp/review",
+    ".tmp/build.lock"
+  ],
+  "tmp_released_bytes": 2746294272,
+  "after_docs_audits_bytes": 66318336,
+  "after_docs_audits_human": "64M\t/home/agent/shared_workspace/pc/py_upper/docs/audits",
+  "net_released_bytes": 2679975936
+}

@@ -1,0 +1,3 @@
+warning: The `--system` flag has no effect, `uv venv` always ignores virtual environments when finding a Python interpreter; did you mean `--no-managed-python`?
+Using CPython 3.10.22 interpreter at: .tmp/optimization-audit/compat/pythons/cpython-3.10.22-linux-aarch64-gnu/bin/python3.10
+Creating virtual environment at: .tmp/optimization-audit/compat/3.10/venv

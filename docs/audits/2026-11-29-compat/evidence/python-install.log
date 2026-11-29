@@ -1,0 +1,20 @@
+Downloading cpython-3.12.16-linux-aarch64-gnu (download) (28.1MiB)
+Downloading cpython-3.9.25-linux-aarch64-gnu (download) (27.6MiB)
+Downloading cpython-3.8.20-linux-aarch64-gnu (download) (18.8MiB)
+Downloading cpython-3.11.18-linux-aarch64-gnu (download) (29.7MiB)
+Downloading cpython-3.13.18-linux-aarch64-gnu (download) (28.3MiB)
+Downloading cpython-3.10.22-linux-aarch64-gnu (download) (28.3MiB)
+ Downloaded cpython-3.8.20-linux-aarch64-gnu (download)
+ Downloaded cpython-3.13.18-linux-aarch64-gnu (download)
+ Downloaded cpython-3.12.16-linux-aarch64-gnu (download)
+ Downloaded cpython-3.10.22-linux-aarch64-gnu (download)
+ Downloaded cpython-3.9.25-linux-aarch64-gnu (download)
+ Downloaded cpython-3.11.18-linux-aarch64-gnu (download)
+Installed 6 versions in 2.67s
+ + cpython-3.8.20-linux-aarch64-gnu
+ + cpython-3.9.25-linux-aarch64-gnu
+ + cpython-3.10.22-linux-aarch64-gnu
+ + cpython-3.11.18-linux-aarch64-gnu
+ + cpython-3.12.16-linux-aarch64-gnu
+ + cpython-3.13.18-linux-aarch64-gnu
+rc=0

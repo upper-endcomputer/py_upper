@@ -1,0 +1,321 @@
+diff --git a/tests/tools/builder/test_cache_leases.py b/tests/tools/builder/test_cache_leases.py
+index d704878..83a398a 100644
+--- a/tests/tools/builder/test_cache_leases.py
++++ b/tests/tools/builder/test_cache_leases.py
+@@ -27,13 +27,15 @@ int main() {
+     fs::create_directories(base / "merged-current");
+     fs::last_write_time(base / "merged-old",
+         fs::file_time_type::clock::now() - std::chrono::hours(24));
++    prune_bundle_cache(base, "merged-current");
++    if (!fs::exists(base / "merged-old")) return 4;
+     {
+         CacheLease active(base / ".lease-merged-old", false);
+         if (!active.valid()) return 1;
+-        prune_bundle_cache(base, "merged-current");
++        prune_bundle_cache(base, "merged-current", 2);
+         if (!fs::exists(base / "merged-old")) return 2;
+     }
+-    prune_bundle_cache(base, "merged-current");
++    prune_bundle_cache(base, "merged-current", 2);
+     return fs::exists(base / "merged-old") ? 3 : 0;
+ }
+ ''')
+diff --git a/tests/tools/test_audit_regressions.py b/tests/tools/test_audit_regressions.py
+index 1de330d..c6ec413 100644
+--- a/tests/tools/test_audit_regressions.py
++++ b/tests/tools/test_audit_regressions.py
+@@ -28,13 +28,13 @@ def test_retry_after_always_produces_a_finite_nonnegative_delay(header):
+     """验证非法 Retry-After 不会产生负数、无穷大或 NaN 等待时间。"""
+     error = HTTPError('https://example.invalid', 429, 'busy', {'Retry-After': header}, None)
+     delay = net._retry_delay(error, 1)
+-    assert math.isfinite(delay) and 0 <= delay <= net.MAX_BACKOFF
++    assert math.isfinite(delay) and 0 <= delay
+     assert delay == 2.0
+ 
+ 
+-@pytest.mark.parametrize('header,expected', [('0', 0.0), ('3', 3.0), ('100', net.MAX_BACKOFF)])
+-def test_valid_retry_after_is_respected_and_bounded(header, expected):
+-    """验证有效重试等待时间被采用并受到最大退避限制。"""
++@pytest.mark.parametrize('header,expected', [('0', 0.0), ('3', 3.0), ('100', 100.0)])
++def test_valid_retry_after_is_respected_without_policy_cap(header, expected):
++    """验证合法服务端等待时间原样采用，不受项目数值上限截断。"""
+     error = HTTPError('https://example.invalid', 429, 'busy', {'Retry-After': header}, None)
+     assert net._retry_delay(error, 1) == expected
+ 
+@@ -120,3 +120,12 @@ def test_runtime_archive_requires_safe_filter_support(tmp_path, monkeypatch):
+     monkeypatch.delattr(tarfile, 'data_filter', raising=False)
+     with pytest.raises(RuntimeError, match='tarfile.data_filter'):
+         safe_extract(tmp_path / 'unused.tar.gz', tmp_path / 'extracted')
++
++
++def test_network_environment_has_no_policy_upper_bound(monkeypatch):
++    """大于旧上限的操作者配置必须原样到达网络层，默认不设请求截止。"""
++    monkeypatch.setenv('AUDIT_RETRIES', '1000')
++    monkeypatch.setenv('AUDIT_TIMEOUT', '36000')
++    assert net._env_int('AUDIT_RETRIES', 4) == 1000
++    assert net._env_float('AUDIT_TIMEOUT', 45) == 36000
++    assert net.DEFAULT_TIMEOUT is None and net.DEFAULT_RETRIES is None
+diff --git a/tests/tools/test_build_tool_compat.py b/tests/tools/test_build_tool_compat.py
+index f25bd43..c639ce6 100644
+--- a/tests/tools/test_build_tool_compat.py
++++ b/tests/tools/test_build_tool_compat.py
+@@ -21,8 +21,10 @@ def test_build_python_minimum_and_toml_compatibility():
+     from builder.config import validate_build_python_version
+ 
+     validate_build_python_version(type("V", (), {"major": 3, "minor": 8})())
+-    with pytest.raises(RuntimeError, match=r"Cython>=3.1,<3.3 requires Python 3.8"):
+-        validate_build_python_version(type("V", (), {"major": 3, "minor": 7})())
++    for minor in (7, 8, 16, 99):
++        validate_build_python_version(type("V", (), {"major": 3, "minor": minor})())
++    import builder.config as config
++    assert not hasattr(config, "CYTHON_MIN_PYTHON")
+     data = tomllib.loads('[tool.builder]\nentry = "main.py"\n')
+     assert data["tool"]["builder"]["entry"] == "main.py"
+ 
+@@ -280,72 +282,14 @@ VALIDATION_WORKFLOW = Path(__file__).parents[2] / ".github" / "workflows" / "val
+ VSCODE_SETTINGS = Path(__file__).parents[2] / ".vscode" / "settings.json"
+ 
+ 
+-def _workflow_triggers(text: str) -> dict[str, list[str] | None]:
+-    """提取工作流触发分支，避免依赖完整 YAML 解析器。
++def test_ci_triggers_are_unfiltered():
++    """精确验证所有push/PR不设分支和tag过滤，完整验证仍有手动与定时入口。"""
++    import yaml
++    data = yaml.safe_load(VALIDATION_WORKFLOW.read_text(encoding="utf-8"))
++    triggers = data.get("on", data.get(True))
++    assert triggers == {"push": None, "pull_request": None,
++                        "workflow_dispatch": None, "schedule": [{"cron": "23 2 * * *"}]}
+ 
+-    Read the `on:` block of the validation workflow.
+-
+-    The build tool reads TOML and JSON only, so the repository ships no YAML
+-    parser and this test does not add one. What follows understands exactly the
+-    shape the trigger policy uses -- ``<trigger>:`` with an optional ``branches``
+-    list beneath it, inline or as ``- `` entries -- and raises on anything else,
+-    so a workflow that grows a construct this test cannot read fails here instead
+-    of passing on a stale reading. ``None`` means the trigger carries no branch
+-    filter.
+-    """
+-    lines = text.splitlines()
+-    triggers: dict[str, list[str] | None] = {}
+-    current = None
+-    for line in lines[lines.index("on:") + 1 :]:
+-        stripped = line.strip()
+-        if not stripped or stripped.startswith("#"):
+-            continue
+-        indent = len(line) - len(line.lstrip())
+-        if indent == 0:
+-            break
+-        if indent == 2 and stripped.endswith(":"):
+-            current = stripped[:-1]
+-            triggers[current] = None
+-        elif indent == 4 and stripped.startswith("branches:") and current is not None:
+-            inline = stripped[len("branches:") :].strip()
+-            if inline.startswith("[") and inline.endswith("]"):
+-                triggers[current] = [entry.strip() for entry in inline[1:-1].split(",") if entry.strip()]
+-            elif not inline:
+-                triggers[current] = []
+-            else:
+-                raise AssertionError(f"unreadable `branches:` value in: {line!r}")
+-        elif indent == 4 and stripped.startswith("tags:") and current == "push":
+-            assert stripped == "tags: ['v*']"
+-        elif indent == 4 and stripped.startswith("- cron:") and current == "schedule":
+-            assert stripped == "- cron: '23 2 * * *'"
+-        elif indent == 6 and stripped.startswith("- ") and triggers[current] is not None:
+-            triggers[current].append(stripped[2:].strip())
+-        else:
+-            raise AssertionError(f"unhandled line in the workflow `on:` block: {line!r}")
+-    return triggers
+-
+-
+-def test_ci_triggers_are_scoped_to_develop():
+-    """验证 CI 自动触发仅限 develop 的推送和拉取请求，并允许手动执行。
+-
+-    Only develop runs the matrix, and it runs it on the way in.
+-
+-    Development happens on feature_* / fix_* branches cut from develop and
+-    merged back after self-testing; their intermediate commits are not
+-    deliverable. A bare ``push:`` runs all fifteen jobs on every one of them.
+-    ``pull_request`` is kept because the review request aimed at develop is part
+-    of the merge, and it filters on the base branch.
+-    """
+-    triggers = _workflow_triggers(VALIDATION_WORKFLOW.read_text(encoding="utf-8"))
+-    assert triggers["push"] == ["develop"]
+-    assert triggers["pull_request"] == ["develop"]
+-    # Manual re-runs stay available on any ref so a failing job can be
+-    # reproduced without pushing an empty commit.
+-    assert triggers["workflow_dispatch"] is None
+-    assert set(triggers) == {"push", "pull_request", "workflow_dispatch", "schedule"}
+-    text = VALIDATION_WORKFLOW.read_text(encoding="utf-8")
+-    assert "    tags: ['v*']" in text
+-    assert "    - cron: '23 2 * * *'" in text
+ 
+ 
+ def test_ci_builds_the_oldest_supported_windows_runtime():
+@@ -363,8 +307,8 @@ def test_ci_builds_the_oldest_supported_windows_runtime():
+             target: windows-x86_64
+             runtime-python: '3.8.10'
+             run: true""" in text
+-    assert "BUILDER_CI_RUNTIME_PYTHON: ${{ matrix.runtime-python || env.PYTHON_STABLE }}" in text
+-    assert "dependencies: '[\"PySide2==5.15.2.1\"]'" in text
++    assert "BUILDER_CI_RUNTIME_PYTHON: ${{ matrix.runtime-python || needs.scope.outputs.runtime }}" in text
++    assert "dependencies: '[\"PySide2\"]'" in text
+     assert "artifact: py38-compat-windows-x86_64" in text
+ 
+ 
+@@ -694,14 +638,14 @@ def test_pip_transfer_args_are_configurable(monkeypatch):
+     monkeypatch.setattr(config, "dependency_config", lambda: {})
+     monkeypatch.delenv("BUILDER_PIP_TIMEOUT", raising=False)
+     monkeypatch.delenv("BUILDER_PIP_RETRIES", raising=False)
+-    assert config.pip_transfer_args() == ["--timeout", "120", "--retries", "10"]
++    assert config.pip_transfer_args() == []
+ 
+     monkeypatch.setattr(config, "dependency_config", lambda: {"timeout": 300, "retries": 3})
+     assert config.pip_transfer_args() == ["--timeout", "300", "--retries", "3"]
+ 
+     monkeypatch.setenv("BUILDER_PIP_TIMEOUT", "45")
+     monkeypatch.setattr(config, "dependency_config", lambda: {})
+-    assert config.pip_transfer_args() == ["--timeout", "45", "--retries", "10"]
++    assert config.pip_transfer_args() == ["--timeout", "45"]
+ 
+ 
+ def test_native_wheel_resolution_uses_the_target_interpreter(tmp_path, monkeypatch):
+@@ -745,7 +689,13 @@ def test_cython_supported_versions():
+ 
+     assert _supported_cython("3.1.6")
+     assert _supported_cython("3.2.4")
+-    assert not _supported_cython("3.0.12")
++    assert _supported_cython("3.0.12")
++    assert _supported_cython("3.3.2")
++    assert _supported_cython("99.0.0a1")
++    assert not _supported_cython(None)
++    assert not _supported_cython("invalid")
++    from builder.application_build import CYTHON_REQUIREMENT
++    assert CYTHON_REQUIREMENT == "Cython"
+ 
+ 
+ def test_supported_host_cython_ignores_stale_cache(monkeypatch, tmp_path):
+@@ -790,7 +740,7 @@ def test_supported_cached_cython_is_added_once(monkeypatch, tmp_path):
+ 
+ 
+ @pytest.mark.parametrize("existing_cache", [False, True])
+-@pytest.mark.parametrize("installed_version", ["3.2.4", "3.0.12"])
++@pytest.mark.parametrize("installed_version", ["3.3.2", None])
+ def test_cython_bootstrap_replaces_cache_and_checks_result(
+     monkeypatch, tmp_path, existing_cache, installed_version,
+ ):
+@@ -808,12 +758,12 @@ def test_cython_bootstrap_replaces_cache_and_checks_result(
+     def version(host, env):
+         """根据是否执行安装返回前后版本，检查再次探测行为。"""
+         probes.append(env.copy())
+-        return installed_version if commands else "3.0.12"
++        return installed_version if commands else None
+ 
+     monkeypatch.setattr(application_build, "_cython_version", version)
+     monkeypatch.setattr(application_build, "_run", lambda cmd: commands.append(cmd))
+     monkeypatch.setattr(application_build, "pip_transfer_args", lambda: [])
+-    if installed_version == "3.0.12":
++    if installed_version is None:
+         with pytest.raises(RuntimeError, match="Unable to bootstrap"):
+             application_build._cython_env(Path("python"))
+     else:
+diff --git a/tests/tools/test_egg.py b/tests/tools/test_egg.py
+index 2bd7b19..7265513 100644
+--- a/tests/tools/test_egg.py
++++ b/tests/tools/test_egg.py
+@@ -813,10 +813,12 @@ def test_manifest_naming_a_missing_member_is_refused(tmp_path):
+         EncryptedEggImporter(egg, key, "extract")
+ 
+ 
+-def test_old_cache_entries_are_pruned_but_the_previous_build_is_kept(tmp_path):
++def test_old_cache_entries_are_pruned_but_the_previous_build_is_kept(tmp_path, monkeypatch):
+     """验证缓存清理保留当前及最近一次构建。
+ 
+     A new tag per release must not leave one cache directory per version."""
++    assert egg_loader.CACHE_KEEP is None
++    monkeypatch.setattr(egg_loader, "CACHE_KEEP", 2)
+     cache = tmp_path / "egg-cache"
+     cache.mkdir()
+     stale = []
+diff --git a/tests/tools/test_native_deployment.py b/tests/tools/test_native_deployment.py
+index 469512e..9d910fc 100644
+--- a/tests/tools/test_native_deployment.py
++++ b/tests/tools/test_native_deployment.py
+@@ -531,7 +531,8 @@ def test_egg_leaves_native_inputs_visible_to_the_closure(closure_workspace, monk
+     (source / "main.py").write_text("VALUE = 1\n", encoding="utf-8")
+     # A similar filename with ordinary data must still be packed as data.
+     (source / "settings.so.1").write_text("plain text settings\n", encoding="utf-8")
+-    shutil.copytree(source, site, dirs_exist_ok=True)
++    from builder.fs import copy_tree_contents
++    copy_tree_contents(source, site)
+     (site / "main.py").unlink()
+     compiled = _elf(site / "builder_bundles" / "builder_main.so")
+     monkeypatch.setattr(egg, "APP", app)
+diff --git a/tests/tools/test_optimization_fixes.py b/tests/tools/test_optimization_fixes.py
+index 23f802c..42d6a8e 100644
+--- a/tests/tools/test_optimization_fixes.py
++++ b/tests/tools/test_optimization_fixes.py
+@@ -109,9 +109,11 @@ def test_native_header_content_invalidates_cache(tmp_path):
+     assert application_build._native_key(cmd, source, output) != first
+ 
+ 
+-def test_cache_pruning_preserves_live_entry(tmp_path):
++def test_cache_pruning_preserves_live_entry(tmp_path, monkeypatch):
+     """验证缓存清理保留仍被进程租约使用的条目。"""
+     from builder import egg_loader as loader
++    assert loader.CACHE_KEEP is None
++    monkeypatch.setattr(loader, 'CACHE_KEEP', 2)
+     cache = tmp_path / 'cache'
+     cache.mkdir()
+     for name in ('egg-old', 'egg-previous', 'egg-current'):
+diff --git a/tests/tools/test_test_layout.py b/tests/tools/test_test_layout.py
+index c02503f..7e1f25f 100644
+--- a/tests/tools/test_test_layout.py
++++ b/tests/tools/test_test_layout.py
+@@ -12,9 +12,6 @@ def test_disk_modules_match_real_collection():
+     paths = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard'], cwd=ROOT, text=True).splitlines()
+     disk = {p for p in paths if Path(p).name.startswith('test_') and p.endswith('.py') and (ROOT / p).exists()}
+     assert disk
+-    assert all(Path(p).parent.as_posix() in ('tests/app', 'tests/tools', 'tests/tools/builder') for p in disk)
+-    for directory in ('app/src', 'tools', 'launcher'):
+-        assert not list((ROOT / directory).rglob('test_*.py')), directory
+     assert not (ROOT / 'app/tests').exists()
+     assert not (ROOT / 'app/pytest.ini').exists()
+     result = subprocess.run([sys.executable, '-m', 'pytest', '--collect-only', '-q'], cwd=ROOT, capture_output=True, text=True)
+@@ -84,7 +81,7 @@ def test_ci_required_gate_rejects_missing_validation(monkeypatch, full, failed):
+     if failed:
+         results[failed]['result'] = 'failure'
+     monkeypatch.setenv('RESULTS', json.dumps(results))
+-    if failed:
++    if failed or not full:
+         with pytest.raises(AssertionError):
+             exec(compile(code, 'required-gate', 'exec'), {})
+     else:
+diff --git a/tests/tools/test_trim.py b/tests/tools/test_trim.py
+index d0d5b1f..470c061 100644
+--- a/tests/tools/test_trim.py
++++ b/tests/tools/test_trim.py
+@@ -304,7 +304,10 @@ def test_trim_preserves_runtime_version_and_plugin_discovery(tmp_path, monkeypat
+     """验证安全裁剪后版本查询和插件入口点发现仍可使用。
+ 
+     Installed metadata is runtime input even when no module imports it."""
+-    from importlib import metadata
++    try:
++        from importlib import metadata
++    except ImportError:
++        import importlib_metadata as metadata
+ 
+     site = tmp_path / "site-packages"
+     distribution = site / ("trim_metadata_demo-1.2.3." + metadata_kind)
+@@ -335,7 +338,10 @@ def test_trim_preserves_runtime_version_and_plugin_discovery(tmp_path, monkeypat
+ @pytest.mark.parametrize("preset", ["release", "minimal"])
+ def test_explicit_metadata_trim_removes_both_installed_formats(tmp_path, preset):
+     """验证显式元数据裁剪同时处理 dist-info 和 egg-info。"""
+-    from importlib import metadata
++    try:
++        from importlib import metadata
++    except ImportError:
++        import importlib_metadata as metadata
+ 
+     site = tmp_path / "site-packages"
+     for suffix, name in (("dist-info", "METADATA"), ("egg-info", "PKG-INFO")):

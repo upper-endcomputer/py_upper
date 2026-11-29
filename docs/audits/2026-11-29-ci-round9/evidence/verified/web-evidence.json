@@ -1,0 +1,271 @@
+{
+  "id": 46237558709,
+  "status": "In progress",
+  "jobs": [
+    {
+      "id": 141266843922,
+      "name": "CI / scope",
+      "conclusion": "success",
+      "duration": "9s",
+      "seconds": 9,
+      "url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46237558709/job/141266843922"
+    },
+    {
+      "id": 141266888454,
+      "name": "native-integration (macos-15-intel, macos-x86_64, true)",
+      "conclusion": "currently running",
+      "duration": "",
+      "seconds": null,
+      "url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46237558709/job/141266888454"
+    },
+    {
+      "id": 141266888437,
+      "name": "native-integration (macos-15, macos-arm64, true)",
+      "conclusion": "success",
+      "duration": "4m 8s",
+      "seconds": 248,
+      "url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46237558709/job/141266888437"
+    },
+    {
+      "id": 141266888465,
+      "name": "native-integration (ubuntu-24.04-arm, linux-arm64, false)",
+      "conclusion": "success",
+      "duration": "4m 11s",
+      "seconds": 251,
+      "url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46237558709/job/141266888465"
+    },
+    {
+      "id": 141266888491,
+      "name": "native-integration (ubuntu-24.04, linux-x86_64, true)",
+      "conclusion": "success",
+      "duration": "3m 24s",
+      "seconds": 204,
+      "url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46237558709/job/141266888491"
+    },
+    {
+      "id": 141266888460,
+      "name": "native-integration (windows-11-arm, windows-arm64, true)",
+      "conclusion": "currently running",
+      "duration": "",
+      "seconds": null,
+      "url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46237558709/job/141266888460"
+    },
+    {
+      "id": 141266888448,
+      "name": "native-integration (windows-2025, windows-x86, false, [\"pyserial\"])",
+      "conclusion": "success",
+      "duration": "5m 10s",
+      "seconds": 310,
+      "url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46237558709/job/141266888448"
+    },
+    {
+      "id": 141266888420,
+      "name": "native-integration (windows-2025, windows-x86_64, true)",
+      "conclusion": "success",
+      "duration": "4m 47s",
+      "seconds": 287,
+      "url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46237558709/job/141266888420"
+    },
+    {
+      "id": 141266888511,
+      "name": "native-integration (windows-2025, windows-x86_64, 3.8.10, true, [\"PySide2\"], py38-compat-windows-...",
+      "conclusion": "currently running",
+      "duration": "",
+      "seconds": null,
+      "url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46237558709/job/141266888511"
+    },
+    {
+      "id": 141266888599,
+      "name": "Build Tool Python 3.10.22",
+      "conclusion": "success",
+      "duration": "36s",
+      "seconds": 36,
+      "url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46237558709/job/141266888599"
+    },
+    {
+      "id": 141266888452,
+      "name": "Build Tool Python 3.11.18",
+      "conclusion": "success",
+      "duration": "29s",
+      "seconds": 29,
+      "url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46237558709/job/141266888452"
+    },
+    {
+      "id": 141266888533,
+      "name": "Build Tool Python 3.12.16",
+      "conclusion": "success",
+      "duration": "27s",
+      "seconds": 27,
+      "url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46237558709/job/141266888533"
+    },
+    {
+      "id": 141266888539,
+      "name": "Build Tool Python 3.13.18",
+      "conclusion": "success",
+      "duration": "28s",
+      "seconds": 28,
+      "url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46237558709/job/141266888539"
+    },
+    {
+      "id": 141266888580,
+      "name": "Build Tool Python 3.14.10",
+      "conclusion": "success",
+      "duration": "33s",
+      "seconds": 33,
+      "url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46237558709/job/141266888580"
+    },
+    {
+      "id": 141266888534,
+      "name": "Build Tool Python 3.15.2",
+      "conclusion": "success",
+      "duration": "30s",
+      "seconds": 30,
+      "url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46237558709/job/141266888534"
+    },
+    {
+      "id": 141266888636,
+      "name": "Build Tool Python 3.16.0-alpha.2",
+      "conclusion": "success",
+      "duration": "30s",
+      "seconds": 30,
+      "url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46237558709/job/141266888636"
+    },
+    {
+      "id": 141266888557,
+      "name": "Build Tool Python 3.7.17",
+      "conclusion": "success",
+      "duration": "36s",
+      "seconds": 36,
+      "url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46237558709/job/141266888557"
+    },
+    {
+      "id": 141266888573,
+      "name": "Build Tool Python 3.8.18",
+      "conclusion": "success",
+      "duration": "29s",
+      "seconds": 29,
+      "url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46237558709/job/141266888573"
+    },
+    {
+      "id": 141266888551,
+      "name": "Build Tool Python 3.9.25",
+      "conclusion": "success",
+      "duration": "32s",
+      "seconds": 32,
+      "url": "https://github.com/upper-endcomputer/py_upper/actions/runs/46237558709/job/141266888551"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15300910766,
+      "name": "native-tests-linux-arm64",
+      "digest": "sha256:ae96f722b4cf325f90d5eda709f43119c0092fe8a749b30b7098656d80914dbe"
+    },
+    {
+      "id": 15300985030,
+      "name": "native-tests-linux-x86_64",
+      "digest": "sha256:677d31fc31d04ea73bb4772eda1ff7c7bc16b16241fe3c79c5664c9e43945dd8"
+    },
+    {
+      "id": 15300950322,
+      "name": "native-tests-macos-arm64",
+      "digest": "sha256:b1b7acd0397bf1fda1923ddb5bc21f91ede5dee5b3cbd2f8aaa5add2973d904f"
+    },
+    {
+      "id": 15300409560,
+      "name": "native-tests-windows-x86",
+      "digest": "sha256:af8e974395a9222d6d1854f1ffcf983011bf21420a804bab8e09092831424490"
+    },
+    {
+      "id": 15299789276,
+      "name": "native-tests-windows-x86_64",
+      "digest": "sha256:7fa368adf8d6b280a2a6961d3cb40ab1ebaa1092009057972a6f387a5f7a8666"
+    },
+    {
+      "id": 15300960316,
+      "name": "py-upper-linux-arm64",
+      "digest": "sha256:ad1535bfbcc45cbda0b7eedbcf40ebb4e2dac16eb655f06a08603605ff97de91"
+    },
+    {
+      "id": 15300533734,
+      "name": "py-upper-linux-x86_64",
+      "digest": "sha256:90000e705270bd0e268e040a2ca2dd1efd257b813cb6c1ed4fa0ec9e4455d2af"
+    },
+    {
+      "id": 15300503977,
+      "name": "py-upper-macos-arm64",
+      "digest": "sha256:4312d5f543ddf2c7e2cb5a32e624250dba13faf93f8f06f14274d8ee78fb109e"
+    },
+    {
+      "id": 15300259890,
+      "name": "py-upper-windows-x86",
+      "digest": "sha256:c9039252732c44da2c2865a78521ad4486025658a69c19d109a88f14747a54d4"
+    },
+    {
+      "id": 15299689644,
+      "name": "py-upper-windows-x86_64",
+      "digest": "sha256:3f2a3532cc3619656fe813cba809602442f20b0bac1cecb432acf24b89d6fb80"
+    },
+    {
+      "id": 15300836207,
+      "name": "python-tests-3.10.22",
+      "digest": "sha256:b33bcf87d694bfac264b4d03bf5582f27c5a9ee426c8fa5d09cbe75072123991"
+    },
+    {
+      "id": 15300816271,
+      "name": "python-tests-3.11.18",
+      "digest": "sha256:1f8c10e4f41a7c2c57c1e410b63354927570758170cf419e6a17cd8d670692a5"
+    },
+    {
+      "id": 15300344155,
+      "name": "python-tests-3.12.16",
+      "digest": "sha256:99c80a39f989de09be6b6a18b26aea44c39240d4094e5760ddef6f34abe4817a"
+    },
+    {
+      "id": 15300781659,
+      "name": "python-tests-3.13.18",
+      "digest": "sha256:4eae1b7e55cd4e0c4e3e1511db2d9901a03ec3f39ae5e918b3e1424ce2a9205e"
+    },
+    {
+      "id": 15300761851,
+      "name": "python-tests-3.14.10",
+      "digest": "sha256:da98fd459ca5ea8de2b16e7389707e362f506de85e1a8d3ec3f1359baef56e09"
+    },
+    {
+      "id": 15300202755,
+      "name": "python-tests-3.15.2",
+      "digest": "sha256:bb84744d24772bc638da64407c407cf49a27449710ddea75ae316643b2ae37a3"
+    },
+    {
+      "id": 15300282749,
+      "name": "python-tests-3.16.0-alpha.2",
+      "digest": "sha256:8cefe56f22987a7ce81e076f5821f20604b8ad9482afba5e8299d933bee9c4cf"
+    },
+    {
+      "id": 15300463812,
+      "name": "python-tests-3.7.17",
+      "digest": "sha256:c2da1ac9cc0426d6bd9589cb880d5276fd65e74b1c4f0263bef356b39f5c6bec"
+    },
+    {
+      "id": 15299983490,
+      "name": "python-tests-3.8.18",
+      "digest": "sha256:99df117e9baaa42e10eb95efb291b82bdfb5b0e5da896984be0596112c32b8a9"
+    },
+    {
+      "id": 15300413805,
+      "name": "python-tests-3.9.25",
+      "digest": "sha256:38a20f8d9556226a91f42205c77ee9f876e3b5bd9e1531df91bd655aa1f82479"
+    },
+    {
+      "id": 15300920485,
+      "name": "release-deb-linux-arm64",
+      "digest": "sha256:6ff84f1f4f972b410d5b2d21ecb506a1a3cf5e72eaf2a33a9bcbaecb0a7c41c6"
+    },
+    {
+      "id": 15300299805,
+      "name": "release-tgz-linux-arm64",
+      "digest": "sha256:df92d6eff9e4614bd75c61b8739906fed8b2b6619dfadd7c548b2e95051f3a89"
+    }
+  ],
+  "source": "GitHub public HTML, REST rate-limited"
+}

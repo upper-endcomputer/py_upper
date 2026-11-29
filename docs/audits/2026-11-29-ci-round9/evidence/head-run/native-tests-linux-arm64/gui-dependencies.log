@@ -1,0 +1,2 @@
+SMOKE PASS 4 modules (launcher registers merged bundles)
+{"python": "3.15.2", "qt": "6.12.0", "shiboken": "6.12.0", "qasync": "event-loop passed", "pyserial": "loopback passed", "bleak": "import/API passed; no radio tested"}

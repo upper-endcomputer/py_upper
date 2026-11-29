@@ -1,0 +1,12 @@
+{
+  "id": 46237981717,
+  "sha": "50fbd4c195a014623011371f4e748e2cb28796c3",
+  "status": "completed",
+  "conclusion": "success",
+  "jobs": 21,
+  "seconds": 2976,
+  "artifact_bytes": 629312211,
+  "wall_to_last_step": 494,
+  "wall": 497,
+  "wall_source": "GitHub public run Total duration 8m 17s; last step duration 494s excludes 3s finalization"
+}

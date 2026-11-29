@@ -1,0 +1,179 @@
+{
+  "artifacts": [
+    {
+      "id": 15300941060,
+      "name": "native-tests-linux-arm64",
+      "digest": "sha256:4a85367b421f8b58aec9dcf4d6e096cdd68cdf3a44b52f615867f474555c15b7",
+      "size_in_bytes": 11663
+    },
+    {
+      "id": 15301145505,
+      "name": "native-tests-linux-x86_64",
+      "digest": "sha256:0e967f69094a209674675434a56f20b8ad1bb5a3afaeed0cd156511f0f6803a2",
+      "size_in_bytes": 15126
+    },
+    {
+      "id": 15300773079,
+      "name": "native-tests-macos-arm64",
+      "digest": "sha256:0eb659c718dfd6db2fcb847982af7d71de86b66b5f3f1d832f90af26f7375ea0",
+      "size_in_bytes": 15159
+    },
+    {
+      "id": 15301145884,
+      "name": "native-tests-macos-x86_64",
+      "digest": "sha256:f3f4f85fb1ba1ac059c94ff2e15a0cdba06a43ba025b3f4a2efe6e658e41c5e3",
+      "size_in_bytes": 15408
+    },
+    {
+      "id": 15301165546,
+      "name": "native-tests-py38-compat-windows-x86_64",
+      "digest": "sha256:3c21f20752075222e27c3273a9caccf75b152ec24e262110fdfc544865b81863",
+      "size_in_bytes": 18023
+    },
+    {
+      "id": 15300609758,
+      "name": "native-tests-windows-arm64",
+      "digest": "sha256:2c1e78d2911ceef1f5c6a829128363c64ab2872025b5728e91dfdc1595f68bbe",
+      "size_in_bytes": 16394
+    },
+    {
+      "id": 15301355387,
+      "name": "native-tests-windows-x86",
+      "digest": "sha256:0b6a7cccee6db055f218346b6d1de8326e33fea907e643f8723cd174308fb3d7",
+      "size_in_bytes": 17811
+    },
+    {
+      "id": 15301305541,
+      "name": "native-tests-windows-x86_64",
+      "digest": "sha256:728c6335e855da7dd3065e9306de8f93e57017ee9511a69092800fa05161b5b1",
+      "size_in_bytes": 16452
+    },
+    {
+      "id": 15300926108,
+      "name": "py-upper-linux-arm64",
+      "digest": "sha256:c92ad0bcafb09fbb4d91891a744ad8c90c97561f5c7567307aac6dbc1ac8bc4a",
+      "size_in_bytes": 106413086
+    },
+    {
+      "id": 15300906425,
+      "name": "py-upper-linux-x86_64",
+      "digest": "sha256:e4c3281b5dc948acf9a370d3fc34674d00251596228d8668e972ef39516815ad",
+      "size_in_bytes": 122853890
+    },
+    {
+      "id": 15300802663,
+      "name": "py-upper-macos-arm64",
+      "digest": "sha256:6e87bb67a713f2a1fb463476c4ec9fa8339ebd1eb2d78c678de64fbef014b1a9",
+      "size_in_bytes": 62822011
+    },
+    {
+      "id": 15301330390,
+      "name": "py-upper-macos-x86_64",
+      "digest": "sha256:93edb88403d51b8931ee7cd3e980d1490f2a108ecb39aab957bdac161466e4d5",
+      "size_in_bytes": 64581345
+    },
+    {
+      "id": 15301250827,
+      "name": "py-upper-release-manifest",
+      "digest": "sha256:147d6f5e6026eaf2bff1294cba87db08d745f16292e124d6da8e2e93f517605a",
+      "size_in_bytes": 549627
+    },
+    {
+      "id": 15301146001,
+      "name": "py-upper-windows-arm64",
+      "digest": "sha256:eb379814be6491f888c26832a84f09ce15942b20998a0538ceb6173f3331837c",
+      "size_in_bytes": 33521456
+    },
+    {
+      "id": 15300664087,
+      "name": "py-upper-windows-x86",
+      "digest": "sha256:a977726facebafb4af508e5cf70a226b16748107fc0c8310d147430cd875370d",
+      "size_in_bytes": 12855067
+    },
+    {
+      "id": 15300629554,
+      "name": "py-upper-windows-x86_64",
+      "digest": "sha256:ba17dc10475f812b67614aa2ac6744ae57f24a34e61e7a2d3d0985ed20f0756c",
+      "size_in_bytes": 44074351
+    },
+    {
+      "id": 15301020852,
+      "name": "py38-compat-windows-x86_64",
+      "digest": "sha256:a1f36d6e778d7525acd46afa3a6f36e377480caa2335d519adad2d433ac40ce7",
+      "size_in_bytes": 36558487
+    },
+    {
+      "id": 15300344901,
+      "name": "python-tests-3.10.22",
+      "digest": "sha256:094d65e0bf41739f323f40d0065f6959f2550ebd9fddcaaf76928ff5cfabb6ac",
+      "size_in_bytes": 11996
+    },
+    {
+      "id": 15300519149,
+      "name": "python-tests-3.11.18",
+      "digest": "sha256:b586324c3d258cb960644d5d53d91fe47aec93a0b21d63187571c6a6e0dd3500",
+      "size_in_bytes": 11834
+    },
+    {
+      "id": 15301120099,
+      "name": "python-tests-3.12.16",
+      "digest": "sha256:b2000e94ea3305df1f3f81fcb99502b2b466afd3476fcb5f649d6c4bca61b146",
+      "size_in_bytes": 12049
+    },
+    {
+      "id": 15299934107,
+      "name": "python-tests-3.13.18",
+      "digest": "sha256:99a3a46e83e527b360fec049d8254fd7b3801d88f38f3ba5fcee8948332b4b3e",
+      "size_in_bytes": 11985
+    },
+    {
+      "id": 15300344924,
+      "name": "python-tests-3.14.10",
+      "digest": "sha256:0b87ca5bf97cad5f5a0b7ba79e20ceb2b43828e07c1f38e2a9d0b86450f2272d",
+      "size_in_bytes": 12046
+    },
+    {
+      "id": 15300935590,
+      "name": "python-tests-3.15.2",
+      "digest": "sha256:48fbfc3165eb2a8d86c203f74c159aaf4992525d895253ef5cebb0a0cf2b469f",
+      "size_in_bytes": 11881
+    },
+    {
+      "id": 15300529068,
+      "name": "python-tests-3.16.0-alpha.2",
+      "digest": "sha256:6dc15f7bb46c9bd807fc7fb50ad4aef25e19dad3dd11031c52497ae202b103c7",
+      "size_in_bytes": 11927
+    },
+    {
+      "id": 15300663214,
+      "name": "python-tests-3.7.17",
+      "digest": "sha256:aab3849fc58fde6f9db649d5360a8d6098f81abaa7c0f36e4c1df5f48d9151a9",
+      "size_in_bytes": 12184
+    },
+    {
+      "id": 15300539097,
+      "name": "python-tests-3.8.18",
+      "digest": "sha256:f88450d59a34f29fd8e9f9d8c863fed1f07d03b3da3b79a21a9692fafd83631b",
+      "size_in_bytes": 12189
+    },
+    {
+      "id": 15300243286,
+      "name": "python-tests-3.9.25",
+      "digest": "sha256:875271c0b0b1a0aede4e16ab2a653497f8da5bd99a00c229bc14789a8a0b3f4e",
+      "size_in_bytes": 12165
+    },
+    {
+      "id": 15300763078,
+      "name": "release-deb-linux-arm64",
+      "digest": "sha256:e6c5d9e65331523b3f9b8744b7dbc2d493caafae03219fe1d37bda4656e77a55",
+      "size_in_bytes": 72361912
+    },
+    {
+      "id": 15301115542,
+      "name": "release-tgz-linux-arm64",
+      "digest": "sha256:712d1ab23c1d6649ccdb4807b156d976545fff8c0d01cc6e7902e8537bd89cd2",
+      "size_in_bytes": 72474687
+    }
+  ],
+  "size_source": "Actual downloaded ZIP byte count; SHA-256 equals digest in GitHub public run HTML"
+}

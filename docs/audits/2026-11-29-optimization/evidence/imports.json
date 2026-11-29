@@ -1,0 +1,222 @@
+{
+  "application": [
+    "mvvm.models",
+    "mvvm.mvvm_bootstrap",
+    "mvvm.services",
+    "mvvm.view_models",
+    "mvvm.views.about_window",
+    "mvvm.views.main_window",
+    "utils.paths"
+  ],
+  "main": [
+    "application"
+  ],
+  "mvvm": [
+    "mvvm.mvvm_application",
+    "mvvm.views.base_view"
+  ],
+  "mvvm.async_lifecycle": [],
+  "mvvm.core": [
+    "mvvm.core.base_view_model",
+    "mvvm.core.command",
+    "mvvm.core.observable"
+  ],
+  "mvvm.core.base_view_model": [
+    "mvvm.core.observable"
+  ],
+  "mvvm.core.command": [],
+  "mvvm.core.observable": [],
+  "mvvm.models": [
+    "mvvm.models.about_model",
+    "mvvm.models.base_model"
+  ],
+  "mvvm.models.about_model": [
+    "mvvm.models.base_model"
+  ],
+  "mvvm.models.base_model": [],
+  "mvvm.mvvm_application": [
+    "mvvm.core",
+    "mvvm.models",
+    "mvvm.views"
+  ],
+  "mvvm.mvvm_bootstrap": [
+    "mvvm.async_lifecycle",
+    "mvvm.models",
+    "mvvm.mvvm_application",
+    "utils.qt_compat"
+  ],
+  "mvvm.services": [
+    "mvvm.services.greeting"
+  ],
+  "mvvm.services.greeting": [],
+  "mvvm.view_models": [
+    "mvvm.view_models.main_vm"
+  ],
+  "mvvm.view_models.main_vm": [
+    "mvvm.core",
+    "mvvm.models",
+    "mvvm.services"
+  ],
+  "mvvm.views": [
+    "mvvm.views.base_view"
+  ],
+  "mvvm.views.about_window": [
+    "mvvm.view_models",
+    "mvvm.views.base_view",
+    "utils.qt_compat"
+  ],
+  "mvvm.views.base_view": [
+    "mvvm.core"
+  ],
+  "mvvm.views.main_window": [
+    "mvvm.core",
+    "mvvm.view_models",
+    "mvvm.views.about_window",
+    "mvvm.views.base_view",
+    "utils.qt_compat"
+  ],
+  "utils": [],
+  "utils.paths": [],
+  "utils.qt_compat": [],
+  "__init__": [],
+  "build": [
+    "builder.appdir",
+    "builder.application_build",
+    "builder.config",
+    "builder.egg",
+    "builder.egg_loader",
+    "builder.fs",
+    "builder.input_lock",
+    "builder.manifest",
+    "builder.package",
+    "builder.release",
+    "builder.runtime",
+    "builder.toolchain",
+    "builder.trim",
+    "builder.verify",
+    "builder.wheels"
+  ],
+  "builder": [],
+  "builder.appdir": [],
+  "builder.application_build": [
+    "builder.config",
+    "builder.egg",
+    "builder.fs",
+    "builder.native.bundle",
+    "builder.release",
+    "builder.toolchain",
+    "builder.wheels"
+  ],
+  "builder.compat": [],
+  "builder.config": [
+    "builder.appdir",
+    "builder.compat",
+    "builder.runtime",
+    "builder.trim"
+  ],
+  "builder.egg": [
+    "builder.application_build",
+    "builder.config",
+    "builder.egg_loader",
+    "builder.fs",
+    "builder.native.inspect",
+    "builder.toolchain"
+  ],
+  "builder.egg_loader": [],
+  "builder.fs": [],
+  "builder.input_lock": [
+    "builder.config",
+    "builder.fs",
+    "builder.manifest",
+    "builder.wheels"
+  ],
+  "builder.manifest": [
+    "builder.config"
+  ],
+  "builder.native": [],
+  "builder.native.bundle": [
+    "builder.config",
+    "builder.fs",
+    "builder.native.deps",
+    "builder.native.inspect"
+  ],
+  "builder.native.deps": [
+    "builder.config",
+    "builder.native.inspect"
+  ],
+  "builder.native.inspect": [],
+  "builder.net": [
+    "builder.fs"
+  ],
+  "builder.package": [
+    "builder.config",
+    "builder.egg",
+    "builder.fs",
+    "builder.native.bundle",
+    "builder.runtime",
+    "builder.toolchain",
+    "builder.verify"
+  ],
+  "builder.pbs": [
+    "builder.config",
+    "builder.fs",
+    "builder.net"
+  ],
+  "builder.qt_prune": [
+    "builder.config",
+    "builder.fs",
+    "builder.native.deps",
+    "builder.runtime"
+  ],
+  "builder.release": [
+    "builder.config",
+    "builder.native.inspect",
+    "builder.package"
+  ],
+  "builder.runtime": [
+    "builder.config",
+    "builder.fs",
+    "builder.manifest",
+    "builder.net",
+    "builder.pbs",
+    "builder.trim"
+  ],
+  "builder.toolchain": [
+    "builder.config",
+    "builder.fs",
+    "builder.net"
+  ],
+  "builder.trim": [],
+  "builder.verify": [
+    "builder.application_build",
+    "builder.config",
+    "builder.egg",
+    "builder.egg_loader",
+    "builder.manifest",
+    "builder.native.deps",
+    "builder.native.inspect",
+    "builder.runtime",
+    "builder.wheels"
+  ],
+  "builder.wheels": [
+    "builder.config",
+    "builder.fs",
+    "builder.qt_prune",
+    "builder.runtime",
+    "builder.trim"
+  ],
+  "check_app_tests": [],
+  "check_comments": [],
+  "ci_gui_dependencies": [
+    "builder.config",
+    "builder.runtime",
+    "builder.verify"
+  ],
+  "ci_release": [
+    "builder.config"
+  ],
+  "desktop_probe": [
+    "application",
+    "utils.qt_compat"
+  ]
+}

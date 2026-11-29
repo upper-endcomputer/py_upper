@@ -1,0 +1,27 @@
+....s................................................................... [ 13%]
+........................................................................ [ 26%]
+.........................ss.......................................ss.... [ 40%]
+........................................................................ [ 53%]
+..............................s......................................... [ 66%]
+........................................................................ [ 80%]
+........................................................................ [ 93%]
+..................................                                       [100%]
+============================= slowest 10 durations =============================
+4.15s call     tests/tools/test_cython_dependencies.py::test_external_include_changes_generated_code
+2.29s call     tests/tools/builder/test_launcher_deployment.py::test_native_exit_code_and_no_dialog
+1.73s call     tests/tools/builder/test_cache_leases.py::test_native_pruner_preserves_active_cache
+1.69s setup    tests/tools/builder/test_launcher_deployment.py::test_launcher_uses_loaded_image_even_with_an_unrelated_argv0
+1.57s call     tests/tools/test_test_layout.py::test_disk_modules_match_real_collection
+0.92s call     tests/tools/test_merged_build.py::test_native_egg_reader_matches_the_python_egg_format
+0.34s call     tests/tools/test_build_tool_compat.py::test_every_source_module_defers_its_annotations
+0.25s call     tests/tools/test_build_tool_compat.py::test_build_cli_selects_an_external_app_before_config_load
+0.22s call     tests/tools/test_build_tool_compat.py::test_build_cli_documents_the_app_directory_option
+0.22s call     tests/tools/test_cli_lock_help.py::test_help_remains_available_while_build_is_locked
+=========================== short test summary info ============================
+SKIPPED [1] tests/app/test_app.py:78: PySide6 is only required for the packaged application
+SKIPPED [1] tests/tools/test_build_tool_compat.py:1967: the auto-link pragma belongs to the Windows pyconfig.h
+SKIPPED [1] tests/tools/test_build_tool_compat.py:2024: handle inheritance for GUI-subsystem children belongs to Windows
+SKIPPED [1] tests/tools/test_e2e_local.py:484: set BUILDER_E2E=1 to run the full local build E2E
+SKIPPED [1] tests/tools/test_e2e_local.py:523: set BUILDER_E2E=1 to run the full local build E2E
+SKIPPED [1] tests/tools/test_native_deployment.py:204: requires cc, patchelf and readelf
+532 passed, 6 skipped in 17.31s
