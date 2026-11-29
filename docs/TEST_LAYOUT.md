@@ -1,6 +1,6 @@
 # 当前测试布局与迁移结果
 
-起点：develop，`9d3733d02698873bbd7455c794858dee6c1b3ede`，工作树干净。
+上一轮迁移起点：develop，`9d3733d02698873bbd7455c794858dee6c1b3ede`。本轮独立自测修正起点：`13e8c4389cfe93962f1c5c8592a7c5da04366b57`，工作树干净。
 仓库：`/home/agent/shared_workspace/pc/py_upper`；origin 保持 `git@github.com:upper-endcomputer/py_upper.git`。
 
 本说明取代历史文档中的测试分目录决策。`APP_LAYER_AUDIT.md`、`APP_LAYER_DESIGN.md`、`APP_LAYER_RESULT.md`、`APP_LAYER_VERIFICATION.txt` 保留原文，不能作为当前测试布局说明。
@@ -9,10 +9,10 @@
 
 - [x] 根 tests 全部迁移，无转发、软链接或重复收集。
 - [x] 唯一 app/tests/conftest.py，保留假 Qt helper 和固定相邻源码路径。
-- [x] 完整旧新映射、路径/导入/数据审计，迁移的 25 个测试模块 AST 与起点一致。
+- [x] 完整旧新映射、路径/导入/数据审计，上一轮迁移测试 AST 不变；本轮 25 个模块仅新增基座门禁，剔除该调用后 AST 与 13e8c43 一致。
 - [x] pytest、CI、编辑器、活跃文档与维护索引同步。
 - [x] 全量测试、Qt offscreen、独立 app 实测及原始输出；文档门禁见下方提交记录。
-- [x] 第一阶段提交后工作树干净、无 MERGE_HEAD；第二阶段仅记录交付证据，提交后复核结果见 `.tmp/test-consolidation/final-state.txt`。
+- [x] 上一轮迁移提交 e338772 / 13e8c43；本轮最终状态记录见 `.tmp/app-selftest/final-state.txt`。
 
 ## 布局与合并方法
 
@@ -24,10 +24,10 @@
 
 ## 配置与文档
 
-- pytest.ini：testpaths 仅 app/tests。
+- app/pytest.ini：权威配置 testpaths=tests；根 pytest.ini：最小入口 testpaths=app/tests。
 - validate.yml：兼容性、全量单元、显式 E2E 步骤全部改为 app/tests 下路径，断言和平台矩阵不变。
 - .vscode/settings.json：pytestArgs 仅 app/tests；extraPaths 包含应用 src、工具目录、仓库根。
-- README：删除两处测试目录隔离描述，明确完整测试重新依赖基座。
+- README：删除两处测试目录隔离描述，明确完整测试包含基座回归。
 - 开发指南：补充当前布局与耦合说明；维护索引更新全部迁移链接。
 - .gitignore：现有全局 __pycache__/、.pytest_cache/、.tmp/ 已覆盖新布局，无需修改。无独立 coverage/pyright/mypy 配置需要迁移。
 - 迁移 Python 文件保留中文说明与断言，补齐维护规范/索引链接。应用、构建器、launcher、依赖 pin 不改。
@@ -64,29 +64,74 @@
 | `tests/tools/test_wheels.py` | `app/tests/test_wheels.py` | git mv；目录深度不变，测试 AST 不变 |
 | `app/tests/conftest.py` | `app/tests/conftest.py` | 原应用职责并入唯一 conftest |
 
-## 耦合影响（设计判断，实测另列）
+## 独立 app 自测修正（取代上一轮验收结论）
 
-完整 app/tests 重新依赖 tools/appbuild；构建器与 launcher 回归还需要仓库配置、工具、原生源码和 CI 文件。跨层 test_app_contract 同时依赖应用命名与构建配置。原应用测试的源码定位仍不受 APPBUILD_APP_DIR 影响，应用本体无需导入 appbuild。
+上一轮“接受独立 app 收集失败、不加 skip”的结论作废。当前 app/pytest.ini 是权威配置，testpaths=tests；根 pytest.ini 仅保留 testpaths=app/tests 的入口，避免裸 pytest 扫描其他目录。两份配置没有重复断言、marker 或行为选项。
 
-上游更新可能冲突于 app/tests/conftest.py、迁回的构建器测试、pytest.ini、validate.yml、编辑器配置、README 与维护索引。整包复制 app 也会带走基座回归，替换 app 时必须保留这批测试；本次按用户决定接受该耦合，不添加兼容转发或通过 skip 隐藏。
+25 个基座/集成模块在任何基座 import 前调用 conftest.require_base；只有相邻仓库 tools/appbuild 不存在时，使用 allow_module_level=True 的明确跳过。7 个应用测试模块不调用这个门禁。完整仓库门禁不触发，不新增 skip。没有捕获任意 ImportError，也不会把存在基座但导入损坏的错误隐藏成 skip。
 
-## 验证
+基座回归仍依赖工具、launcher 源码和仓库配置；独立 app 中这些模块不适用。若复制了 tools/appbuild 却缺失其他基座文件，测试仍会报错而非掩盖不完整仓库。构建测试与应用测试同目录的归属耦合仍存在，但不会阻断独立应用自测。
 
-验证原始输出将保存在 `TEST_LAYOUT_VERIFICATION.txt`；失败尝试与最终结果均保留。
+### 16 个原始收集错误的精确分类
 
-### 实测结果
+实测直接原因全部为 ModuleNotFoundError: appbuild，以下是模块级导入清单（包括首次失败之后尚未执行的同类导入）。launcher 或仓库配置不是这 16 项的直接收集错误。
 
-- 起点 clone：512 passed / 4 skipped / 0 failed，16.14s；迁移后：512 passed / 4 skipped / 0 failed，16.32s。根目录执行无导入错误、无重复收集。
-- 相对任务给定 511/4 多出的唯一用例：起点提交 9d3733d 已加入 `test_existing_origin_dependency_is_normalized_without_copying`。本次没有增删用例；4 个 skip 均为原有 Windows 特性 2 项、显式启用的真实 E2E 2 项。
-- 初次环境尝试 510 passed / 5 skipped / 1 failed：相对 PYTHONPATH 导致换 cwd 的子进程找不到 cython，PATH 缺少现有 patchelf 导致额外跳过。改成同一依赖位置的绝对路径并加入已有 bin 后，起点和迁移后全部通过；未安装依赖或改变 skip。
-- 仓库 Qt：GUI OK offscreen，退出 0。conftest 外部 APPBUILD_APP_DIR 探针：始终导入本仓库相邻 src，sys.modules 无 appbuild，退出 0。
-- `.tmp/test-consolidation/app-only` clone 只复制 app：全量 app/tests 收集失败，16 errors，退出 2；错误为缺少 appbuild。应用本体仍 GUI OK offscreen，退出 0。该结果证实完整 app 测试重新依赖 tools/appbuild；不能把应用可启动解释为完整测试可独立运行。
+| 模块 | 模块级基座导入 | 直接原因 |
+|---|---|---|
+| test_audit_regressions.py | `from appbuild import net`; `import appbuild.package`; `from appbuild.runtime import safe_extract` | 缺失 appbuild，导入期失败 |
+| test_cli_lock_help.py | `from appbuild.fs import workspace_lock` | 缺失 appbuild，导入期失败 |
+| test_config.py | `from appbuild.config import TARGETS, runtime_spec` | 缺失 appbuild，导入期失败 |
+| test_cython_dependencies.py | `from appbuild import application_build` | 缺失 appbuild，导入期失败 |
+| test_e2e_local.py | `from appbuild.compat import tomllib`; `from appbuild.config import host_target`; `from appbuild.native.bundle import ad_hoc_sign`; `from appbuild.native.deps import _system_dependency`; `from appbuild.native.inspect import native_files`; `from appbuild.toolchain import resolve_toolchain` | 缺失 appbuild，导入期失败 |
+| test_egg.py | `from appbuild import egg`; `from appbuild import egg_loader`; `from appbuild.egg import DEFAULT_KEY_HEX, EGG_DIR, EGG_META_NAME, EGG_NAME, EggConfig, application_files, egg_authenticated, egg_config, egg_loader_source, pack_egg, read_egg_members, read_egg_manifest, read_egg_meta, remove_packed_files, write_egg_meta`; `from appbuild.egg_loader import MAGIC2, MANIFEST_NAME, BuiltinSubmoduleFinder, EncryptedEggImporter, egg_tag, install, keystream_xor, open_egg` | 缺失 appbuild，导入期失败 |
+| test_incremental_build.py | `from appbuild import application_build`; `from appbuild.config import TARGETS`; `from appbuild.toolchain import Toolchain` | 缺失 appbuild，导入期失败 |
+| test_manifest.py | `from appbuild.config import RuntimeSpec, TARGETS`; `from appbuild.manifest import build_manifest, canonical_json, manifest_hash, validate_manifest` | 缺失 appbuild，导入期失败 |
+| test_merged_build.py | `from appbuild import application_build, verify`; `from appbuild.config import TARGETS`; `from appbuild.egg import EggConfig, pack_egg`; `from appbuild.toolchain import Toolchain` | 缺失 appbuild，导入期失败 |
+| test_native_deployment.py | `from appbuild.config import TARGETS`; `from appbuild import egg`; `from appbuild.native import bundle, deps` | 缺失 appbuild，导入期失败 |
+| test_optimization_fixes.py | `from appbuild import package, application_build`; `from appbuild.config import TARGETS` | 缺失 appbuild，导入期失败 |
+| test_package.py | `from appbuild.config import TARGETS, project_version`; `from appbuild.package import write_release_manifest` | 缺失 appbuild，导入期失败 |
+| test_qt_prune.py | `from appbuild.config import TARGETS`; `from appbuild.qt_prune import QT_COMPAT_MODULE, _qt_module_of, prune, used_qt_modules` | 缺失 appbuild，导入期失败 |
+| test_release.py | `from appbuild import release`; `from appbuild import package`; `from appbuild.config import TARGETS` | 缺失 appbuild，导入期失败 |
+| test_startup_bytecode.py | `from appbuild import package`; `from appbuild.config import TARGETS` | 缺失 appbuild，导入期失败 |
+| test_trim.py | `from appbuild.trim import TrimPolicy, trim_tree` | 缺失 appbuild，导入期失败 |
 
-### 阶段提交
 
-第一阶段：测试迁移、配置和活跃文档；全量、边界与门禁验证后本地提交。
-第二阶段：补齐提交编号与最终核验记录。均不 push、不打 tag、不改 remote。
+另外 9 个基座模块：test_app_contract（应用/构建配置交叉）、test_build_tool_compat（工具、launcher、CI、编辑器配置）、test_cache_leases（launcher C++）、test_doctor（工具 CLI）、test_launcher_deployment（launcher 源码）、test_memimporter_lifetime（原生 C 源码）、test_pbs（工具内部导入）、test_verify（工具内部导入）、test_wheels（工具内部导入）。它们未在前一次收集时失败，但也不属于可独立执行的应用测试，因此同样受基座门禁控制。
 
-文档门禁：`python tools/check_comments.py` 输出 `检查 142 个跟踪文件，发现 0 个问题`，退出 0。原始日志在 `.tmp/test-consolidation/`；入 Git 的汇总仅去除行尾空白以满足 diff --check，内容与退出码保留。
+### CI 结论与新增覆盖
 
-第一阶段本地提交：`e338772` — `refactor: consolidate all regression tests under app/tests`。第二阶段为本说明的提交记录与证据收尾，最终 SHA 由 `git log -2 --oneline` 给出，避免自引用提交哈希。
+原有三处 pytest 路径适配当前布局，不是路径写错；原先没有校验只复制 app 的能力，属于 CI 覆盖缺口。新增 tools/check_app_tests.py 并接入 validate.yml 的 native-integration 作业：复制 app 至仓库 .tmp 临时目录，不复制 tools/launcher，运行 pytest -q -rs 并解析 JUnit，要求退出 0、错误/失败 0、passed > 0。打印全部 skip 原因。相同新门禁对改动前 app 副本失败，对当前 app 成功。
+
+原有三个调用保持原命令，无须 -c：显式 app/tests 参数会发现 app/pytest.ini；根裸调用由根最小入口限定收集。CI 的配置建立步骤仍在测试前执行。
+
+### 验证与提交
+
+原始命令、环境、汇总与退出码见 TEST_LAYOUT_VERIFICATION.txt。本轮未修改历史 APP_LAYER 审计文档；旧迁移映射仍保留在上方。
+
+### 本轮实测汇总
+
+| 位置/命令（同一 Python 3.13.5 与绝对依赖环境） | passed | skipped | exit |
+|---|---:|---:|---:|
+| 仓库根 `python -m pytest` | 512 | 4 | 0 |
+| 仓库根 `python -m pytest app/tests -q` | 512 | 4 | 0 |
+| 仓库根 `python -m pytest app/tests/test_config.py -q` | 14 | 0 | 0 |
+| `cd app && python -m pytest` | 512 | 4 | 0 |
+| 只复制 app，进入副本 `python -m pytest` | 62 | 25 | 0 |
+| 新 CI 门禁检查改动前 app | 0 | 0 | 2（16 个收集错误） |
+| 新 CI 门禁检查当前 app | 62 | 25 | 0 |
+| 原 CI 兼容性命令（前/后） | 108 / 108 | 2 / 2 | 0 / 0 |
+| 原 CI 单元命令（前/后） | 512 / 512 | 4 / 4 | 0 / 0 |
+
+独立 app 的 25 skipped 按“模块”计数，完整仓库的 4 skipped 按“用例”计数；二者不能相减。62 个真实应用用例分布为 test_app 7、test_async_lifecycle 3、test_audit_regressions_app 8、test_mvvm 11、test_mvvm_example 19、test_optimization_fixes_app 2、test_qt_compat 12，全部执行通过。
+
+完整仓库仍为 512/4；四项原有跳过是 Windows 特性两项、未显式开启的 E2E 两项。本轮没有任何额外 skip。CI 显式 E2E 的执行情况单独记载。
+
+临时移走根配置在真实仓库进行 --collect-only 实验（保留全部 .tmp 副本），实测 516 tests collected / exit 0，没有重复收集；当前 pytest 默认忽略隐藏目录。不能将潜在风险说成本机已发生的错误。仍保留最小根入口，显式限定 app/tests，避免未来非隐藏目录或默认递归规则改变造成收集范围漂移。最终根裸跑同样只收集 516 项。
+
+文档门禁：检查 144 个跟踪文件，发现 0 个问题，退出 0。本机验证覆盖 Linux ARM64，不冒充 GitHub 远程矩阵已执行。
+
+Qt offscreen：`APPBUILD_HEADLESS=1 QT_QPA_PLATFORM=offscreen python app/src/main.py` 输出 `GUI OK offscreen`，退出 0。修改后原 CI 显式 E2E：`APPBUILD_E2E=1 python -m pytest app/tests/test_e2e_local.py -q` 为 3 passed / exit 0（115.24s）。
+
+本轮只改测试门禁、配置、CI 检查及活跃文档，没有修改应用源码、构建器实现、原生启动器或既有测试断言。
+
+旧提交 detached 13e8c43 的原 CI 三条命令已独立实跑：兼容性 108 passed / 2 skipped（2.58s），单元 512 passed / 4 skipped（16.87s），显式 E2E 3 passed（107.48s），退出码全部 0。与修改后结果一致。CI 的原命令没有路径错误；缺陷是遗漏独立 app 自测覆盖，本轮已补齐。

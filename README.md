@@ -45,7 +45,7 @@ python -m pytest -q
 APPBUILD_E2E=1 python -m pytest app/tests/test_e2e_local.py -q
 ```
 
-所有测试统一位于 `app/tests/`，唯一 conftest 固定导入相邻 `app/src/`，同时提供仓库根与 `tools/` 导入路径。完整测试重新依赖基座；单独复制 app 可启动应用，但无法运行全部测试。布局与迁移证据见 [当前测试结构](docs/TEST_LAYOUT.md)。构建实现包为中性名称 `tools/appbuild`；配置统一使用 `[tool.appbuild]`，环境变量使用 `APPBUILD_*`，不提供旧版本兼容层。同一工作区构建使用互斥锁；多应用并行需要独立工作区。候选包通过检查后才替换旧包，发布不保证断电事务恢复。
+所有测试统一位于 `app/tests/`，唯一 conftest 固定导入相邻 `app/src/`，同时提供仓库根与 `tools/` 导入路径。完整仓库执行应用与基座全部测试；单独复制 app 可运行应用测试，缺少基座时在收集期明确跳过构建器/launcher 模块。权威配置为 `app/pytest.ini`，根配置仅提供收集入口。布局与迁移证据见 [当前测试结构](docs/TEST_LAYOUT.md)。构建实现包为中性名称 `tools/appbuild`；配置统一使用 `[tool.appbuild]`，环境变量使用 `APPBUILD_*`，不提供旧版本兼容层。同一工作区构建使用互斥锁；多应用并行需要独立工作区。候选包通过检查后才替换旧包，发布不保证断电事务恢复。
 
 ## 文档入口
 

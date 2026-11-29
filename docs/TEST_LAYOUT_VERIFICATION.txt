@@ -1,207 +1,200 @@
-Verification root: /home/agent/shared_workspace/pc/py_upper
-Start HEAD: 9d3733d02698873bbd7455c794858dee6c1b3ede
-Start branch: develop
-Start git status --porcelain: empty
-origin: git@github.com:upper-endcomputer/py_upper.git
-
-Environment for corrected runs (same dependency locations, absolute paths):
+Current self-test correction, start develop 13e8c4389cfe93962f1c5c8592a7c5da04366b57 (clean).
 PYTHONPATH=/home/agent/shared_workspace/pc/py_upper/build/optimization-check/runtime-deps
 LD_LIBRARY_PATH=/home/agent/shared_workspace/pc/py_upper/build/optimization-check/system-libs/extracted/usr/lib/aarch64-linux-gnu
 PATH=/home/agent/shared_workspace/pc/py_upper/build/optimization-check/runtime-deps/bin:$PATH
-TMPDIR=/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation
-AI_UPPER_HOME=/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/home
-GUI: APPBUILD_HEADLESS=1 QT_QPA_PLATFORM=offscreen
-Interpreter: /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3
+TMPDIR=/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest
+AI_UPPER_HOME=/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/home
+GUI adds APPBUILD_HEADLESS=1 QT_QPA_PLATFORM=offscreen.
+E2E adds APPBUILD_E2E=1.
+No packages installed; no dependency pins changed.
+Full raw logs: .tmp/app-selftest/*.txt. This tracked transcript removes trailing whitespace only.
+Old negative copy: copied app at start, verified byte-identical Python sources against detached 13e8c43.
+The initial before-* CI runs used the active worktree while subsequent edits were in progress; old-commit-* runs in a detached 13e8c43 clone are authoritative before-change evidence.
+Previous TEST_LAYOUT_VERIFICATION.txt contents remain in commit 13e8c43; this file records the current corrected acceptance.
 
-Initial run used relative PYTHONPATH and LD_LIBRARY_PATH, without dependency bin in PATH.
-Initial and final full-test command: runtimes/linux-arm64/3.13.5/bin/python3 -m pytest -q -rs
-Initial exit=1; final exit=0.
-Baseline clone command: git clone --no-hardlinks --no-checkout . .tmp/test-consolidation/baseline
-Baseline checkout: git checkout --detach 9d3733d02698873bbd7455c794858dee6c1b3ede
-Copied local app/pyproject.toml into baseline, without modifications.
-App-only clone: git clone --no-hardlinks --no-checkout . .tmp/test-consolidation/app-only
-Copied current app/ only, excluding caches; no tools/ or launcher/ copied, no symlinks.
 
-## before
-........................................................................ [ 13%]
-..................ss...................................F....ss.......... [ 27%]
-........................................................................ [ 41%]
-..............................s......................................... [ 55%]
-........................................................................ [ 69%]
-........................................................................ [ 83%]
-........................................................................ [ 97%]
-............                                                             [100%]
-=================================== FAILURES ===================================
-_________________ test_external_include_changes_generated_code _________________
-
-cmd = ['/home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3', '-m', 'cython', '--force', '--depfile', '-3', ...]
-cwd = PosixPath('/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/pytest-of-root/pytest-0/test_external_include_changes_0/app/src')
-env = {'CODEX_MANAGED_PACKAGE_ROOT': '/home/agent/.hermes-web-ui/coding-agent/npm/lib/node_modules/@openai/codex', 'COLORTERM': '', 'PYTHONUNBUFFERED': '1', 'HERMES_PYTHON': '/opt/hermes/.venv/bin/python', ...}
-
-    def _run(cmd: list[str], *, cwd: Path | None = None, env: dict[str, str] | None = None) -> None:
-        """打印并执行构建命令；非零退出转为包含命令和退出码的 RuntimeError。"""
-        print("+", " ".join(str(x) for x in cmd))
-        try:
->           subprocess.run(cmd, cwd=cwd, env=env, check=True)
-
-tools/appbuild/application_build.py:47:
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-
-input = None, capture_output = False, timeout = None, check = True
-popenargs = (['/home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3', '-m', 'cython', '--force', '--depfile', '-3', ...],)
-kwargs = {'cwd': PosixPath('/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/pytest-of-root/pytest-0/test_exter...odules/@openai/codex', 'COLORTERM': '', 'PYTHONUNBUFFERED': '1', 'HERMES_PYTHON': '/opt/hermes/.venv/bin/python', ...}}
-
-    def run(*popenargs,
-            input=None, capture_output=False, timeout=None, check=False, **kwargs):
-        """Run command with arguments and return a CompletedProcess instance.
-
-        The returned instance will have attributes args, returncode, stdout and
-        stderr. By default, stdout and stderr are not captured, and those attributes
-        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
-        or pass capture_output=True to capture both.
-
-        If check is True and the exit code was non-zero, it raises a
-        CalledProcessError. The CalledProcessError object will have the return code
-        in the returncode attribute, and output & stderr attributes if those streams
-        were captured.
-
-        If timeout (seconds) is given and the process takes too long,
-         a TimeoutExpired exception will be raised.
-
-        There is an optional argument "input", allowing you to
-        pass bytes or a string to the subprocess's stdin.  If you use this argument
-        you may not also use the Popen constructor's "stdin" argument, as
-        it will be used internally.
-
-        By default, all communication is in bytes, and therefore any "input" should
-        be bytes, and the stdout and stderr will be bytes. If in text mode, any
-        "input" should be a string, and stdout and stderr will be strings decoded
-        according to locale encoding, or by "encoding" if set. Text mode is
-        triggered by setting any of text, encoding, errors or universal_newlines.
-
-        The other arguments are the same as for the Popen constructor.
-        """
-        if input is not None:
-            if kwargs.get('stdin') is not None:
-                raise ValueError('stdin and input arguments may not both be used.')
-            kwargs['stdin'] = PIPE
-
-        if capture_output:
-            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
-                raise ValueError('stdout and stderr arguments may not be used '
-                                 'with capture_output.')
-            kwargs['stdout'] = PIPE
-            kwargs['stderr'] = PIPE
-
-        with Popen(*popenargs, **kwargs) as process:
-            try:
-                stdout, stderr = process.communicate(input, timeout=timeout)
-            except TimeoutExpired as exc:
-                process.kill()
-                if _mswindows:
-                    # Windows accumulates the output in a single blocking
-                    # read() call run on child threads, with the timeout
-                    # being done in a join() on those threads.  communicate()
-                    # _after_ kill() is required to collect that and add it
-                    # to the exception.
-                    exc.stdout, exc.stderr = process.communicate()
-                else:
-                    # POSIX _communicate already populated the output so
-                    # far into the TimeoutExpired exception.
-                    process.wait()
-                raise
-            except:  # Including KeyboardInterrupt, communicate handled that.
-                process.kill()
-                # We don't call process.wait() as .__exit__ does that for us.
-                raise
-            retcode = process.poll()
-            if check and retcode:
->               raise CalledProcessError(retcode, process.args,
-                                         output=stdout, stderr=stderr)
-E               subprocess.CalledProcessError: Command '['/home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3', '-m', 'cython', '--force', '--depfile', '-3', '-o', '../../build/cache/cython/demo.c', 'demo.py']' returned non-zero exit status 1.
-
-runtimes/linux-arm64/3.13.5/lib/python3.13/subprocess.py:577: CalledProcessError
-
-The above exception was the direct cause of the following exception:
-
-tmp_path = PosixPath('/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/pytest-of-root/pytest-0/test_external_include_changes_0')
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff9a110050>
-
-    def test_external_include_changes_generated_code(tmp_path, monkeypatch):
-        """用实际 Cython 验证外部 include 内容改变使缓存失效且增量结果等于全量生成。"""
-        cython = pytest.importorskip('Cython')
-        if not pb._supported_cython(cython.__version__):
-            pytest.skip('requires a supported Cython version')
-        app = tmp_path / 'app'
-        src = app / 'src/demo.py'
-        src.parent.mkdir(parents=True)
-        src.write_text('def f(x):\n    return x + 1\n')
-        src.with_suffix('.pxd').write_text('include "../../external declaration.pxi"\n')
-        declaration = tmp_path / 'external declaration.pxi'
-        declaration.write_text('cpdef int f(int x)\n')
-        monkeypatch.setattr(pb, 'APP', app)
-        monkeypatch.setattr(pb, 'BUILD', tmp_path / 'build')
-        monkeypatch.setattr(pb, '_cython_env', lambda _: os.environ.copy())
-        monkeypatch.setattr(pb, 'incremental_build_enabled', lambda: True)
->       output = pb.cythonize_to_c([src], Path(sys.executable))[src]
-                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-tests/tools/test_cython_dependencies.py:29:
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-tools/appbuild/application_build.py:433: in cythonize_to_c
-    _run_parallel(tasks)
-tools/appbuild/application_build.py:67: in _run_parallel
-    _run(cmd, cwd=cwd, env=env)
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-
-cmd = ['/home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3', '-m', 'cython', '--force', '--depfile', '-3', ...]
-cwd = PosixPath('/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/pytest-of-root/pytest-0/test_external_include_changes_0/app/src')
-env = {'CODEX_MANAGED_PACKAGE_ROOT': '/home/agent/.hermes-web-ui/coding-agent/npm/lib/node_modules/@openai/codex', 'COLORTERM': '', 'PYTHONUNBUFFERED': '1', 'HERMES_PYTHON': '/opt/hermes/.venv/bin/python', ...}
-
-    def _run(cmd: list[str], *, cwd: Path | None = None, env: dict[str, str] | None = None) -> None:
-        """打印并执行构建命令；非零退出转为包含命令和退出码的 RuntimeError。"""
-        print("+", " ".join(str(x) for x in cmd))
-        try:
-            subprocess.run(cmd, cwd=cwd, env=env, check=True)
-        except subprocess.CalledProcessError as exc:
->           raise RuntimeError(f"Command failed ({exc.returncode}): {' '.join(map(str, cmd))}") from exc
-E           RuntimeError: Command failed (1): /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m cython --force --depfile -3 -o ../../build/cache/cython/demo.c demo.py
-
-tools/appbuild/application_build.py:49: RuntimeError
------------------------------ Captured stdout call -----------------------------
-Cython: 1 of 1 module(s) changed
-+ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m cython --force --depfile -3 -o ../../build/cache/cython/demo.c demo.py
------------------------------ Captured stderr call -----------------------------
-/home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3: No module named cython
-=========================== short test summary info ============================
-SKIPPED [1] tests/tools/test_build_tool_compat.py:2005: the auto-link pragma belongs to the Windows pyconfig.h
-SKIPPED [1] tests/tools/test_build_tool_compat.py:2062: handle inheritance for GUI-subsystem children belongs to Windows
-SKIPPED [1] tests/tools/test_e2e_local.py:481: set APPBUILD_E2E=1 to run the full local build E2E
-SKIPPED [1] tests/tools/test_e2e_local.py:520: set APPBUILD_E2E=1 to run the full local build E2E
-SKIPPED [1] tests/tools/test_native_deployment.py:201: requires cc, patchelf and readelf
-1 failed, 510 passed, 5 skipped in 9.79s
-
-## baseline-corrected
+## before-app
 $ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m pytest -q -rs
-cwd=/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/baseline
-........................................................................ [ 13%]
-..................ss........................................ss.......... [ 27%]
-........................................................................ [ 41%]
-........................................................................ [ 55%]
-........................................................................ [ 69%]
-........................................................................ [ 83%]
-........................................................................ [ 97%]
-............                                                             [100%]
-=========================== short test summary info ============================
-SKIPPED [1] tests/tools/test_build_tool_compat.py:2005: the auto-link pragma belongs to the Windows pyconfig.h
-SKIPPED [1] tests/tools/test_build_tool_compat.py:2062: handle inheritance for GUI-subsystem children belongs to Windows
-SKIPPED [1] tests/tools/test_e2e_local.py:481: set APPBUILD_E2E=1 to run the full local build E2E
-SKIPPED [1] tests/tools/test_e2e_local.py:520: set APPBUILD_E2E=1 to run the full local build E2E
-512 passed, 4 skipped in 16.14s
+cwd=/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before/app
+
+==================================== ERRORS ====================================
+_ ERROR collecting .tmp/app-selftest/before/app/tests/test_audit_regressions.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before/app/tests/test_audit_regressions.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_audit_regressions.py:13: in <module>
+    from appbuild import net
+E   ModuleNotFoundError: No module named 'appbuild'
+__ ERROR collecting .tmp/app-selftest/before/app/tests/test_cli_lock_help.py ___
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before/app/tests/test_cli_lock_help.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_cli_lock_help.py:9: in <module>
+    from appbuild.fs import workspace_lock
+E   ModuleNotFoundError: No module named 'appbuild'
+______ ERROR collecting .tmp/app-selftest/before/app/tests/test_config.py ______
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before/app/tests/test_config.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_config.py:9: in <module>
+    from appbuild.config import TARGETS, runtime_spec
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/app-selftest/before/app/tests/test_cython_dependencies.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before/app/tests/test_cython_dependencies.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_cython_dependencies.py:11: in <module>
+    from appbuild import application_build as pb
+E   ModuleNotFoundError: No module named 'appbuild'
+____ ERROR collecting .tmp/app-selftest/before/app/tests/test_e2e_local.py _____
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before/app/tests/test_e2e_local.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_e2e_local.py:19: in <module>
+    from appbuild.compat import tomllib
+E   ModuleNotFoundError: No module named 'appbuild'
+_______ ERROR collecting .tmp/app-selftest/before/app/tests/test_egg.py ________
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before/app/tests/test_egg.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_egg.py:20: in <module>
+    from appbuild import egg as egg_module
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/app-selftest/before/app/tests/test_incremental_build.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before/app/tests/test_incremental_build.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_incremental_build.py:19: in <module>
+    from appbuild import application_build
+E   ModuleNotFoundError: No module named 'appbuild'
+_____ ERROR collecting .tmp/app-selftest/before/app/tests/test_manifest.py _____
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before/app/tests/test_manifest.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_manifest.py:6: in <module>
+    from appbuild.config import RuntimeSpec, TARGETS
+E   ModuleNotFoundError: No module named 'appbuild'
+___ ERROR collecting .tmp/app-selftest/before/app/tests/test_merged_build.py ___
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before/app/tests/test_merged_build.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_merged_build.py:15: in <module>
+    from appbuild import application_build, verify
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/app-selftest/before/app/tests/test_native_deployment.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before/app/tests/test_native_deployment.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_native_deployment.py:15: in <module>
+    from appbuild.config import TARGETS
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/app-selftest/before/app/tests/test_optimization_fixes.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before/app/tests/test_optimization_fixes.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_optimization_fixes.py:8: in <module>
+    from appbuild import package, application_build
+E   ModuleNotFoundError: No module named 'appbuild'
+_____ ERROR collecting .tmp/app-selftest/before/app/tests/test_package.py ______
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before/app/tests/test_package.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_package.py:6: in <module>
+    from appbuild.config import TARGETS, project_version
+E   ModuleNotFoundError: No module named 'appbuild'
+_____ ERROR collecting .tmp/app-selftest/before/app/tests/test_qt_prune.py _____
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before/app/tests/test_qt_prune.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_qt_prune.py:13: in <module>
+    from appbuild.config import TARGETS
+E   ModuleNotFoundError: No module named 'appbuild'
+_____ ERROR collecting .tmp/app-selftest/before/app/tests/test_release.py ______
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before/app/tests/test_release.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_release.py:8: in <module>
+    from appbuild import release
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/app-selftest/before/app/tests/test_startup_bytecode.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before/app/tests/test_startup_bytecode.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_startup_bytecode.py:10: in <module>
+    from appbuild import package
+E   ModuleNotFoundError: No module named 'appbuild'
+_______ ERROR collecting .tmp/app-selftest/before/app/tests/test_trim.py _______
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before/app/tests/test_trim.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_trim.py:10: in <module>
+    from appbuild.trim import TrimPolicy, trim_tree
+E   ModuleNotFoundError: No module named 'appbuild'
+!!!!!!!!!!!!!!!!!!! Interrupted: 16 errors during collection !!!!!!!!!!!!!!!!!!!
+16 errors in 1.14s
+
+exit=2
+
+## before-compat
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m pytest app/tests/test_build_tool_compat.py app/tests/test_config.py -q
+cwd=/home/agent/shared_workspace/pc/py_upper
+........................................................................ [ 65%]
+...ss.................................                                   [100%]
+108 passed, 2 skipped in 2.24s
 
 exit=0
 
-## after
+## before-unit
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m pytest app/tests -q --junitxml=/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before-unit.xml
+cwd=/home/agent/shared_workspace/pc/py_upper
 ........................................................................ [ 13%]
 ....................................ss.................................. [ 27%]
 ......ss................................................................ [ 41%]
@@ -210,12 +203,977 @@ exit=0
 ........................................................................ [ 83%]
 ........................................................................ [ 97%]
 ............                                                             [100%]
+512 passed, 4 skipped in 16.68s
+
+exit=0
+
+## before-e2e
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m pytest app/tests/test_e2e_local.py -q
+cwd=/home/agent/shared_workspace/pc/py_upper
+...                                                                      [100%]
+3 passed in 114.26s (0:01:54)
+
+exit=0
+
+## clone
+Cloning into '.tmp/app-selftest/before-repo'...
+done.
+HEAD is now at 13e8c43 docs: finalize unified test layout verification and commit record
+
+## negative-provenance
+Original app-only copy Python sources match detached 13e8c43 clone byte for byte.
+exit=0
+
+## ci-negative
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 tools/check_app_tests.py --app /home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before/app
+cwd=/home/agent/shared_workspace/pc/py_upper
+
+==================================== ERRORS ====================================
+_ ERROR collecting .tmp/app-selftest-86jtdcxq/app/tests/test_audit_regressions.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest-86jtdcxq/app/tests/test_audit_regressions.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_audit_regressions.py:13: in <module>
+    from appbuild import net
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/app-selftest-86jtdcxq/app/tests/test_cli_lock_help.py __
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest-86jtdcxq/app/tests/test_cli_lock_help.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_cli_lock_help.py:9: in <module>
+    from appbuild.fs import workspace_lock
+E   ModuleNotFoundError: No module named 'appbuild'
+_____ ERROR collecting .tmp/app-selftest-86jtdcxq/app/tests/test_config.py _____
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest-86jtdcxq/app/tests/test_config.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_config.py:9: in <module>
+    from appbuild.config import TARGETS, runtime_spec
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/app-selftest-86jtdcxq/app/tests/test_cython_dependencies.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest-86jtdcxq/app/tests/test_cython_dependencies.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_cython_dependencies.py:11: in <module>
+    from appbuild import application_build as pb
+E   ModuleNotFoundError: No module named 'appbuild'
+___ ERROR collecting .tmp/app-selftest-86jtdcxq/app/tests/test_e2e_local.py ____
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest-86jtdcxq/app/tests/test_e2e_local.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_e2e_local.py:19: in <module>
+    from appbuild.compat import tomllib
+E   ModuleNotFoundError: No module named 'appbuild'
+______ ERROR collecting .tmp/app-selftest-86jtdcxq/app/tests/test_egg.py _______
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest-86jtdcxq/app/tests/test_egg.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_egg.py:20: in <module>
+    from appbuild import egg as egg_module
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/app-selftest-86jtdcxq/app/tests/test_incremental_build.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest-86jtdcxq/app/tests/test_incremental_build.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_incremental_build.py:19: in <module>
+    from appbuild import application_build
+E   ModuleNotFoundError: No module named 'appbuild'
+____ ERROR collecting .tmp/app-selftest-86jtdcxq/app/tests/test_manifest.py ____
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest-86jtdcxq/app/tests/test_manifest.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_manifest.py:6: in <module>
+    from appbuild.config import RuntimeSpec, TARGETS
+E   ModuleNotFoundError: No module named 'appbuild'
+__ ERROR collecting .tmp/app-selftest-86jtdcxq/app/tests/test_merged_build.py __
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest-86jtdcxq/app/tests/test_merged_build.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_merged_build.py:15: in <module>
+    from appbuild import application_build, verify
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/app-selftest-86jtdcxq/app/tests/test_native_deployment.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest-86jtdcxq/app/tests/test_native_deployment.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_native_deployment.py:15: in <module>
+    from appbuild.config import TARGETS
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/app-selftest-86jtdcxq/app/tests/test_optimization_fixes.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest-86jtdcxq/app/tests/test_optimization_fixes.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_optimization_fixes.py:8: in <module>
+    from appbuild import package, application_build
+E   ModuleNotFoundError: No module named 'appbuild'
+____ ERROR collecting .tmp/app-selftest-86jtdcxq/app/tests/test_package.py _____
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest-86jtdcxq/app/tests/test_package.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_package.py:6: in <module>
+    from appbuild.config import TARGETS, project_version
+E   ModuleNotFoundError: No module named 'appbuild'
+____ ERROR collecting .tmp/app-selftest-86jtdcxq/app/tests/test_qt_prune.py ____
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest-86jtdcxq/app/tests/test_qt_prune.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_qt_prune.py:13: in <module>
+    from appbuild.config import TARGETS
+E   ModuleNotFoundError: No module named 'appbuild'
+____ ERROR collecting .tmp/app-selftest-86jtdcxq/app/tests/test_release.py _____
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest-86jtdcxq/app/tests/test_release.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_release.py:8: in <module>
+    from appbuild import release
+E   ModuleNotFoundError: No module named 'appbuild'
+_ ERROR collecting .tmp/app-selftest-86jtdcxq/app/tests/test_startup_bytecode.py _
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest-86jtdcxq/app/tests/test_startup_bytecode.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_startup_bytecode.py:10: in <module>
+    from appbuild import package
+E   ModuleNotFoundError: No module named 'appbuild'
+______ ERROR collecting .tmp/app-selftest-86jtdcxq/app/tests/test_trim.py ______
+ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest-86jtdcxq/app/tests/test_trim.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_trim.py:10: in <module>
+    from appbuild.trim import TrimPolicy, trim_tree
+E   ModuleNotFoundError: No module named 'appbuild'
+!!!!!!!!!!!!!!!!!!! Interrupted: 16 errors during collection !!!!!!!!!!!!!!!!!!!
+16 errors in 1.91s
+
+exit=2
+
+## ci-positive
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 tools/check_app_tests.py
+cwd=/home/agent/shared_workspace/pc/py_upper
+..............................................................           [100%]
 =========================== short test summary info ============================
-SKIPPED [1] app/tests/test_build_tool_compat.py:2006: the auto-link pragma belongs to the Windows pyconfig.h
-SKIPPED [1] app/tests/test_build_tool_compat.py:2063: handle inheritance for GUI-subsystem children belongs to Windows
-SKIPPED [1] app/tests/test_e2e_local.py:482: set APPBUILD_E2E=1 to run the full local build E2E
-SKIPPED [1] app/tests/test_e2e_local.py:521: set APPBUILD_E2E=1 to run the full local build E2E
-512 passed, 4 skipped in 16.32s
+SKIPPED [25] tests/conftest.py:54: 缺少基座 tools/appbuild，构建器及 launcher 回归不适用
+62 passed, 25 skipped in 2.60s
+app-only: passed=62, skipped=25, errors=0, failures=0
+
+exit=0
+
+## no-root-config
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m pytest --collect-only -q
+cwd=/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/no-root-config
+.tmp/app-selftest/no-root-config/app/tests/test_app.py::test_application
+.tmp/app-selftest/no-root-config/app/tests/test_app.py::test_resource_root_prefers_the_launcher_exported_home
+.tmp/app-selftest/no-root-config/app/tests/test_app.py::test_paths_survive_the_builtin_file_a_merged_bundle_reports
+.tmp/app-selftest/no-root-config/app/tests/test_app.py::test_declared_app_name_ignores_the_project_section
+.tmp/app-selftest/no-root-config/app/tests/test_app.py::test_gui_opens_a_window_headlessly
+.tmp/app-selftest/no-root-config/app/tests/test_app.py::test_source_name_uses_owned_template_without_local_config
+.tmp/app-selftest/no-root-config/app/tests/test_app.py::test_application_runs_without_base_modules
+.tmp/app-selftest/no-root-config/app/tests/test_async_lifecycle.py::test_tasks_cancel_before_services_close_and_reject_new_work
+.tmp/app-selftest/no-root-config/app/tests/test_async_lifecycle.py::test_service_failure_does_not_skip_other_services
+.tmp/app-selftest/no-root-config/app/tests/test_async_lifecycle.py::test_owned_command_prevents_duplicate_scheduling_and_is_cancelled
+.tmp/app-selftest/no-root-config/app/tests/test_audit_regressions_app.py::test_self_unsubscribe_does_not_skip_next_listener[property]
+.tmp/app-selftest/no-root-config/app/tests/test_audit_regressions_app.py::test_self_unsubscribe_does_not_skip_next_listener[viewmodel]
+.tmp/app-selftest/no-root-config/app/tests/test_audit_regressions_app.py::test_self_unsubscribe_does_not_skip_next_listener[command]
+.tmp/app-selftest/no-root-config/app/tests/test_audit_regressions_app.py::test_self_unsubscribe_does_not_skip_next_listener[async_command]
+.tmp/app-selftest/no-root-config/app/tests/test_audit_regressions_app.py::test_disposed_viewmodel_is_not_retained_by_external_property
+.tmp/app-selftest/no-root-config/app/tests/test_audit_regressions_app.py::test_replaced_property_stops_notifying_viewmodel
+.tmp/app-selftest/no-root-config/app/tests/test_audit_regressions_app.py::test_disposed_view_releases_property_and_command_bindings
+.tmp/app-selftest/no-root-config/app/tests/test_audit_regressions_app.py::test_application_stop_disposes_registered_views
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm.py::test_mvvm_core_imports_without_qt
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm.py::test_mvvm_application_container
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm.py::test_services_belong_to_the_application_that_registered_them
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm.py::test_disposing_one_view_preserves_the_shared_viewmodel
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm.py::test_container_disposes_shared_viewmodel_once_after_all_views
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm.py::test_a_binding_can_target_a_setter_method
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm.py::test_a_binding_can_target_a_plain_attribute
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm.py::test_two_way_binding_needs_an_explicit_getter
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm.py::test_mvvm_import_does_not_require_qt
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm.py::test_registered_properties_keep_names_and_notifications
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm.py::test_every_mvvm_module_imports
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm_example.py::test_the_viewmodel_reads_its_model_and_service
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm_example.py::test_about_model_round_trips
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm_example.py::test_the_composition_root_registers_every_layer
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm_example.py::test_the_about_button_opens_and_closes_the_window
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm_example.py::test_run_gui_headless_uses_the_same_assembly
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm_example.py::test_native_dialog_close_updates_state_and_allows_reopening
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm_example.py::test_application_import_defers_asyncio_until_an_async_command_runs
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm_example.py::test_run_gui_enters_the_loop_the_binding_ships
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm_example.py::test_the_qt5_high_dpi_attribute_is_set_before_the_window
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm_example.py::test_prepare_reuses_the_running_object_graph
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm_example.py::test_main_window_dispose_detaches_its_custom_subscription
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm_example.py::test_run_cleans_up_the_container_on_normal_exit[False]
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm_example.py::test_run_cleans_up_the_container_on_normal_exit[True]
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm_example.py::test_run_cleans_up_after_partial_start_or_event_failure[initialize_views-False]
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm_example.py::test_run_cleans_up_after_partial_start_or_event_failure[initialize_views-True]
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm_example.py::test_run_cleans_up_after_partial_start_or_event_failure[start-False]
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm_example.py::test_run_cleans_up_after_partial_start_or_event_failure[start-True]
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm_example.py::test_run_cleans_up_after_partial_start_or_event_failure[events-False]
+.tmp/app-selftest/no-root-config/app/tests/test_mvvm_example.py::test_run_cleans_up_after_partial_start_or_event_failure[events-True]
+.tmp/app-selftest/no-root-config/app/tests/test_optimization_fixes_app.py::test_concurrent_close_and_cancelled_waiter
+.tmp/app-selftest/no-root-config/app/tests/test_optimization_fixes_app.py::test_cleanup_continues_after_view_failure
+.tmp/app-selftest/no-root-config/app/tests/test_qt_compat.py::test_proxy_attributes_resolve_against_the_detected_binding
+.tmp/app-selftest/no-root-config/app/tests/test_qt_compat.py::test_signal_and_slot_follow_the_binding_spelling
+.tmp/app-selftest/no-root-config/app/tests/test_qt_compat.py::test_pyqt_factory_spelling_is_resolved_at_call_time
+.tmp/app-selftest/no-root-config/app/tests/test_qt_compat.py::test_a_mistyped_module_fails_at_the_import_that_names_it
+.tmp/app-selftest/no-root-config/app/tests/test_qt_compat.py::test_a_missing_attribute_is_an_import_error_not_a_none
+.tmp/app-selftest/no-root-config/app/tests/test_qt_compat.py::test_non_qt_names_are_still_attribute_errors
+.tmp/app-selftest/no-root-config/app/tests/test_qt_compat.py::test_exec_loop_uses_the_spelling_the_binding_ships
+.tmp/app-selftest/no-root-config/app/tests/test_qt_compat.py::test_exec_loop_forwards_arguments_and_returns_the_exit_code
+.tmp/app-selftest/no-root-config/app/tests/test_qt_compat.py::test_exec_loop_reports_an_object_with_no_loop_entry
+.tmp/app-selftest/no-root-config/app/tests/test_qt_compat.py::test_importing_the_shim_loads_no_binding
+.tmp/app-selftest/no-root-config/app/tests/test_qt_compat.py::test_only_the_shim_imports_a_qt_binding
+.tmp/app-selftest/no-root-config/app/tests/test_qt_compat.py::test_only_the_shim_names_the_event_loop_entry
+
+62 tests collected in 1.30s
+
+exit=0
+
+## actual-no-root-config
+$ temporarily remove root pytest.ini; python -m pytest --collect-only -q
+app/tests/test_app.py::test_application
+app/tests/test_app.py::test_resource_root_prefers_the_launcher_exported_home
+app/tests/test_app.py::test_paths_survive_the_builtin_file_a_merged_bundle_reports
+app/tests/test_app.py::test_declared_app_name_ignores_the_project_section
+app/tests/test_app.py::test_gui_opens_a_window_headlessly
+app/tests/test_app.py::test_source_name_uses_owned_template_without_local_config
+app/tests/test_app.py::test_application_runs_without_base_modules
+app/tests/test_app_contract.py::test_app_name_agrees_with_the_packaging_configuration
+app/tests/test_app_contract.py::test_selected_application_can_rename_entry_and_identity
+app/tests/test_async_lifecycle.py::test_tasks_cancel_before_services_close_and_reject_new_work
+app/tests/test_async_lifecycle.py::test_service_failure_does_not_skip_other_services
+app/tests/test_async_lifecycle.py::test_owned_command_prevents_duplicate_scheduling_and_is_cancelled
+app/tests/test_audit_regressions.py::test_retry_after_always_produces_a_finite_nonnegative_delay[-1]
+app/tests/test_audit_regressions.py::test_retry_after_always_produces_a_finite_nonnegative_delay[NaN]
+app/tests/test_audit_regressions.py::test_retry_after_always_produces_a_finite_nonnegative_delay[Infinity]
+app/tests/test_audit_regressions.py::test_valid_retry_after_is_respected_and_bounded[0-0.0]
+app/tests/test_audit_regressions.py::test_valid_retry_after_is_respected_and_bounded[3-3.0]
+app/tests/test_audit_regressions.py::test_valid_retry_after_is_respected_and_bounded[100-20.0]
+app/tests/test_audit_regressions.py::test_publish_preserves_previous_bundle_until_promotion[False]
+app/tests/test_audit_regressions.py::test_publish_preserves_previous_bundle_until_promotion[True]
+app/tests/test_audit_regressions.py::test_runtime_archive_cannot_write_outside_destination[symlink]
+app/tests/test_audit_regressions.py::test_runtime_archive_cannot_write_outside_destination[hardlink]
+app/tests/test_audit_regressions.py::test_runtime_archive_cannot_write_outside_destination[parent]
+app/tests/test_audit_regressions.py::test_runtime_archive_preserves_safe_links_and_executable
+app/tests/test_audit_regressions.py::test_runtime_archive_requires_safe_filter_support
+app/tests/test_audit_regressions_app.py::test_self_unsubscribe_does_not_skip_next_listener[property]
+app/tests/test_audit_regressions_app.py::test_self_unsubscribe_does_not_skip_next_listener[viewmodel]
+app/tests/test_audit_regressions_app.py::test_self_unsubscribe_does_not_skip_next_listener[command]
+app/tests/test_audit_regressions_app.py::test_self_unsubscribe_does_not_skip_next_listener[async_command]
+app/tests/test_audit_regressions_app.py::test_disposed_viewmodel_is_not_retained_by_external_property
+app/tests/test_audit_regressions_app.py::test_replaced_property_stops_notifying_viewmodel
+app/tests/test_audit_regressions_app.py::test_disposed_view_releases_property_and_command_bindings
+app/tests/test_audit_regressions_app.py::test_application_stop_disposes_registered_views
+app/tests/test_build_tool_compat.py::test_build_python_minimum_and_toml_compatibility
+app/tests/test_build_tool_compat.py::test_every_build_tool_module_imports
+app/tests/test_build_tool_compat.py::test_every_source_module_defers_its_annotations
+app/tests/test_build_tool_compat.py::test_msvc_host_target_pairs_cover_every_combination
+app/tests/test_build_tool_compat.py::test_host_arch_normalizes_windows_and_linux_spellings
+app/tests/test_build_tool_compat.py::test_windows_environment_parser_keeps_only_variable_assignments
+app/tests/test_build_tool_compat.py::test_windows_environment_parser_reports_its_own_output_on_failure
+app/tests/test_build_tool_compat.py::test_tracked_pyproject_template_is_complete
+app/tests/test_build_tool_compat.py::test_template_drops_the_pyside_arm64_orphan
+app/tests/test_build_tool_compat.py::test_template_drops_the_32_bit_ucrt_orphan
+app/tests/test_build_tool_compat.py::test_local_configuration_is_git_ignored_but_the_template_is_not
+app/tests/test_build_tool_compat.py::test_ci_triggers_are_scoped_to_develop
+app/tests/test_build_tool_compat.py::test_ci_builds_the_oldest_supported_windows_runtime
+app/tests/test_build_tool_compat.py::test_vscode_never_watches_the_built_trees
+app/tests/test_build_tool_compat.py::test_missing_local_configuration_points_at_the_template
+app/tests/test_build_tool_compat.py::test_missing_local_configuration_survives_a_foreign_drive
+app/tests/test_build_tool_compat.py::test_application_directory_can_live_outside_the_framework
+app/tests/test_build_tool_compat.py::test_app_directory_option_is_applied_before_config_import
+app/tests/test_build_tool_compat.py::test_root_application_is_discovered_without_an_app_child
+app/tests/test_build_tool_compat.py::test_build_cli_documents_the_app_directory_option
+app/tests/test_build_tool_compat.py::test_build_cli_selects_an_external_app_before_config_load
+app/tests/test_build_tool_compat.py::test_target_matrix_and_platform_contract
+app/tests/test_build_tool_compat.py::test_manylinux_baselines_are_validated
+app/tests/test_build_tool_compat.py::test_extension_suffixes_follow_target_import_conventions
+app/tests/test_build_tool_compat.py::test_windows_extensions_are_named_for_the_target_not_the_build_host
+app/tests/test_build_tool_compat.py::test_source_selection_is_layout_agnostic
+app/tests/test_build_tool_compat.py::test_cython_cache_is_keyed_by_development_python
+app/tests/test_build_tool_compat.py::test_pip_transfer_args_are_configurable
+app/tests/test_build_tool_compat.py::test_native_wheel_resolution_uses_the_target_interpreter
+app/tests/test_build_tool_compat.py::test_cross_target_resolution_keeps_the_host_interpreter
+app/tests/test_build_tool_compat.py::test_cython_supported_versions
+app/tests/test_build_tool_compat.py::test_supported_host_cython_ignores_stale_cache
+app/tests/test_build_tool_compat.py::test_supported_cached_cython_is_added_once
+app/tests/test_build_tool_compat.py::test_cython_bootstrap_replaces_cache_and_checks_result[3.2.4-False]
+app/tests/test_build_tool_compat.py::test_cython_bootstrap_replaces_cache_and_checks_result[3.2.4-True]
+app/tests/test_build_tool_compat.py::test_cython_bootstrap_replaces_cache_and_checks_result[3.0.12-False]
+app/tests/test_build_tool_compat.py::test_cython_bootstrap_replaces_cache_and_checks_result[3.0.12-True]
+app/tests/test_build_tool_compat.py::test_package_copy_does_not_replay_source_metadata
+app/tests/test_build_tool_compat.py::test_copy_preserves_execute_bits_without_replaying_restrictive_modes
+app/tests/test_build_tool_compat.py::test_package_copy_can_reject_collisions
+app/tests/test_build_tool_compat.py::test_optional_resource_tree_is_skipped_when_absent
+app/tests/test_build_tool_compat.py::test_launcher_uses_global_python_symbols_and_smoke_switch
+app/tests/test_build_tool_compat.py::test_launcher_egg_reader_verifies_the_authentication_tag
+app/tests/test_build_tool_compat.py::test_masked_key_arrays_round_trip_and_hide_the_plain_key
+app/tests/test_build_tool_compat.py::test_launcher_compiles_against_python38_snprintf_alias
+app/tests/test_build_tool_compat.py::test_launcher_escapes_python_literals_without_a_raw_prefix
+app/tests/test_build_tool_compat.py::test_launcher_build_passes_the_configured_app_name
+app/tests/test_build_tool_compat.py::test_zig_launcher_configure_names_every_windows_architecture
+app/tests/test_build_tool_compat.py::test_launcher_configure_spells_every_path_for_cmake
+app/tests/test_build_tool_compat.py::test_launcher_cmake_requests_the_gui_subsystem_from_every_toolchain
+app/tests/test_build_tool_compat.py::test_embedded_source_carries_the_entry_and_the_smoke_program
+app/tests/test_build_tool_compat.py::test_embedded_literal_refuses_a_payload_it_cannot_carry
+app/tests/test_build_tool_compat.py::test_windows_version_resource_carries_a_four_part_version
+app/tests/test_build_tool_compat.py::test_macos_ad_hoc_signing_seals_the_bundle_last
+app/tests/test_build_tool_compat.py::test_macos_universal_images_are_thinned_to_the_target_architecture
+app/tests/test_build_tool_compat.py::test_macos_thinning_without_lipo_fails_instead_of_leaving_the_image_universal
+app/tests/test_build_tool_compat.py::test_macos_bundle_thins_universal_images_before_rewriting_install_names
+app/tests/test_build_tool_compat.py::test_native_dependency_names_use_binary_format_not_filename_suffix
+app/tests/test_build_tool_compat.py::test_native_alias_resolver_can_map_dylib_install_name_to_real_file
+app/tests/test_build_tool_compat.py::test_native_dependency_parser_excludes_own_macho_id
+app/tests/test_build_tool_compat.py::test_macho_arm64_and_universal_validation
+app/tests/test_build_tool_compat.py::test_pe_subsystem_is_reported
+app/tests/test_build_tool_compat.py::test_launcher_subsystem_check_expects_a_gui_image
+app/tests/test_build_tool_compat.py::test_arm64ec_images_satisfy_the_arm64_target
+app/tests/test_build_tool_compat.py::test_arm64ec_detection_reads_the_section_table_past_the_header
+app/tests/test_build_tool_compat.py::test_arch_mismatch_names_the_documented_remedy
+app/tests/test_build_tool_compat.py::test_network_retries_transient_gateway_errors
+app/tests/test_build_tool_compat.py::test_public_build_downloads_ignore_github_credentials
+app/tests/test_build_tool_compat.py::test_local_runtime_manifest_round_trip
+app/tests/test_build_tool_compat.py::test_project_version_and_user_agent
+app/tests/test_build_tool_compat.py::test_runtime_and_build_python_are_independent
+app/tests/test_build_tool_compat.py::test_target_python_smoke_does_not_write_bytecode_into_staging
+app/tests/test_build_tool_compat.py::test_windows_extensions_link_the_versioned_import_library
+app/tests/test_build_tool_compat.py::test_zig_compiled_windows_extensions_name_the_64_bit_abi
+app/tests/test_build_tool_compat.py::test_target_python_points_the_compiler_at_the_sdk
+app/tests/test_build_tool_compat.py::test_windows_launcher_does_not_ask_for_the_python_import_library
+app/tests/test_build_tool_compat.py::test_packaged_launcher_streams_reach_the_caller
+app/tests/test_build_tool_compat.py::test_macos_extensions_link_as_bundles_with_deferred_symbols
+app/tests/test_build_tool_compat.py::test_package_verification_skips_foreign_format_binaries
+app/tests/test_build_tool_compat.py::test_lock_preserves_existing_target_entries
+app/tests/test_build_tool_compat.py::test_runtime_optimization_is_applied_to_package_copy
+app/tests/test_build_tool_compat.py::test_native_strip_is_opt_in
+app/tests/test_build_tool_compat.py::test_linux_native_rpath_rewrite_is_opt_in
+app/tests/test_build_tool_compat.py::test_windows_python_runtime_dll_is_version_specific
+app/tests/test_build_tool_compat.py::test_windows_stable_abi_forwarder_is_runtime_provided
+app/tests/test_build_tool_compat.py::test_launcher_resolves_entry_points_from_the_runtime_not_the_forwarder
+app/tests/test_build_tool_compat.py::test_retire_tree_takes_the_tree_out_of_its_published_path_first
+app/tests/test_build_tool_compat.py::test_retire_tree_waits_out_a_tree_windows_still_holds
+app/tests/test_build_tool_compat.py::test_retire_tree_names_what_holds_a_tree_it_cannot_retire
+app/tests/test_build_tool_compat.py::test_retire_tree_does_not_retry_a_real_permission_error
+app/tests/test_build_tool_compat.py::test_package_assembles_outside_the_published_path
+app/tests/test_build_tool_compat.py::test_zig_triple_converts_msvc_to_gnu
+app/tests/test_build_tool_compat.py::test_zig_safe_archive_rejects_unsafe_paths
+app/tests/test_build_tool_compat.py::test_zig_host_key_requires_native_host
+app/tests/test_build_tool_compat.py::test_zig_cross_compiles_windows_x86_from_a_verified_toolchain
+app/tests/test_build_tool_compat.py::test_zig_windows_frontend_carries_the_cpython_header_corrections
+app/tests/test_cache_leases.py::test_native_pruner_preserves_active_cache
+app/tests/test_cli_lock_help.py::test_help_remains_available_while_build_is_locked
+app/tests/test_config.py::test_targets_and_abi
+app/tests/test_config.py::test_development_python_is_independent
+app/tests/test_config.py::test_all_release_targets_are_declared
+app/tests/test_config.py::test_project_version_and_user_agent
+app/tests/test_config.py::test_app_name_is_configurable
+app/tests/test_config.py::test_target_extension_suffix_matches_cpython_importer_conventions
+app/tests/test_config.py::test_cython_merge_mode_preserves_existing_config_values[all-all]
+app/tests/test_config.py::test_cython_merge_mode_preserves_existing_config_values[directory-directory]
+app/tests/test_config.py::test_cython_merge_mode_preserves_existing_config_values[True-directory]
+app/tests/test_config.py::test_cython_merge_mode_preserves_existing_config_values[False-none]
+app/tests/test_config.py::test_python_tag_omits_the_patch_version[3.8.10-cp38]
+app/tests/test_config.py::test_python_tag_omits_the_patch_version[3.9.13-cp39]
+app/tests/test_config.py::test_python_tag_omits_the_patch_version[3.13.5-cp313]
+app/tests/test_config.py::test_import_library_search_skips_stable_abi_only_directory
+app/tests/test_cython_dependencies.py::test_external_include_changes_generated_code
+app/tests/test_doctor.py::test_doctor_fails_when_a_build_tool_is_missing
+app/tests/test_doctor.py::test_doctor_passes_when_the_toolchain_resolves
+app/tests/test_doctor.py::test_doctor_reports_an_unresolvable_toolchain_as_missing
+app/tests/test_e2e_local.py::test_host_libpython_uses_relocated_base_prefix
+app/tests/test_e2e_local.py::test_local_build_end_to_end_with_third_party_dependency
+app/tests/test_e2e_local.py::test_local_build_embeds_application_owned_native_libraries
+app/tests/test_egg.py::test_keystream_is_its_own_inverse_and_handles_empty_input
+app/tests/test_egg.py::test_pack_egg_writes_authenticated_v2_archive
+app/tests/test_egg.py::test_pack_egg_records_a_digest_per_member
+app/tests/test_egg.py::test_pack_egg_tag_detects_an_edited_archive
+app/tests/test_egg.py::test_pack_egg_tag_detects_a_swapped_archive
+app/tests/test_egg.py::test_pack_egg_salt_differs_between_keys
+app/tests/test_egg.py::test_pack_egg_is_deterministic
+app/tests/test_egg.py::test_pack_egg_supports_each_compression[stored]
+app/tests/test_egg.py::test_pack_egg_supports_each_compression[deflated]
+app/tests/test_egg.py::test_pack_egg_supports_each_compression[lzma]
+app/tests/test_egg.py::test_pack_egg_stores_launcher_bundles_uncompressed
+app/tests/test_egg.py::test_read_egg_members_refuses_a_plain_zip
+app/tests/test_egg.py::test_read_egg_members_rejects_a_wrong_key
+app/tests/test_egg.py::test_importer_rejects_empty_and_garbage_archives
+app/tests/test_egg.py::test_find_prefers_extensions_and_package_extensions
+app/tests/test_egg.py::test_find_falls_back_to_source_and_package_marker
+app/tests/test_egg.py::test_extract_backend_imports_a_source_module
+app/tests/test_egg.py::test_extract_backend_accepts_the_launcher_payload_without_the_file
+app/tests/test_egg.py::test_extract_backend_leaves_launcher_bundles_to_the_launcher
+app/tests/test_egg.py::test_extract_cache_is_content_addressed_and_reused
+app/tests/test_egg.py::test_extract_cache_reuses_a_complete_directory
+app/tests/test_egg.py::test_launcher_handoff_uses_the_open_archive_and_existing_cache_key[extract]
+app/tests/test_egg.py::test_launcher_handoff_uses_the_open_archive_and_existing_cache_key[memory]
+app/tests/test_egg.py::test_extract_handles_unwritable_cache_without_hiding_io_errors[13]
+app/tests/test_egg.py::test_extract_handles_unwritable_cache_without_hiding_io_errors[30]
+app/tests/test_egg.py::test_extract_handles_unwritable_cache_without_hiding_io_errors[5]
+app/tests/test_egg.py::test_embedded_egg_loader_import_does_not_load_importlib_resources
+app/tests/test_egg.py::test_extract_cache_rebuilds_an_incomplete_directory
+app/tests/test_egg.py::test_extract_rejects_unsafe_members_without_leaving_staging_dirs
+app/tests/test_egg.py::test_install_replaces_its_own_finder_instead_of_stacking
+app/tests/test_egg.py::test_install_adds_one_dotted_builtin_finder_ahead_of_builtin_importer
+app/tests/test_egg.py::test_builtin_submodule_finder_resolves_only_dotted_builtins
+app/tests/test_egg.py::test_memory_backend_passes_the_arcname_and_init_symbol
+app/tests/test_egg.py::test_memory_backend_falls_back_to_the_package_init_symbol
+app/tests/test_egg.py::test_memory_backend_accepts_the_launcher_payload_without_the_file
+app/tests/test_egg.py::test_memory_backend_requires_the_helper
+app/tests/test_egg.py::test_auto_without_helper_falls_back_to_extract
+app/tests/test_egg.py::test_application_files_includes_app_sources_and_build_outputs_only
+app/tests/test_egg.py::test_application_files_rejects_a_missing_input
+app/tests/test_egg.py::test_remove_packed_files_prunes_emptied_directories
+app/tests/test_egg.py::test_egg_config_reads_the_section_and_applies_overrides
+app/tests/test_egg.py::test_egg_config_defaults_to_enabled_without_a_section
+app/tests/test_egg.py::test_egg_config_honours_an_explicit_false
+app/tests/test_egg.py::test_egg_config_rejects_invalid_values[value0]
+app/tests/test_egg.py::test_egg_config_rejects_invalid_values[value1]
+app/tests/test_egg.py::test_egg_config_rejects_invalid_values[value2]
+app/tests/test_egg.py::test_egg_config_rejects_invalid_values[value3]
+app/tests/test_egg.py::test_egg_meta_roundtrips_and_ignores_a_stage_without_one
+app/tests/test_egg.py::test_egg_loader_source_is_embeddable_and_compiles
+app/tests/test_egg.py::test_write_embedded_source_carries_the_loader_only_when_enabled
+app/tests/test_egg.py::test_pack_egg_targets_the_stage_name_used_by_packaging
+app/tests/test_egg.py::test_stage_egg_config_honours_a_no_egg_build
+app/tests/test_egg.py::test_tampered_extract_cache_is_rebuilt_instead_of_run
+app/tests/test_egg.py::test_cache_verification_can_be_disabled_for_speed
+app/tests/test_egg.py::test_unauthenticated_archives_are_refused_everywhere
+app/tests/test_egg.py::test_manifest_and_tag_reject_a_member_added_after_packing
+app/tests/test_egg.py::test_manifest_naming_a_missing_member_is_refused
+app/tests/test_egg.py::test_old_cache_entries_are_pruned_but_the_previous_build_is_kept
+app/tests/test_egg.py::test_cache_pruning_never_fails_a_start
+app/tests/test_egg.py::test_loader_pruning_leaves_the_launchers_bundle_cache_alone
+app/tests/test_egg.py::test_packed_extensions_are_stripped_before_the_egg_is_sealed
+app/tests/test_egg.py::test_strip_is_a_no_op_when_disabled
+app/tests/test_egg.py::test_egg_without_a_manifest_is_refused
+app/tests/test_egg.py::test_loader_chinese_comments_preserve_executable_tokens
+app/tests/test_incremental_build.py::test_unchanged_source_reuses_the_cached_translation_unit
+app/tests/test_incremental_build.py::test_changed_source_regenerates_only_that_module
+app/tests/test_incremental_build.py::test_cython_output_path_survives_a_foreign_windows_drive
+app/tests/test_incremental_build.py::test_a_new_cython_version_invalidates_the_cache
+app/tests/test_incremental_build.py::test_unchanged_extension_is_not_recompiled
+app/tests/test_incremental_build.py::test_changed_c_output_invalidates_the_extension
+app/tests/test_incremental_build.py::test_incremental_build_can_be_switched_off
+app/tests/test_incremental_build.py::test_windows_unchanged_extension_skips_the_setuptools_driver
+app/tests/test_incremental_build.py::test_build_jobs_and_incremental_are_configurable
+app/tests/test_incremental_build.py::test_incremental_rejects_non_boolean_config[sometimes]
+app/tests/test_incremental_build.py::test_incremental_rejects_non_boolean_config[]
+app/tests/test_incremental_build.py::test_incremental_rejects_non_boolean_config[1]
+app/tests/test_incremental_build.py::test_incremental_rejects_non_boolean_config[0]
+app/tests/test_incremental_build.py::test_incremental_rejects_non_boolean_config[value4]
+app/tests/test_incremental_build.py::test_incremental_rejects_non_boolean_config[None]
+app/tests/test_launcher_deployment.py::test_bootstrap_only_imports_failure_and_sidecar_helpers_when_needed[embedded]
+app/tests/test_launcher_deployment.py::test_bootstrap_only_imports_failure_and_sidecar_helpers_when_needed[crash]
+app/tests/test_launcher_deployment.py::test_bootstrap_only_imports_failure_and_sidecar_helpers_when_needed[sidecar]
+app/tests/test_launcher_deployment.py::test_launcher_uses_loaded_image_even_with_an_unrelated_argv0
+app/tests/test_launcher_deployment.py::test_launcher_resolves_path_and_symlink_launches
+app/tests/test_launcher_deployment.py::test_launcher_cache_paths_preserve_unicode[False]
+app/tests/test_launcher_deployment.py::test_launcher_cache_paths_preserve_unicode[True]
+app/tests/test_launcher_deployment.py::test_launcher_falls_back_when_the_cache_root_is_not_writable
+app/tests/test_manifest.py::test_manifest_round_trip_is_portable_and_hashed
+app/tests/test_manifest.py::test_manifest_hash_is_deterministic
+app/tests/test_memimporter_lifetime.py::test_memory_module_release_unlinks_before_unload
+app/tests/test_memimporter_lifetime.py::test_export_ordinal_bounds_and_unnamed_exports
+app/tests/test_merged_build.py::test_merged_groups_leave_package_markers_out[directory-expected0]
+app/tests/test_merged_build.py::test_merged_groups_leave_package_markers_out[all-expected1]
+app/tests/test_merged_build.py::test_entry_point_rewrite_is_unique_and_rejects_ambiguous_units
+app/tests/test_merged_build.py::test_registration_table_names_every_module
+app/tests/test_merged_build.py::test_windows_merged_setup_exports_the_registration_entry_point
+app/tests/test_merged_build.py::test_merged_compile_links_every_translation_unit_once
+app/tests/test_merged_build.py::test_merge_mode_cythonizes_only_leaves[directory-pkg]
+app/tests/test_merged_build.py::test_merge_mode_cythonizes_only_leaves[all-_all]
+app/tests/test_merged_build.py::test_native_egg_reader_matches_the_python_egg_format
+app/tests/test_merged_build.py::test_merged_layout_keeps_markers_and_reads_bundles_from_egg[directory-pkg]
+app/tests/test_merged_build.py::test_merged_layout_keeps_markers_and_reads_bundles_from_egg[all-_all]
+app/tests/test_merged_build.py::test_launcher_registers_bundles_before_interpreter_initialization
+app/tests/test_mvvm.py::test_mvvm_core_imports_without_qt
+app/tests/test_mvvm.py::test_mvvm_application_container
+app/tests/test_mvvm.py::test_services_belong_to_the_application_that_registered_them
+app/tests/test_mvvm.py::test_disposing_one_view_preserves_the_shared_viewmodel
+app/tests/test_mvvm.py::test_container_disposes_shared_viewmodel_once_after_all_views
+app/tests/test_mvvm.py::test_a_binding_can_target_a_setter_method
+app/tests/test_mvvm.py::test_a_binding_can_target_a_plain_attribute
+app/tests/test_mvvm.py::test_two_way_binding_needs_an_explicit_getter
+app/tests/test_mvvm.py::test_mvvm_import_does_not_require_qt
+app/tests/test_mvvm.py::test_registered_properties_keep_names_and_notifications
+app/tests/test_mvvm.py::test_every_mvvm_module_imports
+app/tests/test_mvvm_example.py::test_the_viewmodel_reads_its_model_and_service
+app/tests/test_mvvm_example.py::test_about_model_round_trips
+app/tests/test_mvvm_example.py::test_the_composition_root_registers_every_layer
+app/tests/test_mvvm_example.py::test_the_about_button_opens_and_closes_the_window
+app/tests/test_mvvm_example.py::test_run_gui_headless_uses_the_same_assembly
+app/tests/test_mvvm_example.py::test_native_dialog_close_updates_state_and_allows_reopening
+app/tests/test_mvvm_example.py::test_application_import_defers_asyncio_until_an_async_command_runs
+app/tests/test_mvvm_example.py::test_run_gui_enters_the_loop_the_binding_ships
+app/tests/test_mvvm_example.py::test_the_qt5_high_dpi_attribute_is_set_before_the_window
+app/tests/test_mvvm_example.py::test_prepare_reuses_the_running_object_graph
+app/tests/test_mvvm_example.py::test_main_window_dispose_detaches_its_custom_subscription
+app/tests/test_mvvm_example.py::test_run_cleans_up_the_container_on_normal_exit[False]
+app/tests/test_mvvm_example.py::test_run_cleans_up_the_container_on_normal_exit[True]
+app/tests/test_mvvm_example.py::test_run_cleans_up_after_partial_start_or_event_failure[initialize_views-False]
+app/tests/test_mvvm_example.py::test_run_cleans_up_after_partial_start_or_event_failure[initialize_views-True]
+app/tests/test_mvvm_example.py::test_run_cleans_up_after_partial_start_or_event_failure[start-False]
+app/tests/test_mvvm_example.py::test_run_cleans_up_after_partial_start_or_event_failure[start-True]
+app/tests/test_mvvm_example.py::test_run_cleans_up_after_partial_start_or_event_failure[events-False]
+app/tests/test_mvvm_example.py::test_run_cleans_up_after_partial_start_or_event_failure[events-True]
+app/tests/test_native_deployment.py::test_elf_dynamic_entries_preserve_dependency_and_path_tags[readelf- 0x1 (NEEDED) Shared library: [libdemo.so.1]\n 0xf (RPATH) Library rpath: [$ORIGIN/old]\n]
+app/tests/test_native_deployment.py::test_elf_dynamic_entries_preserve_dependency_and_path_tags[objdump- NEEDED libdemo.so.1\n RPATH $ORIGIN/old\n]
+app/tests/test_native_deployment.py::test_linux_host_cache_filters_foreign_architectures_and_system_libraries
+app/tests/test_native_deployment.py::test_linux_cross_build_never_reads_host_loader_cache
+app/tests/test_native_deployment.py::test_linux_xcb_session_libraries_are_host_dependencies
+app/tests/test_native_deployment.py::test_linux_closure_bundles_host_dependencies_transitively
+app/tests/test_native_deployment.py::test_linux_relocation_appends_paths_without_changing_existing_tag[RPATH-force0]
+app/tests/test_native_deployment.py::test_linux_relocation_appends_paths_without_changing_existing_tag[RUNPATH-force1]
+app/tests/test_native_deployment.py::test_linux_relocation_leaves_self_contained_wheel_paths_untouched
+app/tests/test_native_deployment.py::test_linux_bundled_external_chain_loads_after_removing_source
+app/tests/test_native_deployment.py::test_native_discovery_uses_target_format_instead_of_filename_suffix
+app/tests/test_native_deployment.py::test_native_discovery_skips_relocatable_objects
+app/tests/test_native_deployment.py::test_native_discovery_checks_universal_slices[>-False]
+app/tests/test_native_deployment.py::test_native_discovery_checks_universal_slices[<-False]
+app/tests/test_native_deployment.py::test_native_discovery_checks_universal_slices[>-True]
+app/tests/test_native_deployment.py::test_native_discovery_checks_universal_slices[<-True]
+app/tests/test_native_deployment.py::test_native_discovery_ignores_truncated_headers[\xcf\xfa\xed\xfe]
+app/tests/test_native_deployment.py::test_native_discovery_ignores_truncated_headers[\xca\xfe\xba\xbe\x00\x00\x00\x02]
+app/tests/test_native_deployment.py::test_linux_stdlib_dependencies_still_require_a_complete_runtime[libssl.so.3]
+app/tests/test_native_deployment.py::test_linux_stdlib_dependencies_still_require_a_complete_runtime[libcrypto.so.3]
+app/tests/test_native_deployment.py::test_linux_stdlib_dependencies_still_require_a_complete_runtime[libsqlite3.so.0]
+app/tests/test_native_deployment.py::test_linux_stdlib_dependencies_still_require_a_complete_runtime[libbz2.so.1.0]
+app/tests/test_native_deployment.py::test_linux_e2e_fixture_copies_transitive_libraries_with_relative_rpaths
+app/tests/test_native_deployment.py::test_linux_e2e_fixture_reports_missing_host_dependencies
+app/tests/test_native_deployment.py::test_scan_tree_checks_versioned_elf_dependencies
+app/tests/test_native_deployment.py::test_resolver_preserves_soname_symlink_alias
+app/tests/test_native_deployment.py::test_closure_accepts_a_symlinked_package_root
+app/tests/test_native_deployment.py::test_closure_follows_dependencies_already_inside_package
+app/tests/test_native_deployment.py::test_closure_reuses_a_shared_external_library
+app/tests/test_native_deployment.py::test_linux_closure_copies_external_library_under_its_load_name
+app/tests/test_native_deployment.py::test_closure_rejects_different_libraries_with_the_same_basename
+app/tests/test_native_deployment.py::test_vc_runtime_is_a_required_bundle_dependency[vcruntime140.dll]
+app/tests/test_native_deployment.py::test_vc_runtime_is_a_required_bundle_dependency[VCRUNTIME140_1.dll]
+app/tests/test_native_deployment.py::test_windows_installer_apis_are_system_provided
+app/tests/test_native_deployment.py::test_closure_resolves_vc_runtime_from_bundled_python
+app/tests/test_native_deployment.py::test_runtime_libraries_are_closure_roots
+app/tests/test_native_deployment.py::test_foreign_arch_runtime_is_rejected_without_validating_tool_stubs
+app/tests/test_native_deployment.py::test_egg_leaves_native_inputs_visible_to_the_closure[libdevice.so.1]
+app/tests/test_native_deployment.py::test_egg_leaves_native_inputs_visible_to_the_closure[device-helper]
+app/tests/test_native_deployment.py::test_existing_origin_dependency_is_normalized_without_copying
+app/tests/test_optimization_fixes.py::test_declaration_change_invalidates_cython
+app/tests/test_optimization_fixes.py::test_plist_roundtrips_product_name
+app/tests/test_optimization_fixes.py::test_default_manifest_excludes_old_products
+app/tests/test_optimization_fixes.py::test_workspace_lock_rejects_second_writer
+app/tests/test_optimization_fixes.py::test_failed_candidate_never_publishes[verify]
+app/tests/test_optimization_fixes.py::test_failed_candidate_never_publishes[runtime]
+app/tests/test_optimization_fixes.py::test_failed_candidate_never_publishes[launcher]
+app/tests/test_optimization_fixes.py::test_failed_candidate_never_publishes[sign]
+app/tests/test_optimization_fixes.py::test_embedded_source_does_not_rewrite_unchanged_file
+app/tests/test_optimization_fixes.py::test_native_header_content_invalidates_cache
+app/tests/test_optimization_fixes.py::test_cache_pruning_preserves_live_entry
+app/tests/test_optimization_fixes.py::test_cache_namespace_isolates_applications
+app/tests/test_optimization_fixes.py::test_macos_build_info_stays_inside_contents
+app/tests/test_optimization_fixes_app.py::test_concurrent_close_and_cancelled_waiter
+app/tests/test_optimization_fixes_app.py::test_cleanup_continues_after_view_failure
+app/tests/test_package.py::test_release_manifest_is_deterministic_and_hashed
+app/tests/test_pbs.py::test_cold_resolution_does_not_need_github_api_or_login[windows-x86-None]
+app/tests/test_pbs.py::test_cold_resolution_does_not_need_github_api_or_login[windows-x86-unused-stale-token]
+app/tests/test_pbs.py::test_cold_resolution_does_not_need_github_api_or_login[windows-x86_64-None]
+app/tests/test_pbs.py::test_cold_resolution_does_not_need_github_api_or_login[windows-x86_64-unused-stale-token]
+app/tests/test_pbs.py::test_cold_resolution_does_not_need_github_api_or_login[windows-arm64-None]
+app/tests/test_pbs.py::test_cold_resolution_does_not_need_github_api_or_login[windows-arm64-unused-stale-token]
+app/tests/test_pbs.py::test_cold_resolution_does_not_need_github_api_or_login[linux-x86_64-None]
+app/tests/test_pbs.py::test_cold_resolution_does_not_need_github_api_or_login[linux-x86_64-unused-stale-token]
+app/tests/test_pbs.py::test_cold_resolution_does_not_need_github_api_or_login[linux-arm64-None]
+app/tests/test_pbs.py::test_cold_resolution_does_not_need_github_api_or_login[linux-arm64-unused-stale-token]
+app/tests/test_pbs.py::test_cold_resolution_does_not_need_github_api_or_login[macos-x86_64-None]
+app/tests/test_pbs.py::test_cold_resolution_does_not_need_github_api_or_login[macos-x86_64-unused-stale-token]
+app/tests/test_pbs.py::test_cold_resolution_does_not_need_github_api_or_login[macos-arm64-None]
+app/tests/test_pbs.py::test_cold_resolution_does_not_need_github_api_or_login[macos-arm64-unused-stale-token]
+app/tests/test_pbs.py::test_release_checksums_preserve_hashes_and_encode_download_names
+app/tests/test_pbs.py::test_release_checksums_reject_corruption[]
+app/tests/test_pbs.py::test_release_checksums_reject_corruption[\n]
+app/tests/test_pbs.py::test_release_checksums_reject_corruption[<html>login required</html>]
+app/tests/test_pbs.py::test_release_checksums_reject_corruption[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  asset.tar.zst]
+app/tests/test_pbs.py::test_release_checksums_reject_corruption[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  ../escape]
+app/tests/test_pbs.py::test_release_checksums_reject_corruption[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  C:\\escape]
+app/tests/test_pbs.py::test_release_checksums_reject_corruption[checksums6]
+app/tests/test_pbs.py::test_release_download_failure_is_visible_without_api_fallback
+app/tests/test_pbs.py::test_explicit_release_never_substitutes_a_different_version
+app/tests/test_pbs.py::test_sdk_download_verifies_release_checksum_before_extraction
+app/tests/test_pbs.py::test_exact_pbs_metadata_entry_maps_31110_to_20241016
+app/tests/test_pbs.py::test_pbs_auto_resolves_one_release_and_requires_sdk
+app/tests/test_pbs.py::test_pbs_release_without_sha256sums_uses_the_full_build_metadata_asset
+app/tests/test_pbs.py::test_pbs_missing_checksums_rejects_an_install_only_metadata_asset
+app/tests/test_pbs.py::test_pbs_explicit_old_release_without_checksums_is_actionable
+app/tests/test_pbs.py::test_pbs_metadata_index_falls_back_when_uv_moves_the_file
+app/tests/test_pbs.py::test_pbs_metadata_index_error_names_every_candidate
+app/tests/test_pbs.py::test_pbs_explicit_release_uses_only_public_checksums
+app/tests/test_pbs.py::test_no_runtime_asset_error_is_actionable
+app/tests/test_pbs.py::test_sdk_info_finds_the_windows_interpreter_that_python_json_records
+app/tests/test_pbs.py::test_sdk_info_still_reads_the_posix_layout
+app/tests/test_pbs.py::test_sdk_interpreter_refuses_a_recorded_path_outside_the_sdk
+app/tests/test_pbs.py::test_sdk_include_refuses_an_ambiguous_tree
+app/tests/test_pbs.py::test_best_sdk_follows_the_runtime_build_flavour
+app/tests/test_pbs.py::test_best_sdk_keeps_pgo_lto_when_the_runtime_records_no_flavour
+app/tests/test_pbs.py::test_windows_metadata_resolution_pairs_a_shared_sdk_with_a_shared_runtime
+app/tests/test_pbs.py::test_windows_embeddable_asset_uses_official_architecture_names
+app/tests/test_pbs.py::test_windows_embed_archive_is_checked_before_install
+app/tests/test_pbs.py::test_windows_embed_archive_rejects_path_traversal_without_writing
+app/tests/test_pbs.py::test_windows_embed_version_without_official_zip_fails_with_the_version
+app/tests/test_pbs.py::test_pbs_runtime_reuses_the_sdk_install_tree_of_a_full_build
+app/tests/test_pbs.py::test_sdk_include_uses_recorded_directory_when_multiple_headers_exist
+app/tests/test_qt_compat.py::test_proxy_attributes_resolve_against_the_detected_binding
+app/tests/test_qt_compat.py::test_signal_and_slot_follow_the_binding_spelling
+app/tests/test_qt_compat.py::test_pyqt_factory_spelling_is_resolved_at_call_time
+app/tests/test_qt_compat.py::test_a_mistyped_module_fails_at_the_import_that_names_it
+app/tests/test_qt_compat.py::test_a_missing_attribute_is_an_import_error_not_a_none
+app/tests/test_qt_compat.py::test_non_qt_names_are_still_attribute_errors
+app/tests/test_qt_compat.py::test_exec_loop_uses_the_spelling_the_binding_ships
+app/tests/test_qt_compat.py::test_exec_loop_forwards_arguments_and_returns_the_exit_code
+app/tests/test_qt_compat.py::test_exec_loop_reports_an_object_with_no_loop_entry
+app/tests/test_qt_compat.py::test_importing_the_shim_loads_no_binding
+app/tests/test_qt_compat.py::test_only_the_shim_imports_a_qt_binding
+app/tests/test_qt_compat.py::test_only_the_shim_names_the_event_loop_entry
+app/tests/test_qt_prune.py::test_qt_module_mapping_covers_platform_layouts
+app/tests/test_qt_prune.py::test_qt_module_mapping_ignores_system_frameworks
+app/tests/test_qt_prune.py::test_used_qt_modules_reads_application_sources
+app/tests/test_qt_prune.py::test_used_qt_modules_reads_the_compat_shim
+app/tests/test_qt_prune.py::test_used_qt_modules_reports_a_source_it_cannot_parse
+app/tests/test_qt_prune.py::test_qt_compat_module_names_a_real_shim
+app/tests/test_qt_prune.py::test_prune_keeps_only_the_imported_qt_payload
+app/tests/test_qt_prune.py::test_prune_keeps_only_the_imported_qt_payload_on_windows
+app/tests/test_qt_prune.py::test_windows_pruning_never_touches_the_package_itself
+app/tests/test_qt_prune.py::test_windows_pruning_drops_the_binding_prefixed_tool_copy
+app/tests/test_qt_prune.py::test_configured_modules_expands_explicit_lists_through_the_closure
+app/tests/test_qt_prune.py::test_configured_modules_rejects_unknown_settings
+app/tests/test_qt_prune.py::test_configured_modules_reports_a_runtime_that_cannot_import_the_payload
+app/tests/test_qt_prune.py::test_configured_modules_keeps_the_payload_when_the_target_cannot_run
+app/tests/test_qt_prune.py::test_prune_ignores_a_site_without_a_qt_payload
+app/tests/test_qt_prune.py::test_prune_is_disabled_by_default
+app/tests/test_qt_prune.py::test_runtime_closure_probe_inherits_the_host_environment
+app/tests/test_qt_prune.py::test_prune_drops_build_payload_and_webengine_resources
+app/tests/test_qt_prune.py::test_prune_keeps_webengine_resources_when_the_module_is_used
+app/tests/test_qt_prune.py::test_qt_layout_reads_each_bindings_payload_directory[PySide2-Qt]
+app/tests/test_qt_prune.py::test_qt_layout_reads_each_bindings_payload_directory[PySide6-Qt]
+app/tests/test_qt_prune.py::test_qt_layout_reads_each_bindings_payload_directory[PyQt5-Qt5]
+app/tests/test_qt_prune.py::test_qt_layout_reads_each_bindings_payload_directory[PyQt6-Qt6]
+app/tests/test_qt_prune.py::test_qt_layout_falls_back_to_the_flat_windows_pyside_root
+app/tests/test_qt_prune.py::test_prune_reads_the_pyqt_payload_directory
+app/tests/test_qt_prune.py::test_prune_drops_binding_tooling_docs_and_link_libraries
+app/tests/test_qt_prune.py::test_prune_drops_posix_docs_headers_cmake_and_stale_stubs
+app/tests/test_qt_prune.py::test_prune_platform_allowlist_spans_every_desktop_layout
+app/tests/test_qt_prune.py::test_prune_image_format_allowlist_drops_svg_and_unused_formats
+app/tests/test_qt_prune.py::test_prune_locale_allowlist_keeps_the_requested_translations[locales0-kept0-dropped0]
+app/tests/test_qt_prune.py::test_prune_locale_allowlist_keeps_the_requested_translations[locales1-kept1-dropped1]
+app/tests/test_qt_prune.py::test_prune_locale_allowlist_keeps_the_requested_translations[locales2-kept2-dropped2]
+app/tests/test_qt_prune.py::test_prune_can_drop_the_software_opengl_fallback
+app/tests/test_qt_prune.py::test_prune_rejects_malformed_payload_options
+app/tests/test_release.py::test_release_missing_rpm_tool_fails_before_publishing
+app/tests/test_release.py::test_release_replaces_only_target_artifacts
+app/tests/test_release.py::test_notarization_submits_zip_and_checks_status[Accepted-macos-x86_64]
+app/tests/test_release.py::test_notarization_submits_zip_and_checks_status[Accepted-macos-arm64]
+app/tests/test_release.py::test_notarization_submits_zip_and_checks_status[Invalid-macos-x86_64]
+app/tests/test_release.py::test_notarization_submits_zip_and_checks_status[Invalid-macos-arm64]
+app/tests/test_release.py::test_signing_detects_extensionless_macho
+app/tests/test_release.py::test_windows_signing_uses_candidate_native_files[windows-x86]
+app/tests/test_release.py::test_windows_signing_uses_candidate_native_files[windows-x86_64]
+app/tests/test_release.py::test_windows_signing_uses_candidate_native_files[windows-arm64]
+app/tests/test_release.py::test_windows_signing_requires_tool_and_certificate[tool]
+app/tests/test_release.py::test_windows_signing_requires_tool_and_certificate[certificate]
+app/tests/test_release.py::test_windows_signing_propagates_failure
+app/tests/test_startup_bytecode.py::test_linux_precompile_is_relocatable_and_rejects_stale_source
+app/tests/test_startup_bytecode.py::test_cross_target_does_not_execute_target_interpreter
+app/tests/test_trim.py::test_single_star_does_not_cross_directories
+app/tests/test_trim.py::test_double_star_matches_at_any_depth
+app/tests/test_trim.py::test_a_matched_directory_removes_its_whole_subtree
+app/tests/test_trim.py::test_keep_wins_over_a_parent_removal
+app/tests/test_trim.py::test_a_kept_directory_protects_everything_below_it
+app/tests/test_trim.py::test_patterns_must_stay_relative_to_the_trim_root[/absolute/path]
+app/tests/test_trim.py::test_patterns_must_stay_relative_to_the_trim_root[C:/windows/path]
+app/tests/test_trim.py::test_patterns_must_stay_relative_to_the_trim_root[..]
+app/tests/test_trim.py::test_patterns_must_stay_relative_to_the_trim_root[../outside]
+app/tests/test_trim.py::test_patterns_must_stay_relative_to_the_trim_root[pkg/../outside]
+app/tests/test_trim.py::test_patterns_must_stay_relative_to_the_trim_root[pkg//double]
+app/tests/test_trim.py::test_patterns_must_stay_relative_to_the_trim_root[  ]
+app/tests/test_trim.py::test_policy_accepts_one_pattern_and_merges_command_line_entries
+app/tests/test_trim.py::test_missing_trim_section_still_applies_the_global_rules
+app/tests/test_trim.py::test_global_rules_are_not_duplicated_by_presets_or_config
+app/tests/test_trim.py::test_global_rules_trim_development_payload_and_keep_metadata
+app/tests/test_trim.py::test_keep_protects_distribution_metadata_from_explicit_trim[release]
+app/tests/test_trim.py::test_keep_protects_distribution_metadata_from_explicit_trim[minimal]
+app/tests/test_trim.py::test_runtime_optimizer_applies_the_runtime_patterns
+app/tests/test_trim.py::test_site_optimizer_applies_the_site_patterns
+app/tests/test_trim.py::test_release_preset_explicitly_removes_distribution_metadata
+app/tests/test_trim.py::test_trim_preserves_runtime_version_and_plugin_discovery[config0-dist-info]
+app/tests/test_trim.py::test_trim_preserves_runtime_version_and_plugin_discovery[config0-egg-info]
+app/tests/test_trim.py::test_trim_preserves_runtime_version_and_plugin_discovery[config1-dist-info]
+app/tests/test_trim.py::test_trim_preserves_runtime_version_and_plugin_discovery[config1-egg-info]
+app/tests/test_trim.py::test_trim_preserves_runtime_version_and_plugin_discovery[config2-dist-info]
+app/tests/test_trim.py::test_trim_preserves_runtime_version_and_plugin_discovery[config2-egg-info]
+app/tests/test_trim.py::test_trim_preserves_runtime_version_and_plugin_discovery[config3-dist-info]
+app/tests/test_trim.py::test_trim_preserves_runtime_version_and_plugin_discovery[config3-egg-info]
+app/tests/test_trim.py::test_explicit_metadata_trim_removes_both_installed_formats[release]
+app/tests/test_trim.py::test_explicit_metadata_trim_removes_both_installed_formats[minimal]
+app/tests/test_trim.py::test_minimal_preset_adds_the_optional_payload_rules
+app/tests/test_trim.py::test_minimal_preset_matches_every_supported_qt_layout
+app/tests/test_trim.py::test_minimal_runtime_rules_match_the_versioned_tcl_and_tk_trees
+app/tests/test_trim.py::test_preset_patterns_are_deduplicated_against_the_configured_ones
+app/tests/test_trim.py::test_a_command_line_preset_overrides_the_configured_one
+app/tests/test_trim.py::test_an_unknown_preset_is_rejected
+app/tests/test_trim.py::test_template_declares_the_trim_interface
+app/tests/test_trim.py::test_the_cli_exposes_repeatable_trim_options
+app/tests/test_verify.py::test_verify_authenticates_each_artifact_once_without_reusing_prior_results
+app/tests/test_verify.py::test_smoke_modules_include_entry_and_direct_dependencies
+app/tests/test_verify.py::test_windows_pbs_package_requires_embeddable_layout
+app/tests/test_verify.py::test_windows_pbs_stage_smoke_uses_sdk_interpreter
+app/tests/test_verify.py::test_egg_cannot_hide_custom_native_dependencies[module.pyd]
+app/tests/test_verify.py::test_egg_cannot_hide_custom_native_dependencies[appbuild_bundles/appbuild_demo.pyd]
+app/tests/test_verify.py::test_egg_windows_runtime_dependency_must_be_bundled
+app/tests/test_wheels.py::test_wheel_extraction_and_direct_import_discovery
+app/tests/test_wheels.py::test_wheel_collision_with_different_content_fails
+app/tests/test_wheels.py::test_wheel_data_buckets_are_mapped_into_the_bundle
+app/tests/test_wheels.py::test_wheel_member_must_be_portable_and_relative[../escape.py]
+app/tests/test_wheels.py::test_wheel_member_must_be_portable_and_relative[/tmp/escape.py]
+app/tests/test_wheels.py::test_wheel_member_must_be_portable_and_relative[C:/escape.py]
+app/tests/test_wheels.py::test_wheel_member_must_be_portable_and_relative[C:escape.py]
+app/tests/test_wheels.py::test_wheel_member_must_be_portable_and_relative[..\\escape.py]
+app/tests/test_wheels.py::test_wheel_member_must_be_portable_and_relative[C:\\escape.py]
+app/tests/test_wheels.py::test_wheel_member_must_be_portable_and_relative[\\\\server\\share\\escape.py]
+app/tests/test_wheels.py::test_wheel_member_must_be_portable_and_relative[pkg/../escape.py]
+app/tests/test_wheels.py::test_wheel_member_must_be_portable_and_relative[pkg//escape.py]
+app/tests/test_wheels.py::test_wheel_member_must_be_portable_and_relative[pkg/./escape.py]
+app/tests/test_wheels.py::test_invalid_wheel_data_member_is_rejected[demo_pkg-1.0.0.data/purelib]
+app/tests/test_wheels.py::test_invalid_wheel_data_member_is_rejected[demo_pkg-1.0.0.data/unknown/file.py]
+app/tests/test_wheels.py::test_pip_target_arguments_use_target_compatibility_set
+app/tests/test_wheels.py::test_pip_target_arguments_honor_offline_find_links
+app/tests/test_wheels.py::test_native_wheel_fixture_has_target_extension_and_import_metadata
+app/tests/test_wheels.py::test_direct_import_discovery_rejects_a_declared_module_the_wheel_does_not_install
+app/tests/test_wheels.py::test_direct_import_fallback_reads_record_instead_of_sibling_scan
+app/tests/test_wheels.py::test_manifest_records_imports_before_distribution_metadata_trim
+
+516 tests collected in 2.12s
+
+exit=0
+
+## root-bare
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m pytest
+cwd=/home/agent/shared_workspace/pc/py_upper
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/agent/shared_workspace/pc/py_upper
+configfile: pytest.ini
+testpaths: app/tests
+collected 516 items
+
+app/tests/test_app.py .......                                            [  1%]
+app/tests/test_app_contract.py ..                                        [  1%]
+app/tests/test_async_lifecycle.py ...                                    [  2%]
+app/tests/test_audit_regressions.py .............                        [  4%]
+app/tests/test_audit_regressions_app.py ........                         [  6%]
+app/tests/test_build_tool_compat.py .................................... [ 13%]
+.......................................ss...................             [ 25%]
+app/tests/test_cache_leases.py .                                         [ 25%]
+app/tests/test_cli_lock_help.py .                                        [ 25%]
+app/tests/test_config.py ..............                                  [ 28%]
+app/tests/test_cython_dependencies.py .                                  [ 28%]
+app/tests/test_doctor.py ...                                             [ 28%]
+app/tests/test_e2e_local.py .ss                                          [ 29%]
+app/tests/test_egg.py .................................................. [ 39%]
+..............                                                           [ 41%]
+app/tests/test_incremental_build.py ...............                      [ 44%]
+app/tests/test_launcher_deployment.py ........                           [ 46%]
+app/tests/test_manifest.py ..                                            [ 46%]
+app/tests/test_memimporter_lifetime.py ..                                [ 47%]
+app/tests/test_merged_build.py ............                              [ 49%]
+app/tests/test_mvvm.py ...........                                       [ 51%]
+app/tests/test_mvvm_example.py ...................                       [ 55%]
+app/tests/test_native_deployment.py .................................... [ 62%]
+....                                                                     [ 62%]
+app/tests/test_optimization_fixes.py .............                       [ 65%]
+app/tests/test_optimization_fixes_app.py ..                              [ 65%]
+app/tests/test_package.py .                                              [ 66%]
+app/tests/test_pbs.py ...............................................    [ 75%]
+app/tests/test_qt_compat.py ............                                 [ 77%]
+app/tests/test_qt_prune.py ..................................            [ 84%]
+app/tests/test_release.py .............                                  [ 86%]
+app/tests/test_startup_bytecode.py ..                                    [ 87%]
+app/tests/test_trim.py .......................................           [ 94%]
+app/tests/test_verify.py .......                                         [ 95%]
+app/tests/test_wheels.py .....................                           [100%]
+
+======================= 512 passed, 4 skipped in 17.89s ========================
+
+exit=0
+
+## root-explicit
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m pytest app/tests -q
+cwd=/home/agent/shared_workspace/pc/py_upper
+........................................................................ [ 13%]
+....................................ss.................................. [ 27%]
+......ss................................................................ [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 69%]
+........................................................................ [ 83%]
+........................................................................ [ 97%]
+............                                                             [100%]
+512 passed, 4 skipped in 16.65s
+
+exit=0
+
+## root-config-test
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m pytest app/tests/test_config.py -q
+cwd=/home/agent/shared_workspace/pc/py_upper
+..............                                                           [100%]
+14 passed in 0.16s
+
+exit=0
+
+## app-cwd
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m pytest
+cwd=/home/agent/shared_workspace/pc/py_upper/app
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/agent/shared_workspace/pc/py_upper/app
+configfile: pytest.ini
+testpaths: tests
+collected 516 items
+
+tests/test_app.py .......                                                [  1%]
+tests/test_app_contract.py ..                                            [  1%]
+tests/test_async_lifecycle.py ...                                        [  2%]
+tests/test_audit_regressions.py .............                            [  4%]
+tests/test_audit_regressions_app.py ........                             [  6%]
+tests/test_build_tool_compat.py ........................................ [ 14%]
+...................................ss...................                 [ 25%]
+tests/test_cache_leases.py .                                             [ 25%]
+tests/test_cli_lock_help.py .                                            [ 25%]
+tests/test_config.py ..............                                      [ 28%]
+tests/test_cython_dependencies.py .                                      [ 28%]
+tests/test_doctor.py ...                                                 [ 28%]
+tests/test_e2e_local.py .ss                                              [ 29%]
+tests/test_egg.py ...................................................... [ 39%]
+..........                                                               [ 41%]
+tests/test_incremental_build.py ...............                          [ 44%]
+tests/test_launcher_deployment.py ........                               [ 46%]
+tests/test_manifest.py ..                                                [ 46%]
+tests/test_memimporter_lifetime.py ..                                    [ 47%]
+tests/test_merged_build.py ............                                  [ 49%]
+tests/test_mvvm.py ...........                                           [ 51%]
+tests/test_mvvm_example.py ...................                           [ 55%]
+tests/test_native_deployment.py ........................................ [ 62%]
+                                                                         [ 62%]
+tests/test_optimization_fixes.py .............                           [ 65%]
+tests/test_optimization_fixes_app.py ..                                  [ 65%]
+tests/test_package.py .                                                  [ 66%]
+tests/test_pbs.py ...............................................        [ 75%]
+tests/test_qt_compat.py ............                                     [ 77%]
+tests/test_qt_prune.py ..................................                [ 84%]
+tests/test_release.py .............                                      [ 86%]
+tests/test_startup_bytecode.py ..                                        [ 87%]
+tests/test_trim.py .......................................               [ 94%]
+tests/test_verify.py .......                                             [ 95%]
+tests/test_wheels.py .....................                               [100%]
+
+======================= 512 passed, 4 skipped in 16.30s ========================
+
+exit=0
+
+## app-only-bare
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m pytest
+cwd=/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/after/app
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/after/app
+configfile: pytest.ini
+testpaths: tests
+collected 62 items / 25 skipped
+
+tests/test_app.py .......                                                [ 11%]
+tests/test_async_lifecycle.py ...                                        [ 16%]
+tests/test_audit_regressions_app.py ........                             [ 29%]
+tests/test_mvvm.py ...........                                           [ 46%]
+tests/test_mvvm_example.py ...................                           [ 77%]
+tests/test_optimization_fixes_app.py ..                                  [ 80%]
+tests/test_qt_compat.py ............                                     [100%]
+
+======================== 62 passed, 25 skipped in 1.42s ========================
+
+exit=0
+
+## after-compat
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m pytest app/tests/test_build_tool_compat.py app/tests/test_config.py -q
+cwd=/home/agent/shared_workspace/pc/py_upper
+........................................................................ [ 65%]
+...ss.................................                                   [100%]
+108 passed, 2 skipped in 2.26s
+
+exit=0
+
+## after-unit
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m pytest app/tests -q --junitxml=/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/after-unit.xml
+cwd=/home/agent/shared_workspace/pc/py_upper
+........................................................................ [ 13%]
+....................................ss.................................. [ 27%]
+......ss................................................................ [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 69%]
+........................................................................ [ 83%]
+........................................................................ [ 97%]
+............                                                             [100%]
+512 passed, 4 skipped in 17.12s
+
+exit=0
+
+## after-e2e
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m pytest app/tests/test_e2e_local.py -q
+cwd=/home/agent/shared_workspace/pc/py_upper
+...                                                                      [100%]
+3 passed in 115.24s (0:01:55)
+
+exit=0
 
 ## gui
 $ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 app/src/main.py
@@ -227,216 +1185,41 @@ GUI OK offscreen
 
 exit=0
 
-## conftest-boundary
-$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -c import runpy,sys; from pathlib import Path; ns=runpy.run_path('app/tests/conftest.py'); import application; assert ns['APP']==Path('app').resolve(); assert Path(application.__file__).resolve()==Path('app/src/application.py').resolve(); assert not any(x=='appbuild' or x.startswith('appbuild.') for x in sys.modules); print('adjacent src preserved; no appbuild import')
-cwd=/home/agent/shared_workspace/pc/py_upper
-adjacent src preserved; no appbuild import
+## old-commit-compat
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m pytest app/tests/test_build_tool_compat.py app/tests/test_config.py -q
+cwd=/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before-repo
+........................................................................ [ 65%]
+...ss.................................                                   [100%]
+108 passed, 2 skipped in 2.58s
 
 exit=0
 
-## app-only-tests
-$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m pytest app/tests -q -rs
-cwd=/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only
-
-==================================== ERRORS ====================================
-_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_audit_regressions.py _
-ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_audit_regressions.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-app/tests/test_audit_regressions.py:13: in <module>
-    from appbuild import net
-E   ModuleNotFoundError: No module named 'appbuild'
-_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_cli_lock_help.py _
-ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_cli_lock_help.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-app/tests/test_cli_lock_help.py:9: in <module>
-    from appbuild.fs import workspace_lock
-E   ModuleNotFoundError: No module named 'appbuild'
-__ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_config.py __
-ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_config.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-app/tests/test_config.py:9: in <module>
-    from appbuild.config import TARGETS, runtime_spec
-E   ModuleNotFoundError: No module named 'appbuild'
-_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_cython_dependencies.py _
-ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_cython_dependencies.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-app/tests/test_cython_dependencies.py:11: in <module>
-    from appbuild import application_build as pb
-E   ModuleNotFoundError: No module named 'appbuild'
-_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_e2e_local.py _
-ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_e2e_local.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-app/tests/test_e2e_local.py:19: in <module>
-    from appbuild.compat import tomllib
-E   ModuleNotFoundError: No module named 'appbuild'
-___ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_egg.py ____
-ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_egg.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-app/tests/test_egg.py:20: in <module>
-    from appbuild import egg as egg_module
-E   ModuleNotFoundError: No module named 'appbuild'
-_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_incremental_build.py _
-ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_incremental_build.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-app/tests/test_incremental_build.py:19: in <module>
-    from appbuild import application_build
-E   ModuleNotFoundError: No module named 'appbuild'
-_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_manifest.py _
-ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_manifest.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-app/tests/test_manifest.py:6: in <module>
-    from appbuild.config import RuntimeSpec, TARGETS
-E   ModuleNotFoundError: No module named 'appbuild'
-_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_merged_build.py _
-ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_merged_build.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-app/tests/test_merged_build.py:15: in <module>
-    from appbuild import application_build, verify
-E   ModuleNotFoundError: No module named 'appbuild'
-_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_native_deployment.py _
-ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_native_deployment.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-app/tests/test_native_deployment.py:15: in <module>
-    from appbuild.config import TARGETS
-E   ModuleNotFoundError: No module named 'appbuild'
-_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_optimization_fixes.py _
-ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_optimization_fixes.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-app/tests/test_optimization_fixes.py:8: in <module>
-    from appbuild import package, application_build
-E   ModuleNotFoundError: No module named 'appbuild'
-_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_package.py __
-ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_package.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-app/tests/test_package.py:6: in <module>
-    from appbuild.config import TARGETS, project_version
-E   ModuleNotFoundError: No module named 'appbuild'
-_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_qt_prune.py _
-ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_qt_prune.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-app/tests/test_qt_prune.py:13: in <module>
-    from appbuild.config import TARGETS
-E   ModuleNotFoundError: No module named 'appbuild'
-_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_release.py __
-ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_release.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-app/tests/test_release.py:8: in <module>
-    from appbuild import release
-E   ModuleNotFoundError: No module named 'appbuild'
-_ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_startup_bytecode.py _
-ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_startup_bytecode.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-app/tests/test_startup_bytecode.py:10: in <module>
-    from appbuild import package
-E   ModuleNotFoundError: No module named 'appbuild'
-___ ERROR collecting .tmp/test-consolidation/app-only/app/tests/test_trim.py ___
-ImportError while importing test module '/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only/app/tests/test_trim.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-../../../runtimes/linux-arm64/3.13.5/lib/python3.13/importlib/__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-app/tests/test_trim.py:10: in <module>
-    from appbuild.trim import TrimPolicy, trim_tree
-E   ModuleNotFoundError: No module named 'appbuild'
-!!!!!!!!!!!!!!!!!!! Interrupted: 16 errors during collection !!!!!!!!!!!!!!!!!!!
-16 errors in 1.14s
-
-exit=2
-
-## app-only-gui
-$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 app/src/main.py
-cwd=/home/agent/shared_workspace/pc/py_upper/.tmp/test-consolidation/app-only
-Hello from py_upper
-This plugin does not support propagateSizeHints()
-This plugin does not support raise()
-GUI OK offscreen
+## old-commit-unit
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m pytest app/tests -q --junitxml=/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/old-commit-unit.xml
+cwd=/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before-repo
+........................................................................ [ 13%]
+....................................ss.................................. [ 27%]
+......ss................................................................ [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 69%]
+........................................................................ [ 83%]
+........................................................................ [ 97%]
+............                                                             [100%]
+512 passed, 4 skipped in 16.87s
 
 exit=0
 
-## structure
-25 migrated test ASTs identical; no assertions or skip markers changed
-root tests absent; exactly one app/tests/conftest.py; 32 test modules
-historical APP_LAYER audit/design/result/verification unchanged
-exit=0
+## documentation
+检查 144 个跟踪文件，发现 0 个问题
 
-Raw logs retained under .tmp/test-consolidation; this tracked transcript strips trailing whitespace only for git diff --check.
+## old-commit-e2e (detached 13e8c43)
+$ /home/agent/shared_workspace/pc/py_upper/runtimes/linux-arm64/3.13.5/bin/python3 -m pytest app/tests/test_e2e_local.py -q
+cwd=/home/agent/shared_workspace/pc/py_upper/.tmp/app-selftest/before-repo
+...                                                                      [100%]
+3 passed in 107.48s (0:01:47)
+
+exit=0
 
 $ python tools/check_comments.py
-检查 142 个跟踪文件，发现 0 个问题
+检查 144 个跟踪文件，发现 0 个问题
 exit=0
-
-$ git log -1 --oneline
-e338772 refactor: consolidate all regression tests under app/tests
-exit=0
-
-$ git status --porcelain
- M docs/TEST_LAYOUT.md
-exit=0
-
-$ git diff --check
-exit=0
-
-$ git rev-parse -q --verify MERGE_HEAD
-exit=1
-The status entry above includes only the second-stage report edit in progress; final clean-state verification is saved after the documentation commit in .tmp/test-consolidation/final-state.txt. MERGE_HEAD exit=1 means no merge in progress.

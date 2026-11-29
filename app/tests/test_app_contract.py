@@ -3,6 +3,11 @@
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 """Integration between declarative app metadata and the launcher contract."""
 
+from conftest import require_base
+
+require_base()
+
+
 def test_app_name_agrees_with_the_packaging_configuration(monkeypatch):
     """验证应用显示名与打包配置一致，并支持项目自定义名称。
 

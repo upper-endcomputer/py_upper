@@ -988,4 +988,4 @@ macOS 正式发布会在入 egg 前签名应用扩展，散落的可加载 Mach-
 
 ## 当前测试目录（2026-11-29）
 
-所有测试统一放入 `app/tests/`，构建器、launcher 与跨层测试也在其中。唯一 conftest 固定定位相邻 src，同时开放 tools 与仓库根导入；完整 app 测试重新依赖基座。映射、验证及独立复制 app 的实际影响见 [当前测试布局](TEST_LAYOUT.md)。历史 APP_LAYER 审计文档保留原结论作为证据。
+所有测试统一放入 `app/tests/`，构建器、launcher 与跨层测试也在其中。唯一 conftest 固定定位相邻 src，同时开放 tools 与仓库根导入；完整仓库测试包含基座回归；单独复制 app 时只跳过基座模块，应用测试正常执行。权威配置为 app/pytest.ini，根配置仅作为收集入口。映射、验证及独立复制 app 的实际影响见 [当前测试布局](TEST_LAYOUT.md)。历史 APP_LAYER 审计文档保留原结论作为证据。

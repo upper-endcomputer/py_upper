@@ -150,3 +150,6 @@
 
 - [docs/TEST_LAYOUT.md](../docs/TEST_LAYOUT.md)：当前唯一测试目录、迁移映射与耦合影响。
 - [docs/TEST_LAYOUT_VERIFICATION.txt](../docs/TEST_LAYOUT_VERIFICATION.txt)：测试迁移的命令、原始输出及退出码。
+
+- [app/pytest.ini](../app/pytest.ini)：随应用复制的权威测试配置。
+- [tools/check_app_tests.py](../tools/check_app_tests.py)：CI 复制应用测试门禁，拒绝收集错误和零通过。

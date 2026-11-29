@@ -187,6 +187,9 @@ jobs:
       - name: Unit tests
         run: python -m pytest app/tests -q --junitxml=unit-results.xml
 
+      - name: Test copied app without the base
+        run: python tools/check_app_tests.py
+
       - name: Report failing tests
         if: failure()
         shell: python

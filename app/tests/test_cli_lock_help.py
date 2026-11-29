@@ -1,4 +1,9 @@
 """帮助查询无需获取构建锁；已有构建不能阻止用户查看参数。"""
+
+from conftest import require_base
+
+require_base()
+
 # 维护索引：docs/FILE_MAINTENANCE_INDEX.md
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 import os

@@ -11,6 +11,11 @@ module reuses its artifact, a changed one does not, and the two layers chain
 """
 from __future__ import annotations
 
+from conftest import require_base
+
+require_base()
+
+
 from pathlib import Path
 from types import SimpleNamespace
 

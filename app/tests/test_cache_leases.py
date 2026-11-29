@@ -4,6 +4,11 @@
 """Exercise the actual C++ cache lease and eviction helpers."""
 from __future__ import annotations
 
+from conftest import require_base
+
+require_base()
+
+
 import os
 from pathlib import Path
 import shutil

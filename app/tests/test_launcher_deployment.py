@@ -4,6 +4,11 @@
 """Compile the real launcher helpers and exercise deployment path semantics."""
 from __future__ import annotations
 
+from conftest import require_base
+
+require_base()
+
+
 import os
 import shutil
 import subprocess

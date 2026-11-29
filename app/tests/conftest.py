@@ -44,3 +44,11 @@ def install_fake_binding(monkeypatch, bindings: dict[str, dict[str, dict[str, ob
     monkeypatch.setattr(qt_compat, "_binding", None)
     monkeypatch.setattr(qt_compat, "_modules", {})
     return qt_compat
+
+
+def require_base():
+    """复制 app 自测时，在导入基座模块之前明确跳过基座专属回归。"""
+    if not (ROOT / "tools" / "appbuild").is_dir():
+        import pytest
+
+        pytest.skip("缺少基座 tools/appbuild，构建器及 launcher 回归不适用", allow_module_level=True)

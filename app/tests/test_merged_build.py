@@ -4,6 +4,11 @@
 """Native bundle grouping, symbol rewriting and layout checks."""
 from __future__ import annotations
 
+from conftest import require_base
+
+require_base()
+
+
 import hashlib
 import shutil
 import subprocess

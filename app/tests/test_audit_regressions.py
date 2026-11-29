@@ -2,6 +2,11 @@
 # 维护索引：docs/FILE_MAINTENANCE_INDEX.md
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 """Behavioral regressions found during the engineering audit."""
+
+from conftest import require_base
+
+require_base()
+
 import io
 import math
 import os
