@@ -33,11 +33,11 @@ owner.create_task(background_task())
 
 ## 桌面验证入口
 
-使用安装有应用 Qt 依赖的解释器：
+使用安装有应用 Qt 依赖的解释器；输出目录放仓库外（替换示例绝对路径）：
 
 ```bash
-python tools/desktop_probe.py --platform xcb --output build/desktop-xcb
-python tools/desktop_probe.py --platform wayland --output build/desktop-wayland
+python tools/desktop_probe.py --platform xcb --output /path/outside/repo/desktop-xcb
+python tools/desktop_probe.py --platform wayland --output /path/outside/repo/desktop-wayland
 # Windows / macOS 上分别使用 windows / cocoa
 ```
 

@@ -70,7 +70,7 @@ def main():
     parser.add_argument('--library-dir', type=Path)
     parser.add_argument('--runs', type=int, default=6)
     args = parser.parse_args()
-    root = Path(__file__).resolve().parents[2]
+    root = Path(__file__).resolve().parents[1]
     if args.child is not None:
         child(args.app / 'src', args.bundle, args.child)
         return

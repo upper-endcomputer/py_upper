@@ -48,7 +48,7 @@ entry = "main.py"
 # APP NAME, single source of truth: derives the .app / executable /
 # Info.plist / Windows version-resource names and is compiled into the
 # launcher as BUILDER_APP_NAME. Change this line and rebuild
-# (python tools/build.py --clean); see README "App 名称".
+# Run --clean, then build again; clean alone does not rebuild or remove dist.
 name = "Upper"
 identifier = "com.example.pyupper"
 

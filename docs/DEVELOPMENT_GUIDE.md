@@ -46,11 +46,11 @@ python tools/build.py --doctor
 
 ## 测量
 
-[启动探针](benchmarks/startup.py) 使用当前配置对应的 dist 产物与应用源码，分别记录打包进程总时长和源码 readiness 阶段；要求该产物实际存在。输出目录必须放仓库外。默认从产物 build-info.json 解析目标 Python，支持 macOS .app、Windows 和 Linux 布局；仅运行宿主目标。可用 --bundle/--app 指定产物及源码，--executable 指定重命名的 launcher；--library-dir 仅在需要额外系统库时提供：
+[启动探针](../tools/startup_probe.py) 使用当前配置对应的 dist 产物与应用源码，分别记录打包进程总时长和源码 readiness 阶段；要求该产物实际存在。输出目录必须放仓库外。默认从产物 build-info.json 解析目标 Python，支持 macOS .app、Windows 和 Linux 布局；仅运行宿主目标。可用 --bundle/--app 指定产物及源码，--executable 指定重命名的 launcher；--library-dir 仅在需要额外系统库时提供：
 
 ```bash
-python docs/benchmarks/startup.py --output /tmp/py-upper-startup --runs 6
-python docs/benchmarks/startup.py --help
+python tools/startup_probe.py --output /tmp/py-upper-startup --runs 6
+python tools/startup_probe.py --help
 python tools/desktop_probe.py --help
 ```
 

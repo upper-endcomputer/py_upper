@@ -1,7 +1,7 @@
 # 测试与 CI
 
 根 pytest.ini 是唯一测试配置。根 conftest.py 按 Git 项目文件归属发现测试，包含未跟踪新增文件，不按目录白名单过滤；忽略的缓存和产物不参与收集。
-应用测试位于 tests/app，基座测试位于 tests/tools，launcher 测试位于 tests/tools/builder。tests/conftest.py 提供路径，tests/app/qt_fakes.py 提供 fake Qt，tests/tools/conftest.py 为每个构建测试建立独立 BuildContext；fake 不能替代真实 Qt。
+应用测试位于 tests/app，基座测试位于 tests/tools，launcher/native 测试位于 tests/tools/launcher，标准库字节码测试位于 tests/tools。tests/conftest.py 提供路径，tests/app/qt_fakes.py 提供 fake Qt，tests/tools/conftest.py 为每个构建测试建立独立 BuildContext；fake 不能替代真实 Qt。
 
 ## 本地命令
 

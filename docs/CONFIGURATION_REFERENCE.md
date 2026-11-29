@@ -122,7 +122,7 @@ PySide6 的完整依赖可能带入大量 Qt 负载。模板策略是按 **impor
 
 ```toml
 [tool.builder.optimize]
-qt = "imports"          # 默认 "all"，即完整 Qt
+qt = "imports"          # 模板选择 imports；省略该字段时为 all（完整 Qt）
 # qt = ["QtWidgets", "QtCore", "QtGui"]   # 也可以显式指定，会按同样规则展开闭包
 ```
 
