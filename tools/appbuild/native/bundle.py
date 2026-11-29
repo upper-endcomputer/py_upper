@@ -143,7 +143,10 @@ def _relocate_linux_dependencies(dependencies: list[Dependency], copied: set[Pat
     """为新纳入闭包的库补充 ORIGIN 路径，保持原有 RPATH/RUNPATH 语义。
 
     Wire newly bundled libraries into the existing ELF search paths."""
+    # 包内已有的 ORIGIN 依赖也要规范化，让 dpkg-shlibdeps 能解析 PBS 的 libpython 桥。
     affected = copied | {dep.owner for dep in dependencies if dep.resolved in copied}
+    affected |= {dep.owner for dep in dependencies
+                 if "/" in dep.name and dep.resolved is not None and not dep.external}
     if not affected:
         return
     patchelf = shutil.which("patchelf")

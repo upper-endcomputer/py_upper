@@ -535,3 +535,23 @@ def test_egg_leaves_native_inputs_visible_to_the_closure(closure_workspace, monk
     monkeypatch.setattr(bundle, "dependency_names", lambda path, env: ["libmissing.so.1"])
     with pytest.raises(RuntimeError, match="libmissing.so.1"):
         bundle.bundle_native_dependencies(root, TARGETS["linux-x86_64"])
+
+
+def test_existing_origin_dependency_is_normalized_without_copying(tmp_path, monkeypatch):
+    """PBS 包内库无需复制也应规范化 DT_NEEDED，保持真实库目标与相对搜索路径。"""
+    from appbuild.native import bundle
+    from appbuild.native.deps import Dependency
+
+    owner = tmp_path / "libpython3.so"
+    library = tmp_path / "libpython3.13.so.1.0"
+    commands = []
+    monkeypatch.setattr(bundle.shutil, "which", lambda _: "patchelf")
+    monkeypatch.setattr(bundle, "elf_dynamic_entries", lambda _: [])
+    monkeypatch.setattr(bundle.subprocess, "run", lambda cmd, **kw: commands.append(cmd))
+    bundle._relocate_linux_dependencies(
+        [Dependency(owner, "$ORIGIN/../lib/libpython3.13.so.1.0", library, False)], set()
+    )
+    assert commands == [
+        ["patchelf", "--replace-needed", "$ORIGIN/../lib/libpython3.13.so.1.0", library.name, str(owner)],
+        ["patchelf", "--set-rpath", "$ORIGIN", str(owner)],
+    ]

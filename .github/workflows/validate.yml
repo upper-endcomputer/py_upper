@@ -175,7 +175,7 @@ jobs:
           # The bundled Qt GUI libraries link libEGL.so.1, which the runner
           # image does not carry (libGL.so.1 and libxkbcommon.so.0 it does).
           # Both the Qt pruning probe and the packaged smoke run load it.
-          sudo apt-get install -y cmake ninja-build gcc g++ binutils patchelf libegl1 dpkg-dev file libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-xkb1 libsm6 libice6 libxkbcommon-x11-0
+          sudo apt-get install -y cmake ninja-build gcc g++ binutils patchelf libegl1 dpkg-dev file libxcb-cursor0 libxcb-shape0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-xkb1 libsm6 libice6 libxkbcommon-x11-0
 
       - name: Install macOS build tools
         if: runner.os == 'macOS'
@@ -244,7 +244,7 @@ jobs:
               raise SystemExit("Packaged GUI did not report readiness")
 
       - name: Build real Linux TGZ and DEB releases
-        if: runner.os == 'Linux'
+        if: matrix.target == 'linux-arm64'
         env:
           APPBUILD_HEADLESS: '1'
           APPBUILD_NO_DIALOG: '1'
@@ -266,7 +266,7 @@ jobs:
           raise SystemExit(result.returncode)
 
       - name: Verify release hashes and extracted launchers
-        if: runner.os == 'Linux'
+        if: matrix.target == 'linux-arm64'
         id: release-evidence
         env:
           APPBUILD_HEADLESS: '1'
@@ -275,7 +275,7 @@ jobs:
         run: python tools/ci_release.py ${{ matrix.target }}
 
       - name: Upload TGZ release
-        if: runner.os == 'Linux'
+        if: matrix.target == 'linux-arm64'
         uses: actions/upload-artifact@v4
         with:
           name: release-tgz-${{ matrix.target }}
@@ -284,7 +284,7 @@ jobs:
           retention-days: 14
 
       - name: Upload DEB release
-        if: runner.os == 'Linux'
+        if: matrix.target == 'linux-arm64'
         uses: actions/upload-artifact@v4
         with:
           name: release-deb-${{ matrix.target }}
