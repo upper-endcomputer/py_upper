@@ -24,15 +24,15 @@ def main():
         tree = ast.parse(path.read_text(encoding='utf-8'))
         for node in ast.walk(tree):
             names = [node.module or '', *(a.name for a in node.names)] if isinstance(node, ast.ImportFrom) else [a.name for a in node.names] if isinstance(node, ast.Import) else []
-            strings = [node.value] if isinstance(node, ast.Constant) and isinstance(node.value, str) else []
+            strings = [node.s] if isinstance(node, ast.Str) else [node.value] if isinstance(node, ast.Constant) and isinstance(node.value, str) else []
             if isinstance(node, ast.Call) and isinstance(node.func, (ast.Name, ast.Attribute)):
                 function = node.func.id if isinstance(node.func, ast.Name) else node.func.attr
-                if function in ('__import__', 'import_module') and node.args and isinstance(node.args[0], ast.Constant) and 'builder' in str(node.args[0].value).split('.'):
+                if function in ('__import__', 'import_module') and node.args and isinstance(node.args[0], (ast.Constant, ast.Str)) and 'builder' in str(getattr(node.args[0], 's', getattr(node.args[0], 'value', None))).split('.'):
                     print('FAIL: dynamic base import in', path)
                     return 1
             if any('builder' in n.split('.') for n in names) or any('launcher/' in s.lower().replace('\\', '/') or s.lower() == 'launcher' for s in strings):
                 # 文档字符串只是说明；源码/动态导入字符串属于依赖边界。
-                if isinstance(node, ast.Constant) and any(isinstance(parent, ast.Expr) and parent.value is node for parent in ast.walk(tree)):
+                if isinstance(node, (ast.Constant, ast.Str)) and any(isinstance(parent, ast.Expr) and parent.value is node for parent in ast.walk(tree)):
                     continue
                 print('FAIL: base dependency in', path)
                 return 1

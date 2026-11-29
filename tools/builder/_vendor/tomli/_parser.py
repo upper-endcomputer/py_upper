@@ -11,7 +11,12 @@ from collections.abc import Iterable
 import string
 import sys
 from types import MappingProxyType
-from typing import IO, Any, Final, NamedTuple
+from typing import IO, Any, NamedTuple, TYPE_CHECKING
+
+# Final仅用于延迟注解，Python3.7运行期无需导入。
+if TYPE_CHECKING:
+    from typing import Final
+
 import warnings
 
 from ._re import (

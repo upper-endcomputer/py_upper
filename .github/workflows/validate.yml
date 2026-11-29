@@ -27,6 +27,7 @@ jobs:
       versions: ${{ steps.scope.outputs.versions }}
       host: ${{ steps.scope.outputs.host }}
       runtime: ${{ steps.scope.outputs.runtime }}
+      legacy_host: ${{ steps.scope.outputs.legacy_host }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -60,7 +61,7 @@ jobs:
               qt = json.load(response)
           compatible = SpecifierSet(qt['info']['requires_python'])
           runtime = next(v for v in reversed(versions) if compatible.contains(Version(v), prereleases=True))
-          values = dict(full='true', versions=json.dumps(versions), host=versions[-1], runtime=runtime)
+          values = dict(full='true', versions=json.dumps(versions), host=versions[-1], runtime=runtime, legacy_host=available[(3, 8)])
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               for key, value in values.items():
                   output.write(key + '=' + value + '\n')
@@ -91,9 +92,10 @@ jobs:
       - name: Check maintenance documentation
         run: python tools/check_comments.py
       - name: Verify Build Tool imports
+        shell: bash
         run: |
-          python -m compileall -q tools/builder
-          python -c "import sys; sys.path.insert(0, 'tools'); import builder.config; import builder.compat; print(sys.version)"
+          python -m compileall -q tools/builder 2>&1 | tee imports.log
+          python -c "import sys; sys.path.insert(0, 'tools'); import builder.config; import builder.compat; print(sys.version)" 2>&1 | tee -a imports.log
       - name: Run full Python version tests
         shell: bash
         run: |
@@ -114,6 +116,7 @@ jobs:
         with:
           name: python-tests-${{ matrix.python-version }}
           path: |
+            imports.log
             python-results.xml
             python-tests.log
             app-tests.log
@@ -176,7 +179,7 @@ jobs:
 
       - uses: actions/setup-python@v6
         with:
-          python-version: ${{ matrix.runtime-python || needs.scope.outputs.host }}
+          python-version: ${{ matrix.runtime-python && needs.scope.outputs.legacy_host || needs.scope.outputs.host }}
           allow-prereleases: true
 
       # app/pyproject.toml is the Git-ignored working copy; the repository ships

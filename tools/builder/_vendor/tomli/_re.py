@@ -10,7 +10,12 @@ from __future__ import annotations
 from datetime import date, datetime, time, timedelta, timezone, tzinfo
 from functools import lru_cache
 import re
-from typing import Any, Final
+from typing import Any, TYPE_CHECKING
+
+# Final仅用于延迟注解，Python3.7运行期无需导入。
+if TYPE_CHECKING:
+    from typing import Final
+
 
 from ._types import ParseFloat
 

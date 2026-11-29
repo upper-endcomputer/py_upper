@@ -531,7 +531,8 @@ def test_egg_leaves_native_inputs_visible_to_the_closure(closure_workspace, monk
     (source / "main.py").write_text("VALUE = 1\n", encoding="utf-8")
     # A similar filename with ordinary data must still be packed as data.
     (source / "settings.so.1").write_text("plain text settings\n", encoding="utf-8")
-    shutil.copytree(source, site, dirs_exist_ok=True)
+    from builder.fs import copy_tree_contents
+    copy_tree_contents(source, site)
     (site / "main.py").unlink()
     compiled = _elf(site / "builder_bundles" / "builder_main.so")
     monkeypatch.setattr(egg, "APP", app)
