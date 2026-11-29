@@ -867,7 +867,7 @@ launcher 相关步骤一律带 `BUILDER_NO_DIALOG=1`：CI 里一次失败必须�
 
 每次 push、PR、手动与定时触发都执行完整验证，不设置分支、tag、路径过滤。`CI / required` 等待全部版本腿、八个原生腿与七目标汇总；没有允许失败的腿。nightly 仍由 GitHub 从默认分支加载，develop 上存在 cron 不代表 main 已部署。
 
-版本矩阵由 `actions/python-versions` 的官方安装清单生成：对 Ubuntu 22.04 x64 可安装的每个 CPython 次版本选最新补丁，包含 alpha/beta/rc，不按 `stable` 字段截断。当前解析为 **3.7.17、3.8.18、3.9.25、3.10.22、3.11.18、3.12.16、3.13.18、3.14.10、3.15.2、3.16.0-alpha.2**。每腿运行完整 `tests` 和独立应用副本并上传 JUnit/日志；解析成功不等于测试通过，[版本与原生完整验收](https://github.com/upper-endcomputer/py_upper/actions/runs/46235850427) 已全部成功；后续门禁调整以最新develop run及本轮报告为准。
+版本矩阵由 `actions/python-versions` 的官方安装清单生成：对 Ubuntu 22.04 x64 可安装的每个 CPython 次版本选最新补丁，包含 alpha/beta/rc，不按 `stable` 字段截断。当前解析为 **3.7.17、3.8.18、3.9.25、3.10.22、3.11.18、3.12.16、3.13.18、3.14.10、3.15.2、3.16.0-alpha.2**。每腿从仓库根目录收集全部项目测试并运行独立应用副本并上传 JUnit/日志；解析成功不等于测试通过，[版本与原生完整验收](https://github.com/upper-endcomputer/py_upper/actions/runs/46235850427) 已全部成功；后续门禁调整以最新develop run及本轮报告为准。
 
 原生构建宿主和汇总采用清单中最新可安装版本，当前 3.16.0-alpha.2。Windows 3.8.10 专项额外安装目标兼容的 Cython 翻译器：pip 按该解释器的 Requires-Python 解析，不设置 Cython 版本区间；主宿主仍为最新版本。默认 GUI runtime 按最新 PySide6 的 Requires-Python 解析，当前为 3.15.2。模板中的精确 runtime 是可编辑的构建输入，不是支持版本上限。
 
@@ -989,7 +989,7 @@ macOS 正式发布会在入 egg 前签名应用扩展，散落的可加载 Mach-
 
 每次 push、PR、手动与定时触发都执行完整验证，不设置分支、tag、路径过滤。`CI / required` 等待全部版本腿、八个原生腿与七目标汇总；没有允许失败的腿。nightly 仍由 GitHub 从默认分支加载，develop 上存在 cron 不代表 main 已部署。
 
-版本矩阵由 `actions/python-versions` 的官方安装清单生成：对 Ubuntu 22.04 x64 可安装的每个 CPython 次版本选最新补丁，包含 alpha/beta/rc，不按 `stable` 字段截断。当前解析为 **3.7.17、3.8.18、3.9.25、3.10.22、3.11.18、3.12.16、3.13.18、3.14.10、3.15.2、3.16.0-alpha.2**。每腿运行完整 `tests` 和独立应用副本并上传 JUnit/日志；解析成功不等于测试通过，[版本与原生完整验收](https://github.com/upper-endcomputer/py_upper/actions/runs/46235850427) 已全部成功；后续门禁调整以最新develop run及本轮报告为准。
+版本矩阵由 `actions/python-versions` 的官方安装清单生成：对 Ubuntu 22.04 x64 可安装的每个 CPython 次版本选最新补丁，包含 alpha/beta/rc，不按 `stable` 字段截断。当前解析为 **3.7.17、3.8.18、3.9.25、3.10.22、3.11.18、3.12.16、3.13.18、3.14.10、3.15.2、3.16.0-alpha.2**。每腿从仓库根目录收集全部项目测试并运行独立应用副本并上传 JUnit/日志；解析成功不等于测试通过，[版本与原生完整验收](https://github.com/upper-endcomputer/py_upper/actions/runs/46235850427) 已全部成功；后续门禁调整以最新develop run及本轮报告为准。
 
 原生构建宿主和汇总采用清单中最新可安装版本，当前 3.16.0-alpha.2。Windows 3.8.10 专项额外安装目标兼容的 Cython 翻译器：pip 按该解释器的 Requires-Python 解析，不设置 Cython 版本区间；主宿主仍为最新版本。默认 GUI runtime 按最新 PySide6 的 Requires-Python 解析，当前为 3.15.2。模板中的精确 runtime 是可编辑的构建输入，不是支持版本上限。
 

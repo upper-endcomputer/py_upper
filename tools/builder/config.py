@@ -540,10 +540,6 @@ def dependency_config() -> dict:
     return value if isinstance(value, dict) else {}
 
 
-PIP_TIMEOUT_DEFAULT = 120
-PIP_RETRIES_DEFAULT = 10
-
-
 def _positive_int(value, fallback: int, name: str) -> int:
     """读取非负整数配置；空值取默认，负数或无法转换时报错。"""
     if value is None or value == "":
@@ -558,20 +554,17 @@ def _positive_int(value, fallback: int, name: str) -> int:
 
 
 def pip_transfer_args() -> list[str]:
-    """生成 pip 超时和重试参数；配置优先于环境变量和内置默认值。
-
-    pip transfer settings for large wheels over unreliable links.
-
-    The default 15 second socket timeout aborts a multi-hundred-megabyte wheel
-    such as PySide6 Addons on any single stall, which then discards the whole
-    download. ``[tool.builder.dependencies].timeout`` / ``.retries`` and the
-    BUILDER_PIP_TIMEOUT / BUILDER_PIP_RETRIES environment variables override
-    the defaults.
-    """
+    """只传递操作者显式设置的 pip 传输参数，不覆盖 pip 自身默认值。"""
     cfg = dependency_config()
-    timeout = _positive_int(cfg.get("timeout"), _env_int("BUILDER_PIP_TIMEOUT", PIP_TIMEOUT_DEFAULT), "[tool.builder.dependencies].timeout")
-    retries = _positive_int(cfg.get("retries"), _env_int("BUILDER_PIP_RETRIES", PIP_RETRIES_DEFAULT), "[tool.builder.dependencies].retries")
-    return ["--timeout", str(timeout), "--retries", str(retries)]
+    args = []
+    for key in ("timeout", "retries"):
+        value = cfg.get(key)
+        if value in (None, ""):
+            value = os.environ.get("BUILDER_PIP_" + key.upper())
+        if value not in (None, ""):
+            parsed = _positive_int(value, None, "[tool.builder.dependencies]." + key)
+            args.extend(["--" + key, str(parsed)])
+    return args
 
 
 def pip_cache_dir() -> Path:

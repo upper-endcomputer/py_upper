@@ -240,7 +240,7 @@ builder 为目标 Python/平台下载兼容 wheel，并把完整 wheel 内容安
 
 解析 wheel 时使用的是**目标解释器**（`runtimes/<target>/<python>` 里的那个），而不是构建机上的 Python。pip 的 `--platform`/`--python-version` 只影响 wheel 兼容标签，环境标记（`sys_platform`、`python_full_version` 等）永远按运行 pip 的解释器求值；用宿主 Python 解析会漏掉目标版本才需要的依赖（例如 `bleak` 在 Python 3.10 上需要 `async-timeout`）。交叉目标无法执行目标解释器，此时退回宿主解释器并显式传入标签参数。
 
-下载使用 builder 自己的 pip 缓存（`.cache/pip`），重复构建和 CI 不会重新下载几百 MB 的 wheel。默认 socket 超时 120 秒、重试 10 次，可配置：
+下载使用 builder 自己的 pip 缓存（`.cache/pip`），重复构建和 CI 不会重新下载几百 MB 的 wheel。项目不再覆盖 pip 自身的 socket 超时与重试默认值；实际行为由安装的 pip 决定，不等于 pip 无限等待。操作者可显式配置：
 
 ```toml
 [tool.builder.dependencies]
@@ -501,7 +501,7 @@ Windows 默认是 GUI 子系统（双击不弹控制台），从 cmd/CI 启动�
 
 `--verify` 是静态检查，`--run` 之前的最后一道门是**用目标 Python 真 import**：先由 bundled runtime 导入第三方依赖（合并模式下入口由 launcher 注册后导入），再由打包好的 launcher 验证入口与依赖。这一步能抓住静态检查看不到的问题（扩展链接方式、stdlib 扩展目录、第三方依赖缺失、Qt 裁剪过度）。
 
-CI 配置为每个原生平台执行构建链路（不代表本轮已触发）：单元测试 → 本地端到端构建（第三方 wheel、应用自带 native 库、lock/`--locked` 往返）→ doctor → 完整目标构建 → 按矩阵选择 GUI 运行。Windows x86 不运行 GUI；Linux ARM64 在独立 release 检查中解包 TGZ/DEB 后运行 offscreen GUI。本地 E2E 默认跳过，设置 `BUILDER_E2E=1` 打开。触发范围只有 develop（`push` 与面向 develop 的 `pull_request`）：`feature_*` 分支上的中间提交不跑矩阵，需要单独验证时用 `gh workflow run validate.yml --ref <branch>`。
+CI 配置为每个原生平台执行构建链路（不代表本轮已触发）：单元测试 → 本地端到端构建（第三方 wheel、应用自带 native 库、lock/`--locked` 往返）→ doctor → 完整目标构建 → 按矩阵选择 GUI 运行。Windows x86 不运行 GUI；Linux ARM64 在独立 release 检查中解包 TGZ/DEB 后运行 offscreen GUI。本地 E2E 默认跳过，设置 `BUILDER_E2E=1` 打开。push/PR 不设分支、路径或 tag 过滤，每次均运行完整矩阵；也可用 workflow_dispatch 手动运行。
 
 ## Git
 
@@ -514,7 +514,7 @@ Git 历史完整保留，包括之前的 `v0.16.x` 版本；v0.17.0 是一次结
 
 每次 push、PR、手动与定时触发都执行完整验证，不设置分支、tag、路径过滤。`CI / required` 等待全部版本腿、八个原生腿与七目标汇总；没有允许失败的腿。nightly 仍由 GitHub 从默认分支加载，develop 上存在 cron 不代表 main 已部署。
 
-版本矩阵由 `actions/python-versions` 的官方安装清单生成：对 Ubuntu 22.04 x64 可安装的每个 CPython 次版本选最新补丁，包含 alpha/beta/rc，不按 `stable` 字段截断。当前解析为 **3.7.17、3.8.18、3.9.25、3.10.22、3.11.18、3.12.16、3.13.18、3.14.10、3.15.2、3.16.0-alpha.2**。每腿运行完整 `tests` 和独立应用副本并上传 JUnit/日志；解析成功不等于测试通过，[版本与原生完整验收](https://github.com/upper-endcomputer/py_upper/actions/runs/46235850427) 已全部成功；后续门禁调整以最新develop run及本轮报告为准。
+版本矩阵由 `actions/python-versions` 的官方安装清单生成：对 Ubuntu 22.04 x64 可安装的每个 CPython 次版本选最新补丁，包含 alpha/beta/rc，不按 `stable` 字段截断。当前解析为 **3.7.17、3.8.18、3.9.25、3.10.22、3.11.18、3.12.16、3.13.18、3.14.10、3.15.2、3.16.0-alpha.2**。每腿从仓库根目录收集全部项目测试并运行独立应用副本并上传 JUnit/日志；解析成功不等于测试通过，[版本与原生完整验收](https://github.com/upper-endcomputer/py_upper/actions/runs/46235850427) 已全部成功；后续门禁调整以最新develop run及本轮报告为准。
 
 原生构建宿主和汇总采用清单中最新可安装版本，当前 3.16.0-alpha.2。Windows 3.8.10 专项额外安装目标兼容的 Cython 翻译器：pip 按该解释器的 Requires-Python 解析，不设置 Cython 版本区间；主宿主仍为最新版本。默认 GUI runtime 按最新 PySide6 的 Requires-Python 解析，当前为 3.15.2。模板中的精确 runtime 是可编辑的构建输入，不是支持版本上限。
 

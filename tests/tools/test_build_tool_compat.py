@@ -638,14 +638,14 @@ def test_pip_transfer_args_are_configurable(monkeypatch):
     monkeypatch.setattr(config, "dependency_config", lambda: {})
     monkeypatch.delenv("BUILDER_PIP_TIMEOUT", raising=False)
     monkeypatch.delenv("BUILDER_PIP_RETRIES", raising=False)
-    assert config.pip_transfer_args() == ["--timeout", "120", "--retries", "10"]
+    assert config.pip_transfer_args() == []
 
     monkeypatch.setattr(config, "dependency_config", lambda: {"timeout": 300, "retries": 3})
     assert config.pip_transfer_args() == ["--timeout", "300", "--retries", "3"]
 
     monkeypatch.setenv("BUILDER_PIP_TIMEOUT", "45")
     monkeypatch.setattr(config, "dependency_config", lambda: {})
-    assert config.pip_transfer_args() == ["--timeout", "45", "--retries", "10"]
+    assert config.pip_transfer_args() == ["--timeout", "45"]
 
 
 def test_native_wheel_resolution_uses_the_target_interpreter(tmp_path, monkeypatch):
