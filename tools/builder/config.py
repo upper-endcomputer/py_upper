@@ -266,6 +266,18 @@ def app_config_label() -> str:
     return _readable_path(APP_CONFIG)
 
 
+# 历史构建表名。只为把“静默忽略旧表”变成可读的迁移错误，不参与任何默认值回退。
+LEGACY_TOOL_TABLES = ("py_upper", "appbuild")
+
+
+def _legacy_tool_table(data: dict) -> str | None:
+    """返回仍需迁移的旧构建表名；[tool.builder] 同时存在时不拦截。"""
+    tool = data.get("tool")
+    if not isinstance(tool, dict) or isinstance(tool.get("builder"), dict):
+        return None
+    return next((name for name in LEGACY_TOOL_TABLES if isinstance(tool.get(name), dict)), None)
+
+
 def load_app_config() -> dict:
     """读取当前应用 TOML；缺失时给出模板复制或应用选择提示。"""
     if not APP_CONFIG.is_file():
@@ -285,7 +297,17 @@ def load_app_config() -> dict:
             "and src/."
         )
     with APP_CONFIG.open("rb") as f:
-        return tomllib.load(f)
+        data = tomllib.load(f)
+    legacy = _legacy_tool_table(data)
+    if legacy:
+        raise RuntimeError(
+            f"[tool.{legacy}] in {_readable_path(APP_CONFIG)} is no longer read; "
+            "rename the table to [tool.builder].\n"
+            "The build tool reads only [tool.builder]; a leftover legacy table leaves "
+            "runtime.python unset and fails the exact X.Y.Z check instead of naming "
+            "the real cause."
+        )
+    return data
 
 
 def builder_config() -> dict:

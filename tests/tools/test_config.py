@@ -86,3 +86,26 @@ def test_import_library_search_skips_stable_abi_only_directory(tmp_path):
     (tmp_path / 'install/libs/python313.lib').touch()
     target = SimpleNamespace(sdk_root=tmp_path, include_dir=tmp_path / 'include', python_major_minor='3.13')
     assert windows_import_library(target) == (target.include_dir, tmp_path / 'install/libs', 'python313')
+
+
+@pytest.mark.parametrize("legacy", ["py_upper", "appbuild"])
+def test_legacy_tool_table_reports_migration_instead_of_missing_python(tmp_path, monkeypatch, legacy):
+    """旧构建表必须直接提示改名；不能退化成 runtime.python 的 X.Y.Z 校验失败。"""
+    import builder.config as config
+    path = tmp_path / "pyproject.toml"
+    path.write_text(f"[tool.{legacy}.runtime]\npython = '3.13.5'\n", encoding="utf-8")
+    monkeypatch.setattr(config, "APP_CONFIG", path)
+    with pytest.raises(RuntimeError, match=rf"\[tool\.{legacy}\].*\[tool\.builder\]"):
+        config.load_app_config()
+
+
+def test_builder_table_wins_over_a_leftover_legacy_table(tmp_path, monkeypatch):
+    """同时存在 [tool.builder] 时按新表读取，不因残留旧表失败。"""
+    import builder.config as config
+    path = tmp_path / "pyproject.toml"
+    path.write_text(
+        "[tool.builder.runtime]\npython = '3.13.5'\n\n[tool.py_upper.runtime]\npython = '3.7.17'\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(config, "APP_CONFIG", path)
+    assert config.load_app_config()["tool"]["builder"]["runtime"]["python"] == "3.13.5"
