@@ -21,7 +21,8 @@
       "args": ["--run"],
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",
-      "justMyCode": false
+      "justMyCode": true,
+      "subProcess": false
     }
   ]
 }

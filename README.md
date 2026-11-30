@@ -28,6 +28,8 @@ python tools/build.py --app /path/to/app
 
 `/tmp` 是易失缓存：宿主重启或容器重建可能清空；普通容器 restart 是否保留取决于存储配置，不能依赖它持久化。需要跨重启复用时把 `BUILDER_BUILD_ROOT` 指向持久目录或挂载卷。跨文件系统发布使用复制后删除，不能保证断电原子性。
 
+在 VS Code 里：命令面板 → `Tasks: Run Task` → `builder: build`（先用 `builder: doctor` 查环境）。任务与 F5 配置都使用当前选中的解释器；`builder: packaged app` 会挂调试器并带 `--run`，工作区锁一直持有到 GUI 退出，期间再构建会报 `Another build is using this workspace`。
+
 ## 输出与平台
 
 成品位于 `dist/`：Windows/Linux 是应用目录，macOS 是 `.app`。分发整个成品，不单独复制 launcher。应用配置决定产品名、版本、依赖和入口；构建器提交与配置摘要另记在 `build-info.json`。

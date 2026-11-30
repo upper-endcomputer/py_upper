@@ -4,15 +4,22 @@
     {
       "label": "builder: build",
       "type": "shell",
-      "command": "python",
+      "command": "${command:python.interpreterPath}",
       "args": ["tools/build.py"],
       "problemMatcher": []
     },
     {
       "label": "builder: run packaged app",
       "type": "shell",
-      "command": "python",
+      "command": "${command:python.interpreterPath}",
       "args": ["tools/build.py", "--run"],
+      "problemMatcher": []
+    },
+    {
+      "label": "builder: doctor",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": ["tools/build.py", "--doctor"],
       "problemMatcher": []
     }
   ]
