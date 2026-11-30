@@ -175,10 +175,24 @@ def _cython_cache_dir(host_python: Path) -> Path:
     return BUILD / "host-tools" / f"cython-py{version}"
 
 
+# 先用 find_spec 判定是否存在，缺失时直接退出而不是 import 失败：宿主没有
+# Cython 是预期状态，裸 import 会让探测子进程抛 ModuleNotFoundError，在按
+# “未捕获异常”暂停的 IDE 里被当成用户代码报错。
+_CYTHON_PROBE = (
+    "import importlib.util as util, sys; "
+    "spec = util.find_spec('Cython'); "
+    "print(__import__('Cython').__version__) if spec else sys.exit(3)"
+)
+
+
 def _cython_version(host_python: Path, env: dict[str, str]) -> str | None:
-    """在指定解释器及环境中读取 Cython 元数据版本；探测失败返回 None。"""
+    """在指定解释器及环境中读取 Cython 元数据版本；探测失败返回 None。
+
+    The probe resolves the module before importing it, so an interpreter
+    without Cython exits with a plain status instead of raising.
+    """
     probe = subprocess.run(
-        [str(host_python), "-c", "import Cython; print(Cython.__version__)"],
+        [str(host_python), "-c", _CYTHON_PROBE],
         env=env, capture_output=True, text=True, check=False,
     )
     if probe.returncode != 0:
@@ -217,7 +231,11 @@ def _cython_env(host_python: Path) -> dict[str, str]:
         ] + pip_transfer_args() + [CYTHON_REQUIREMENT])
         cached = _cython_version(host_python, env)
         if not _supported_cython(cached):
-            raise RuntimeError(f"Unable to bootstrap {CYTHON_REQUIREMENT} for {host_python}; cache={cache}")
+            raise RuntimeError(
+                f"Unable to bootstrap {CYTHON_REQUIREMENT} for {host_python}; cache={cache}\n"
+                f"Install it into that interpreter instead: "
+                f"{host_python} -m pip install {CYTHON_REQUIREMENT}"
+            )
     return env
 
 
