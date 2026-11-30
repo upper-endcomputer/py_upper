@@ -50,13 +50,13 @@ def test_external_include_changes_generated_code(tmp_path, monkeypatch):
     assert output.read_bytes() == incremental
 
 
-def test_cython_probe_does_not_import_a_missing_module(monkeypatch):
-    """宿主没有 Cython 时探测只能返回 None，不能产生 ModuleNotFoundError 子进程。"""
+def test_cython_probe_reports_absence_without_raising(monkeypatch):
+    """宿主没有 Cython 时探测返回 None，且不产生 ModuleNotFoundError 或 SystemExit。"""
     calls = []
 
     class Probe:
-        returncode = 3
-        stdout = ''
+        returncode = 0
+        stdout = '\n'
 
     def fake_run(command, **kwargs):
         calls.append((command, kwargs))
@@ -64,8 +64,9 @@ def test_cython_probe_does_not_import_a_missing_module(monkeypatch):
 
     monkeypatch.setattr(pb.subprocess, 'run', fake_run)
     assert pb._cython_version(Path(sys.executable), {}) is None
-    command = calls[0][0]
+    command, kwargs = calls[0]
     program = command[-1]
     assert 'find_spec' in program
     assert 'import Cython;' not in program
-    assert calls[0][1].get('check') is False
+    assert 'sys.exit(' not in program and 'exit(' not in program
+    assert kwargs.get('check') is False
