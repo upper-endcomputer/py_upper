@@ -7,7 +7,10 @@ import platform
 import shutil
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from contextlib import contextmanager
+from contextvars import ContextVar
+from copy import deepcopy
 from pathlib import Path
 
 from .appdir import selected_app_dir
@@ -16,33 +19,6 @@ from .compat import tomllib
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def _default_app_dir() -> Path:
-    """选择框架内示例 app；不存在时识别根目录带 builder 配置的项目。
-
-    Find the application when no explicit directory was selected.
-
-    The repository keeps its example application under ``app/``. A fork that
-    uses the build tool in a normal application repository has no such child
-    directory; in that case a root ``pyproject.toml`` carrying a
-    ``[tool.builder]`` table is the application.
-    """
-    bundled = ROOT / "app"
-    if (bundled / "pyproject.toml").is_file() or (bundled / "pyproject.toml.example").is_file():
-        return bundled
-    root_config = ROOT / "pyproject.toml"
-    if root_config.is_file():
-        try:
-            with root_config.open("rb") as f:
-                data = tomllib.load(f)
-        except (OSError, ValueError):
-            data = {}
-        tool = data.get("tool")
-        if isinstance(tool, dict) and isinstance(tool.get("builder"), dict):
-            return ROOT
-    return bundled
-
-
-APP = selected_app_dir(_default_app_dir())
 CACHE = ROOT / ".cache"
 
 
@@ -66,16 +42,77 @@ def validate_build_root(path: Path) -> Path:
     return resolved
 
 
-BUILD = build_root()
 DIST = ROOT / "dist"
 RUNTIMES = ROOT / "runtimes"
 LAUNCHER = ROOT / "launcher"
-LOCK = ROOT / "builder.lock.json"
 # The application configuration. The bundled example keeps a tracked template
 # and a Git-ignored working copy; an application supplied with --app or
 # BUILDER_APP_DIR normally has only pyproject.toml.
-APP_CONFIG = APP / "pyproject.toml"
-APP_CONFIG_EXAMPLE = APP / "pyproject.toml.example"
+@dataclass(frozen=True)
+class BuildContext:
+    """一次构建选择的应用、工作目录和锁模式；不在导入时读取环境。"""
+    app: Path
+    build: Path
+    locked: bool = False
+    _config_snapshot: tuple[dict, bytes] | None = field(default=None, init=False, repr=False, compare=False)
+
+    @classmethod
+    def create(cls, app=None, *, locked=False):
+        """CLI 解析完成后选择路径，显式应用参数优先于环境。"""
+        from .appdir import resolve_app_dir
+        return cls(resolve_app_dir(str(app)) if app else selected_app_dir(ROOT / "app"),
+                   build_root(), locked)
+
+    @property
+    def _snapshot(self):
+        """首次使用时读取配置快照，后续阶段共享同一份输入。"""
+        if self._config_snapshot is None:
+            snapshot = _read_app_config(self.app / "pyproject.toml", self.app / "pyproject.toml.example")
+            object.__setattr__(self, "_config_snapshot", snapshot)
+        return self._config_snapshot
+
+
+_context = ContextVar("builder_context", default=None)
+
+
+def current_context() -> BuildContext:
+    """阶段内共享本次上下文；独立工具调用在调用时选择默认应用。"""
+    return _context.get() or BuildContext.create()
+
+
+@contextmanager
+def use_context(context):
+    """绑定一次同步构建的上下文，异常退出和嵌套调用都恢复上一作用域。"""
+    token = _context.set(context)
+    try:
+        yield context
+    finally:
+        _context.reset(token)
+
+
+def app_dir():
+    """返回本次应用根。"""
+    return current_context().app
+
+
+def build_dir():
+    """返回本次构建根。"""
+    return current_context().build
+
+
+def app_config_path():
+    """应用配置路径始终由应用根派生。"""
+    return app_dir() / "pyproject.toml"
+
+
+def app_template_path():
+    """模板路径始终由应用根派生。"""
+    return app_dir() / "pyproject.toml.example"
+
+
+def lock_path():
+    """输入锁属于应用，多个外部应用不再覆盖同一个仓库锁。"""
+    return app_dir() / "builder.lock.json"
 
 
 @dataclass(frozen=True)
@@ -263,57 +300,53 @@ def app_config_label() -> str:
     """返回当前应用配置的可读诊断路径。
 
     The active application configuration path for diagnostics."""
-    return _readable_path(APP_CONFIG)
+    return _readable_path(app_config_path())
 
 
-# 历史构建表名。只为把“静默忽略旧表”变成可读的迁移错误，不参与任何默认值回退。
-LEGACY_TOOL_TABLES = ("py_upper", "appbuild")
-
-
-def _legacy_tool_table(data: dict) -> str | None:
-    """返回仍需迁移的旧构建表名；[tool.builder] 同时存在时不拦截。"""
-    tool = data.get("tool")
-    if not isinstance(tool, dict) or isinstance(tool.get("builder"), dict):
-        return None
-    return next((name for name in LEGACY_TOOL_TABLES if isinstance(tool.get(name), dict)), None)
-
-
-def load_app_config() -> dict:
+def _read_app_config(config_path, template_path) -> tuple[dict, bytes]:
     """读取当前应用 TOML；缺失时给出模板复制或应用选择提示。"""
-    if not APP_CONFIG.is_file():
-        target = _readable_path(APP_CONFIG)
-        if APP_CONFIG_EXAMPLE.is_file():
-            example = _readable_path(APP_CONFIG_EXAMPLE)
+    if not config_path.is_file():
+        target = _readable_path(config_path)
+        if template_path.is_file():
+            example = _readable_path(template_path)
             raise RuntimeError(
                 f"{target} is missing.\n"
                 "Create your local configuration from the tracked template:\n"
                 f"    cp {example} {target}"
             )
-        example = _readable_path(APP_CONFIG_EXAMPLE)
+        example = _readable_path(template_path)
         raise RuntimeError(
             f"{target} is missing.\n"
             f"Create it from {example} when that template exists, or point "
             "--app (BUILDER_APP_DIR) at a directory containing pyproject.toml "
             "and src/."
         )
-    with APP_CONFIG.open("rb") as f:
-        data = tomllib.load(f)
-    legacy = _legacy_tool_table(data)
-    if legacy:
-        raise RuntimeError(
-            f"[tool.{legacy}] in {_readable_path(APP_CONFIG)} is no longer read; "
-            "rename the table to [tool.builder].\n"
-            "The build tool reads only [tool.builder]; a leftover legacy table leaves "
-            "runtime.python unset and fails the exact X.Y.Z check instead of naming "
-            "the real cause."
-        )
-    return data
+    raw = config_path.read_bytes()
+    data = tomllib.loads(raw.decode("utf-8"))
+    return data, raw
+
+
+def load_app_config() -> dict:
+    """构建作用域使用一次配置快照，调用者取得独立值避免修改输入。"""
+    context = _context.get()
+    if context is not None:
+        return deepcopy(context._snapshot[0])
+    return _read_app_config(app_config_path(), app_template_path())[0]
+
+
+def config_bytes() -> bytes:
+    """构建来源摘要使用与语义配置相同的原始字节快照。"""
+    context = _context.get()
+    return context._snapshot[1] if context is not None else _read_app_config(app_config_path(), app_template_path())[1]
 
 
 def builder_config() -> dict:
-    """读取唯一的 tool.builder 配置表；缺失或非表时返回空字典。"""
-    value = load_app_config().get("tool", {}).get("builder", {})
-    return value if isinstance(value, dict) else {}
+    """读取唯一的 tool.builder 配置表；缺失或类型错误时明确失败。"""
+    tool = load_app_config().get("tool")
+    value = tool.get("builder") if isinstance(tool, dict) else None
+    if not isinstance(value, dict):
+        raise RuntimeError("[tool.builder] must be a table")
+    return value
 
 
 def project_config() -> dict:
@@ -355,7 +388,7 @@ def app_identifier() -> str:
 def entry_path() -> Path:
     """解析 src 内的 Python 入口；拒绝越界路径、错误后缀和缺失文件。"""
     value = str(builder_config().get("entry") or "main.py").strip()
-    root = (APP / "src").resolve()
+    root = (app_dir() / "src").resolve()
     path = (root / value).resolve()
     try:
         path.relative_to(root)
@@ -368,7 +401,7 @@ def entry_path() -> Path:
 
 def entry_module() -> str:
     """把已校验入口转换为可导入的点分模块名。"""
-    return ".".join(entry_path().relative_to(APP / "src").with_suffix("").parts)
+    return ".".join(entry_path().relative_to(app_dir() / "src").with_suffix("").parts)
 
 
 def entry_source() -> str:
@@ -512,15 +545,8 @@ def cython_merge_mode() -> str:
     ``all`` links all leaves into one image to minimize native loads at startup.
     """
     value = cython_config().get("merge", "none")
-    if isinstance(value, bool):
-        return "directory" if value else "none"
-    text = str(value or "").strip().lower()
-    if text in ("", "none", "off", "false", "no", "0"):
-        return "none"
-    if text in ("directory", "dir", "package", "on", "true", "yes", "1"):
-        return "directory"
-    if text == "all":
-        return text
+    if value in MERGE_MODES:
+        return value
     raise RuntimeError(
         "[tool.builder.cython].merge must be one of: " + ", ".join(MERGE_MODES)
     )
@@ -625,7 +651,7 @@ def target_runtime_dir(target: Target) -> Path:
 
 def staging_dir(target: Target) -> Path:
     """返回按目标隔离的构建暂存目录。"""
-    return BUILD / "staging" / target.key
+    return build_dir() / "staging" / target.key
 
 
 def publish_dir(target: Target) -> Path:
@@ -638,12 +664,12 @@ def publish_dir(target: Target) -> Path:
     never be assembled in the published path. The per-build name also keeps a
     path the editor has already resolved from pointing at a later build's tree.
     """
-    return BUILD / "publish" / f"{target.key}.{os.getpid()}"
+    return build_dir() / "publish" / f"{target.key}.{os.getpid()}"
 
 
 def wheel_dir(target: Target) -> Path:
     """返回目标依赖 wheel 的存放目录。"""
-    return BUILD / "wheels" / target.key
+    return build_dir() / "wheels" / target.key
 
 
 def pbs_sdk_dir(target: Target) -> Path:
@@ -673,7 +699,7 @@ def python_executable() -> Path:
     explicit = os.environ.get("BUILDER_PYTHON")
     if explicit:
         return Path(explicit).expanduser().resolve()
-    local = APP / (".venv/Scripts/python.exe" if os.name == "nt" else ".venv/bin/python")
+    local = app_dir() / (".venv/Scripts/python.exe" if os.name == "nt" else ".venv/bin/python")
     if local.exists():
         return local.resolve()
     current = Path(sys.executable).resolve()

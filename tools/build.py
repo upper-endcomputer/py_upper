@@ -10,17 +10,10 @@ import time
 import os
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
-from builder.appdir import APP_DIR_ENV, resolve_app_dir, select_from_argv
-
-# --app has to reach config.py before the module-level APP/APP_CONFIG paths are
-# resolved. Programmatic callers can set BUILDER_APP_DIR instead.
-select_from_argv(sys.argv[1:])
-
 from builder.config import (
-    APP, ROOT, BUILD, DIST, TARGETS, app_name, host_description, host_target, pbs_release,
+    app_dir, ROOT, build_dir, DIST, TARGETS, app_name, host_description, host_target, pbs_release,
     pbs_sdk_dir, python_version, runtime_provider, target_runtime_dir,
     trim_policy, validate_build_python_version, validate_target, require_local_python,
 )
@@ -30,7 +23,7 @@ from builder.package import _publish, build_launcher, package, write_release_man
 from builder.application_build import build_python_package
 from builder.runtime import ensure_runtime, ensure_sdk
 from builder.release import sign_release
-from builder.config import validate_build_root
+from builder.config import validate_build_root, BuildContext, use_context
 from builder.verify import run_launcher_smoke, run_packaged_launcher, run_target_python_smoke
 from builder.toolchain import describe_toolchain
 from builder.wheels import resolve_wheels
@@ -54,7 +47,7 @@ def _run_app(out: Path, target) -> int:
 
 def _clean() -> int:
     """仅删除解析后的构建根，保留所有 dist 交付物。"""
-    root = validate_build_root(BUILD)
+    root = validate_build_root(build_dir())
     if root.exists():
         shutil.rmtree(root)
     print("Cleaned build root:", root)
@@ -64,18 +57,19 @@ def _clean() -> int:
 def _doctor(target) -> int:
     """报告宿主、应用、runtime 和工具链状态；关键工具不可用返回非零。"""
     print("host:", host_description())
-    print("app:", APP)
+    print("app:", app_dir())
     print("target:", target.key, target.triple)
     print("target-python:", python_version())
     print("runtime-provider:", runtime_provider())
     print("PBS release:", pbs_release() or "auto")
+    missing = []
     try:
         print("dev-python:", require_local_python())
     except Exception as exc:
         print("dev-python: UNAVAILABLE:", redact(exc))
+        missing.append("dev-python")
     print("SDK:", pbs_sdk_dir(target))
     print("runtime:", target_runtime_dir(target))
-    missing = []
     for tool in ("cmake", "ninja"):
         path = shutil.which(tool)
         print(f"{tool}:", path or "MISSING")
@@ -95,36 +89,28 @@ def _doctor(target) -> int:
 
 
 def main(argv=None) -> int:
-    """在配置导入前选择应用并持有工作区锁；帮助请求直接交给参数解析器。"""
-    if argv is not None:
-        requested = select_from_argv(argv)
-        if requested is not None and resolve_app_dir(requested) != APP:
-            # config.APP is fixed when builder.config is imported. The normal
-            # CLI path selects it before that import; a programmatic caller
-            # that already imported this module is re-run in a child process
-            # so the same --app contract still applies.
-            env = os.environ.copy()
-            env[APP_DIR_ENV] = str(resolve_app_dir(requested))
-            return subprocess.run(
-                [sys.executable, str(Path(__file__).resolve()), *argv],
-                env=env,
-            ).returncode
-    # 帮助由 argparse 输出并退出，不会进入写入阶段；无需等待构建互斥。
-    arguments = sys.argv[1:] if argv is None else argv
-    if "--help" in arguments or "-h" in arguments:
-        return _main(argv)
+    """先解析 CLI，再创建独立上下文；同进程可顺序构建多个应用。"""
+    args = _parse_args(argv)
+    return _execute(BuildContext.create(args.app, locked=args.locked), args)
+
+
+def _execute(context, args):
+    """在明确的上下文和互斥范围内执行构建阶段。"""
     from builder.fs import workspace_lock
     try:
-        validate_build_root(BUILD)
-        with workspace_lock(ROOT), workspace_lock(BUILD):
-            return _main(argv)
+        with use_context(context):
+            validate_build_root(build_dir())
+            with workspace_lock(ROOT), workspace_lock(build_dir()):
+                return _main(args)
     except RuntimeError as exc:
+        if os.environ.get("BUILDER_TRACEBACK") == "1":
+            raise
         print("ERROR:", redact(exc))
         return 1
 
 
-def _main(argv=None) -> int:
-    """解析 CLI，顺序执行构建、验证、签名和发布；失败候选包不替换已发布版本。"""
+def _parse_args(argv=None):
+    """参数解析不依赖应用配置，帮助始终可用。"""
     validate_build_python_version()
     parser = argparse.ArgumentParser(description="builder - standalone Python application builder")
     parser.add_argument("command", nargs="?", choices=["doctor", "build", "run", "verify", "lock", "release", "clean"])
@@ -166,7 +152,11 @@ def _main(argv=None) -> int:
                         help="egg extension loader: auto, memory or extract")
     parser.add_argument("--egg-compression", choices=COMPRESSIONS, metavar="NAME",
                         help="egg archive compression: " + ", ".join(COMPRESSIONS))
-    args = parser.parse_args(argv)
+    return parser.parse_args(argv)
+
+
+def _main(args) -> int:
+    """执行已经解析的动作；配置上下文由调用者持有。"""
 
     action = args.command or "build"
     if args.doctor:
@@ -202,7 +192,6 @@ def _main(argv=None) -> int:
             raise RuntimeError(f"--run requires host target; host={host_target().key}, target={target.key}")
         if args.locked:
             verify_lock(target)
-            os.environ["BUILDER_LOCKED"] = "1"
 
         trim = trim_policy(args.trim_preset).merge(
             site_packages=args.trim_site,
@@ -251,7 +240,7 @@ def _main(argv=None) -> int:
         from builder.manifest import write_build_info
         write_build_info(out, target, {"egg": egg.enabled, "backend": egg.backend,
                                       "compression": egg.compression, "trim": vars(trim)})
-        timing_path = BUILD / "timings" / (target.key + ".json")
+        timing_path = build_dir() / "timings" / (target.key + ".json")
         timing_path.parent.mkdir(parents=True, exist_ok=True)
         timing_path.write_text(json.dumps(timings, indent=2) + "\n", encoding="utf-8")
         if action == "release" and target.os != "linux":

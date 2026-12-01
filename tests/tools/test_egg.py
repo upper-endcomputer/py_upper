@@ -566,7 +566,7 @@ def test_application_files_includes_app_sources_and_build_outputs_only(tmp_path,
         "pkg/native.dll": b"MZ",
     }
     site = make_site(tmp_path, files)
-    monkeypatch.setattr(egg_module, "APP", app)
+    monkeypatch.setattr(egg_module, "app_dir", lambda: app)
     # The build's own source tree still carries mod.py; its compiled file is
     # what ships. application_files only reports what exists in the site tree.
     (root / "pkg").mkdir(parents=True)
@@ -581,7 +581,7 @@ def test_application_files_includes_app_sources_and_build_outputs_only(tmp_path,
 
 def test_application_files_rejects_a_missing_input(tmp_path, monkeypatch):
     """验证待打包的声明输入缺失时直接失败。"""
-    monkeypatch.setattr(egg_module, "APP", tmp_path / "app")
+    monkeypatch.setattr(egg_module, "app_dir", lambda: tmp_path / "app")
     (tmp_path / "app" / "src").mkdir(parents=True)
     (tmp_path / "app" / "src" / "mod.py").write_text("", encoding="utf-8")
     site = tmp_path / "site"

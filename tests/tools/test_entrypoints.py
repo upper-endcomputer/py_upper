@@ -20,7 +20,7 @@ def test_ci_gui_probe(monkeypatch,tmp_path,key):
     from tools import ci_gui_dependencies as mod
     monkeypatch.chdir(tmp_path)
     script=tmp_path/'probe.py';script.write_text('# probe')
-    monkeypatch.setattr(mod,'BUILD',tmp_path)
+    monkeypatch.setattr(mod, "build_dir", lambda: tmp_path)
     monkeypatch.setattr(mod,'write_smoke_script',lambda *a:script)
     monkeypatch.setattr(mod,'runtime_python',lambda t:Path('python'))
     monkeypatch.setattr(mod,'target_runtime_dir',lambda t:tmp_path)
@@ -36,7 +36,7 @@ def test_ci_gui_probe(monkeypatch,tmp_path,key):
 
 def test_ci_release_missing_artifact(monkeypatch,tmp_path):
     from tools import ci_release as mod
-    monkeypatch.setattr(mod,'BUILD',tmp_path)
+    monkeypatch.setattr(mod, "build_dir", lambda: tmp_path)
     monkeypatch.setattr(mod,'__file__',str(tmp_path/'tools/ci_release.py'))
     monkeypatch.setattr(sys,'argv',['probe','linux-arm64'])
     with pytest.raises(AssertionError):mod.main()
@@ -69,7 +69,7 @@ def test_ci_release_hashes_and_smoke(monkeypatch,tmp_path,capsys):
     """模拟解包器和 launcher，核对两格式摘要与 CI 输出，不构建安装包。"""
     import hashlib
     from tools import ci_release as mod
-    monkeypatch.setattr(mod,'BUILD',tmp_path/'build')
+    monkeypatch.setattr(mod, "build_dir", lambda: tmp_path/'build')
     monkeypatch.setattr(mod,'__file__',str(tmp_path/'tools/ci_release.py'))
     monkeypatch.setattr(mod,'app_name',lambda:'Upper')
     monkeypatch.setattr(sys,'argv',['probe','linux-arm64'])

@@ -60,7 +60,7 @@ class AsyncLifecycle:
                 result = close()
                 if inspect.isawaitable(result):
                     await result
-            except Exception as exc:
+            except (Exception, asyncio.CancelledError) as exc:
                 errors.append(exc)
         self._closers.clear()
         self._closed = True

@@ -12,7 +12,7 @@ import zipfile
 from pathlib import Path
 
 from .config import (
-    APP, BUILD, DIST, Target, app_name, cython_merge_mode, entry_module,
+    app_dir, build_dir, DIST, Target, app_name, cython_merge_mode, entry_module,
     entry_source, host_target, optimize_config, runtime_executable, runtime_spec,
     staging_dir, target_extension_suffix, target_runtime_dir,
 )
@@ -35,7 +35,7 @@ from .wheels import WHEEL_MANIFEST, dependency_specs, wheel_dir
 
 def _expected_extension(site: Path, source: Path, suffix: str) -> Path:
     """计算源码在 site-packages 中应有的目标扩展路径。"""
-    rel = source.relative_to(APP / "src").with_suffix("")
+    rel = source.relative_to(app_dir() / "src").with_suffix("")
     return site.joinpath(*rel.parts[:-1], rel.name + suffix)
 
 
@@ -201,7 +201,7 @@ def _application_payload_checks(
                 member = expected.relative_to(site).as_posix()
                 checks.append((member in egg_members, f"{prefix}egg extension {name}"))
                 checks.append((not expected.is_file(), f"{prefix}extension not loose {name}"))
-            checks.append((not (site / source.relative_to(APP / "src")).exists(), f"{prefix}source removed {name}"))
+            checks.append((not (site / source.relative_to(app_dir() / "src")).exists(), f"{prefix}source removed {name}"))
         return checks
 
     for group, grouped in merged_groups(sources, mode).items():
@@ -225,7 +225,7 @@ def _application_payload_checks(
 
     for source in sources:
         name = module_name(source)
-        relative = source.relative_to(APP / "src")
+        relative = source.relative_to(app_dir() / "src")
         expected = _expected_extension(site, source, suffix)
         if source.name == "__init__.py":
             if egg_members is None:
@@ -522,9 +522,9 @@ def run_target_python_smoke(target: Target) -> None:
     if target != host_target():
         print("SKIP target runtime smoke: cross target")
         return
-    stage_root = BUILD / "staging" / target.key
+    stage_root = build_dir() / "staging" / target.key
     site = stage_root / "site-packages"
-    script = write_smoke_script(target, BUILD / "smoke" / target.key / "target.py")
+    script = write_smoke_script(target, build_dir() / "smoke" / target.key / "target.py")
     env = dict(os.environ)
     env["PYTHONPATH"] = str(site)
     env["PYTHONHOME"] = str(target_runtime_dir(target))

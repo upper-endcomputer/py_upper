@@ -356,7 +356,6 @@ def _prepare_repo() -> Path:
 
     main_py = repo / "app" / "src" / "main.py"
     main_py.write_text(
-        "from application import run_application\n"
         "import demo_native\n"
         "import demo_pkg\n\n\n"
         "def main() -> None:\n"
@@ -364,7 +363,7 @@ def _prepare_repo() -> Path:
         '    assert version("demo-pkg") == "1.0.0"\n'
         '    assert demo_pkg.VALUE == "ok"\n'
         "    assert demo_native.value() == 42\n"
-        "    run_application()\n\n\n"
+        '    print("E2E APP OK")\n\n\n'
         'if __name__ == "__main__":\n'
         "    main()\n",
         encoding="utf-8",
@@ -474,7 +473,7 @@ def _assert_relocated_launcher(repo: Path, target, destination: Path) -> None:
                 text=True, encoding="utf-8", timeout=60, **options,
             )
             assert result.returncode == 0, result.stdout + result.stderr
-            assert ("SMOKE PASS launcher" if smoke else "Hello from py_upper") in result.stdout
+            assert ("SMOKE PASS launcher" if smoke else "E2E APP OK") in result.stdout
         assert snapshot() == before, "launching must not modify the installed bundle"
     finally:
         hidden.rename(repo)
@@ -492,7 +491,7 @@ def test_local_build_end_to_end_with_third_party_dependency():
         result = _run_build(repo, "--run", "--target", target.key)
         assert result.returncode == 0, result.stdout + "\n" + result.stderr
         assert "SMOKE PASS launcher" in result.stdout
-        assert "Hello from py_upper" in result.stdout
+        assert "E2E APP OK" in result.stdout
         # The Qt window is gated by the integration run, which builds the real
         # dependency set; this fixture application has no PySide6.
 
@@ -513,7 +512,7 @@ def test_local_build_end_to_end_with_third_party_dependency():
         # runtime, SDK and wheel inputs without re-resolving anything.
         lock = _run_build(repo, "--lock", "--target", target.key)
         assert lock.returncode == 0, lock.stdout + "\n" + lock.stderr
-        assert (repo / "builder.lock.json").exists()
+        assert (repo / "app" / "builder.lock.json").exists()
         locked = _run_build(repo, "--locked", "--target", target.key)
         assert locked.returncode == 0, locked.stdout + "\n" + locked.stderr
         _assert_relocated_launcher(repo, target, temp_root / "deployment")
@@ -533,7 +532,7 @@ def test_local_build_embeds_application_owned_native_libraries():
         _make_app_native_tree(repo, target)
         result = _run_build(repo, "--run", "--target", target.key)
         assert result.returncode == 0, result.stdout + "\n" + result.stderr
-        assert "Hello from py_upper" in result.stdout
+        assert "E2E APP OK" in result.stdout
 
         site = _packaged_root(repo, target) / "site-packages"
         bundled = sorted(path.name for path in (site / "config").iterdir())

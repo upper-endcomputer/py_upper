@@ -50,12 +50,12 @@ def test_clean_preserves_dist_and_rejects_dangerous_roots(tmp_path, monkeypatch)
     cache = tmp_path / 'cache'
     cache.mkdir()
     (cache / 'artifact').write_text('temporary')
-    monkeypatch.setattr(build, 'BUILD', cache)
+    monkeypatch.setattr(build, "build_dir", lambda: cache)
     assert build._clean() == 0
     assert not cache.exists()
     assert sentinel.read_text() == 'delivery'
     for path in (Path('/'), Path('/tmp'), Path('/usr'), repo, repo.parent, Path.home(), dist, dist / 'nested'):
-        monkeypatch.setattr(build, 'BUILD', path)
+        monkeypatch.setattr(build, "build_dir", lambda: path)
         with pytest.raises(RuntimeError, match='Unsafe build root'):
             build._clean()
     alias = tmp_path / 'alias'
@@ -63,7 +63,7 @@ def test_clean_preserves_dist_and_rejects_dangerous_roots(tmp_path, monkeypatch)
         alias.symlink_to(dist, target_is_directory=True)
     except OSError:
         return  # Windows may not grant symlink privileges.
-    monkeypatch.setattr(build, 'BUILD', alias)
+    monkeypatch.setattr(build, "build_dir", lambda: alias)
     with pytest.raises(RuntimeError, match='Unsafe build root'):
         build._clean()
     assert sentinel.read_text() == 'delivery'
@@ -87,7 +87,7 @@ def test_publish_across_filesystems(tmp_path, monkeypatch):
             raise OSError(errno.EXDEV, 'cross-device link')
         return original(src, dst)
     monkeypatch.setattr(package.os, 'replace', replace)
-    monkeypatch.setattr(package, 'BUILD', tmp_path / 'cache')
+    monkeypatch.setattr(package, "build_dir", lambda: tmp_path / 'cache')
     assert package._publish(assembly, source, destination) == destination
     assert (destination / 'version').read_text() == 'new'
     assert not assembly.exists()

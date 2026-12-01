@@ -1,7 +1,7 @@
 # 中文维护说明：应用配置模板；复制到本地配置后修改产品信息与依赖，不直接硬编码个人环境。
 # builder application configuration.
 #
-# This file is the tracked template for the bundled example application. Copy
+# This file is the tracked template for the blank application template. Copy
 # it to app/pyproject.toml and edit the copy: the local file is Git-ignored, so
 # your application name, dependencies and runtime choices stay on your machine
 # while this template keeps tracking the repository.
@@ -25,7 +25,7 @@ description = "py_upper standalone Python application"
 # No project-level version bound: tested versions and dependency constraints
 # are documented separately; omission does not promise arbitrary Python support.
 # Runtime dependencies of your application, as requirement strings, e.g.
-# "PySide6", "pyserial", "bleak", "qasync".
+# "PySide6" for the template window; "qasync" for optional async lifecycle.
 # The template ships none: a fork must not inherit the pins of whoever cloned
 # first. Declare yours in the working copy; builder resolves the matching
 # wheels for every target and installs them into the bundle.
@@ -144,7 +144,7 @@ compression = "deflated"
 [tool.builder.cython]
 include = ["*"]
 exclude = []
-# none: one extension per module (historical layout).
+# none: one extension per module.
 # directory: one bundle per top-level package, for smaller incremental rebuilds.
 # all: one native bundle for all selected leaf modules, for fewer startup loads.
 # Both merged modes keep __init__.py package markers and register modules in

@@ -253,9 +253,9 @@ jobs:
         run: |
           import os, sys
           sys.path.insert(0, 'tools')
-          from builder.config import BUILD
+          from builder.config import build_dir
           with open(os.environ['GITHUB_ENV'], 'a') as output:
-              output.write(f'BUILDER_BUILD_ROOT={BUILD}\n')
+              output.write(f'BUILDER_BUILD_ROOT={build_dir()}\n')
 
       - name: Cache builder build inputs
         uses: actions/cache@main

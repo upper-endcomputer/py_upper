@@ -12,7 +12,7 @@ from builder.config import TARGETS
 
 def test_declaration_change_invalidates_cython(tmp_path, monkeypatch):
     """验证 Cython 声明文件内容改变会使生成缓存失效。"""
-    monkeypatch.setattr(application_build, 'APP', tmp_path)
+    monkeypatch.setattr(application_build, "app_dir", lambda: tmp_path)
     src = tmp_path / 'src/demo.py'
     src.parent.mkdir()
     src.write_text('def f(x): return x + 1\n')
@@ -76,7 +76,7 @@ def test_failed_candidate_never_publishes(tmp_path, monkeypatch, failure):
     monkeypatch.setattr(build, 'run_target_python_smoke', fail if failure == 'runtime' else lambda *a: None)
     monkeypatch.setattr(build, 'run_launcher_smoke', fail if failure == 'launcher' else lambda *a: None)
     monkeypatch.setattr(build, 'sign_release', fail if failure == 'sign' else lambda *a, **k: None)
-    assert build._main(['--release', '--identity', 'Test']) == 1
+    assert build._main(build._parse_args(['--release', '--identity', 'Test'])) == 1
     assert published == []
 
 
@@ -146,3 +146,23 @@ def test_macos_build_info_stays_inside_contents(tmp_path):
     write_build_info(tmp_path, TARGETS['macos-arm64'], {})
     assert (tmp_path / 'Contents/Resources/build-info.json').is_file()
     assert not (tmp_path / 'build-info.json').exists()
+
+
+def test_compiler_input_cache_is_scoped_to_one_build(tmp_path, monkeypatch):
+    """同次编译复用公共输入，下次构建重新散列同路径修改。"""
+    from builder import application_build as build
+    header = tmp_path / 'api.h'
+    header.write_text('first')
+    original = build.sha256
+    reads = []
+    def counted(path):
+        reads.append(path)
+        return original(path)
+    monkeypatch.setattr(build, 'sha256', counted)
+    command = ['missing-compiler', '-I' + str(tmp_path)]
+    cache = {}
+    first = build._command_inputs(command, cache)
+    assert build._command_inputs(command, cache) == first
+    assert reads == [header]
+    header.write_text('second')
+    assert build._command_inputs(command, {}) != first

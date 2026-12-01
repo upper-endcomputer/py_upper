@@ -28,7 +28,7 @@ from dataclasses import dataclass
 from fnmatch import fnmatch
 from pathlib import Path
 
-from .config import APP, Target, host_target, optimize_config, runtime_executable, runtime_provider
+from .config import app_dir, Target, host_target, optimize_config, runtime_executable, runtime_provider
 from .native.deps import dependency_names
 
 WRAPPER_SUFFIXES = {".so", ".pyd"}
@@ -437,7 +437,7 @@ def used_qt_modules(source_root: Path | None = None) -> set[str]:
     """扫描应用源码，收集静态可见的 Qt 模块导入。
 
     Qt modules referenced by the application's own Python sources."""
-    root = source_root or (APP / "src")
+    root = source_root or (app_dir() / "src")
     modules: set[str] = set()
     for path in sorted(root.rglob("*.py")):
         for dotted in _imported_modules(path):
@@ -526,7 +526,7 @@ def configured_modules(target: Target, site: Path) -> set[str] | None:
             raise RuntimeError("[tool.builder.optimize].qt must be 'all', 'imports', or an array of Qt module names")
         requested = used_qt_modules()
         if not requested:
-            print(f"Qt pruning: {APP / 'src'} does not reference a Qt binding, keeping the full Qt payload")
+            print(f"Qt pruning: {app_dir() / 'src'} does not reference a Qt binding, keeping the full Qt payload")
             return None
     elif isinstance(value, list):
         requested = {str(item).strip() for item in value if str(item).strip()}

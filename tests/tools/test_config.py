@@ -59,13 +59,29 @@ def test_target_extension_suffix_matches_cpython_importer_conventions():
     assert target_extension_suffix(TARGETS["macos-x86_64"], "3.13", "cp313") == ".cpython-313-darwin.so"
 
 
-@pytest.mark.parametrize(("value", "mode"), [("all", "all"), ("directory", "directory"), (True, "directory"), (False, "none")])
-def test_cython_merge_mode_preserves_existing_config_values(monkeypatch, value, mode):
+@pytest.mark.parametrize("value", ["all", "directory", "none"])
+def test_cython_merge_mode_accepts_declared_values(monkeypatch, value):
     """验证 Cython 合并模式配置被原样解析。"""
     from builder import config
 
     monkeypatch.setattr(config, "cython_config", lambda: {"merge": value})
-    assert config.cython_merge_mode() == mode
+    assert config.cython_merge_mode() == value
+
+
+@pytest.mark.parametrize("value", [True, False, "dir", "package", "on", "off", "true", "false", "yes", "no", "0", "1", "", 0, 1, None, "ALL"])
+def test_cython_merge_mode_rejects_values_outside_the_contract(monkeypatch, value):
+    """拒绝隐式别名与布尔/数字值，配置只接受三个公开模式。"""
+    from builder import config
+    monkeypatch.setattr(config, "cython_config", lambda: {"merge": value})
+    with pytest.raises(RuntimeError, match="merge must be one of"):
+        config.cython_merge_mode()
+
+
+def test_cython_merge_mode_defaults_to_none(monkeypatch):
+    """未配置合并时保持逐模块编译。"""
+    from builder import config
+    monkeypatch.setattr(config, "cython_config", lambda: {})
+    assert config.cython_merge_mode() == "none"
 
 
 @pytest.mark.parametrize(('version', 'tag'), [('3.8.10', 'cp38'), ('3.9.13', 'cp39'), ('3.13.5', 'cp313')])
@@ -88,24 +104,24 @@ def test_import_library_search_skips_stable_abi_only_directory(tmp_path):
     assert windows_import_library(target) == (target.include_dir, tmp_path / 'install/libs', 'python313')
 
 
-@pytest.mark.parametrize("legacy", ["py_upper", "appbuild"])
-def test_legacy_tool_table_reports_migration_instead_of_missing_python(tmp_path, monkeypatch, legacy):
-    """旧构建表必须直接提示改名；不能退化成 runtime.python 的 X.Y.Z 校验失败。"""
+@pytest.mark.parametrize("content", ["", "tool = 42", "[tool]\nbuilder = true", "[tool.other]\nname = 'unrelated'"])
+def test_builder_requires_its_own_configuration_table(tmp_path, monkeypatch, content):
+    """构建表缺失或类型错误时直接失败，不转为空配置或读取其他工具的表。"""
     import builder.config as config
     path = tmp_path / "pyproject.toml"
-    path.write_text(f"[tool.{legacy}.runtime]\npython = '3.13.5'\n", encoding="utf-8")
-    monkeypatch.setattr(config, "APP_CONFIG", path)
-    with pytest.raises(RuntimeError, match=rf"\[tool\.{legacy}\].*\[tool\.builder\]"):
-        config.load_app_config()
+    path.write_text(content, encoding="utf-8")
+    monkeypatch.setattr(config, "app_config_path", lambda: path)
+    with pytest.raises(RuntimeError, match=r"\[tool\.builder\] must be a table"):
+        config.builder_config()
 
 
-def test_builder_table_wins_over_a_leftover_legacy_table(tmp_path, monkeypatch):
-    """同时存在 [tool.builder] 时按新表读取，不因残留旧表失败。"""
+def test_builder_table_is_independent_of_other_tools(tmp_path, monkeypatch):
+    """配置文件可包含其他工具的表，但构建器只读取自己的表。"""
     import builder.config as config
     path = tmp_path / "pyproject.toml"
     path.write_text(
-        "[tool.builder.runtime]\npython = '3.13.5'\n\n[tool.py_upper.runtime]\npython = '3.7.17'\n",
+        "[tool.builder.runtime]\npython = '3.13.5'\n\n[tool.other.runtime]\npython = '3.7.17'\n",
         encoding="utf-8",
     )
-    monkeypatch.setattr(config, "APP_CONFIG", path)
-    assert config.load_app_config()["tool"]["builder"]["runtime"]["python"] == "3.13.5"
+    monkeypatch.setattr(config, "app_config_path", lambda: path)
+    assert config.builder_config()["runtime"]["python"] == "3.13.5"

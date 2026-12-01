@@ -10,7 +10,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from ..config import BUILD, app_config_label, app_name, native_exclude_patterns, optimize_config
+from ..config import build_dir, app_config_label, app_name, native_exclude_patterns, optimize_config
 from ..fs import copy_file_contents, sha256
 from .deps import (
     Dependency, DependencyResolver, _mac_install_name, _system_dependency,
@@ -249,7 +249,7 @@ def bundle_native_dependencies(root: Path, target, env: dict[str, str] | None = 
                 queue.append(resolved)
             dependencies.append(Dependency(source, dep_name, resolved, False))
 
-    report_dir = BUILD / "native-deps" / target.key
+    report_dir = build_dir() / "native-deps" / target.key
     report_dir.mkdir(parents=True, exist_ok=True)
     report = [
         {

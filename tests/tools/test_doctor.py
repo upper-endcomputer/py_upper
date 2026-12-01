@@ -70,3 +70,16 @@ def test_doctor_reports_an_unresolvable_toolchain_as_missing(monkeypatch, capsys
     out = capsys.readouterr().out
     assert "toolchain: UNAVAILABLE: no compiler for this target" in out
     assert "doctor: FAILED, missing: toolchain" in out
+
+
+def test_doctor_fails_without_development_python(monkeypatch, capsys):
+    """开发解释器不可用必须让诊断返回失败。"""
+    from builder.config import host_target
+    build = _load_build_cli()
+    def unavailable():
+        raise RuntimeError('no development Python')
+    monkeypatch.setattr(build, 'require_local_python', unavailable)
+    monkeypatch.setattr(build.shutil, 'which', lambda name: '/tools/' + name)
+    monkeypatch.setattr(build, 'describe_toolchain', lambda target: {})
+    assert build._doctor(host_target()) == 1
+    assert 'doctor: FAILED, missing: dev-python' in capsys.readouterr().out

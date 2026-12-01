@@ -18,7 +18,7 @@ def locked_inputs(tmp_path, monkeypatch):
     (wheels / 'demo.whl').write_bytes(b'original')
     (runtime / '.builder-runtime.json').write_text('{"tag":"v1"}')
     (sdk / '.builder-sdk.json').write_text('{"tag":"v1"}')
-    monkeypatch.setattr(lock, 'LOCK', tmp_path / 'lock.json')
+    monkeypatch.setattr(lock, "lock_path", lambda: tmp_path / 'lock.json')
     monkeypatch.setattr(lock, 'runtime_spec', lambda t: SimpleNamespace(root=runtime, sdk_root=sdk))
     monkeypatch.setattr(lock, 'python_version', lambda: '3.13.5')
     monkeypatch.setattr(lock, 'runtime_provider', lambda: 'pbs')
@@ -32,11 +32,11 @@ def locked_inputs(tmp_path, monkeypatch):
 
 def test_lock_roundtrip_preserves_other_target(locked_inputs):
     target, _, _, _ = locked_inputs
-    data = json.loads(lock.LOCK.read_text())
+    data = json.loads(lock.lock_path().read_text())
     data['targets']['other'] = {'test': True}
-    lock.LOCK.write_text(json.dumps(data))
+    lock.lock_path().write_text(json.dumps(data))
     lock.write_lock(target)
-    assert 'other' in json.loads(lock.LOCK.read_text())['targets']
+    assert 'other' in json.loads(lock.lock_path().read_text())['targets']
     lock.verify_lock(target)
 
 
@@ -47,8 +47,8 @@ def test_lock_roundtrip_preserves_other_target(locked_inputs):
 ])
 def test_lock_rejects_contract_drift(locked_inputs, field, value, message):
     target, _, _, _ = locked_inputs
-    data = json.loads(lock.LOCK.read_text()); data[field] = value
-    lock.LOCK.write_text(json.dumps(data))
+    data = json.loads(lock.lock_path().read_text()); data[field] = value
+    lock.lock_path().write_text(json.dumps(data))
     with pytest.raises(RuntimeError, match=message):
         lock.verify_lock(target)
 
@@ -104,3 +104,27 @@ def test_linux_offline_selection_and_missing_compiler(monkeypatch, arch, availab
         tc = toolchain.resolve_toolchain(target)
         assert tc.compiler == '/offline/'+('gcc' if arch=='arm64' else 'x86_64-linux-gnu-gcc')
         assert tc.env['CC'] == tc.compiler
+
+
+@pytest.mark.parametrize('digest', ['', None, 'bad'])
+def test_locked_wheel_requires_digest(locked_inputs, digest):
+    """缺失或格式错误的摘要不能使锁校验静默跳过。"""
+    target, _, _, _ = locked_inputs
+    data = json.loads(lock.lock_path().read_text())
+    data['targets'][target.key]['wheels'][0]['sha256'] = digest
+    lock.lock_path().write_text(json.dumps(data))
+    with pytest.raises(RuntimeError, match='checksum'):
+        lock.verify_locked_wheels(target)
+
+
+def test_locked_resolution_ignores_conflicting_manifest(locked_inputs, monkeypatch):
+    """manifest 不能覆盖 lock，即使其摘要与篡改后的 wheel 一致。"""
+    from builder import wheels as resolver
+    from builder.config import BuildContext, use_context
+    target, runtime, _, wheelhouse = locked_inputs
+    (wheelhouse / 'demo.whl').write_bytes(b'tampered')
+    (wheelhouse / 'manifest.json').write_text(json.dumps({'wheels': [{'file': 'demo.whl', 'sha256': fs.sha256(wheelhouse / 'demo.whl')}]}))
+    monkeypatch.setattr(resolver, 'wheel_dir', lambda target: wheelhouse)
+    with use_context(BuildContext(runtime.parent, runtime.parent / 'build', locked=True)):
+        with pytest.raises(RuntimeError, match='checksum'):
+            resolver.resolve_wheels(target)

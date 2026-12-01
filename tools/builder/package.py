@@ -18,7 +18,7 @@ import subprocess
 from pathlib import Path
 
 from .config import (
-    APP, BUILD, DIST, LAUNCHER, Target, app_identifier, app_name, entry_source, host_target,
+    app_dir, build_dir, DIST, LAUNCHER, Target, app_identifier, app_name, entry_source, host_target,
     project_version, publish_dir, runtime_executable, staging_dir, target_runtime_dir,
 )
 from .egg import EGG_DIR, EGG_NAME, egg_loader_source
@@ -70,7 +70,7 @@ def build_launcher(target: Target, egg=None):
     """按目标 SDK 和工具链生成嵌入源码并调用 CMake；返回构建出的 launcher 路径。"""
     sdk = resolve_target_python(target)
     tc = resolve_toolchain(target)
-    b = BUILD / "launcher" / target.key
+    b = build_dir() / "launcher" / target.key
     signature = json.dumps({"toolchain": vars(tc),
                             "sdk": str(sdk.include_dir),
                             "console": os.environ.get("BUILDER_LAUNCHER_CONSOLE", "0")}, sort_keys=True, default=str)
@@ -395,7 +395,7 @@ Move a finished bundle; cross-filesystem publication copies before removing.
             _housekeeping(lambda: _move_published_tree(previous, destination), path=previous)
         raise
     # Delete the previous bundle only after the new one has been published.
-    retire_tree(assembly, trash=BUILD / "retired")
+    retire_tree(assembly, trash=build_dir() / "retired")
     return destination
 
 
@@ -434,7 +434,7 @@ def package(target: Target, launcher: Path, trim=None, *, publish=True) -> Path:
 
     name = app_name()
     assembly = publish_dir(target)
-    retire_tree(assembly, trash=BUILD / "retired")
+    retire_tree(assembly, trash=build_dir() / "retired")
     assembly.mkdir(parents=True)
     if target.os in {"linux", "windows"}:
         out = assembly / name
@@ -452,7 +452,7 @@ def package(target: Target, launcher: Path, trim=None, *, publish=True) -> Path:
             copy_file_contents(stage_egg, out / EGG_DIR / EGG_NAME)
         _report_pruned(out / "site-packages")
         # Resources are optional: a project without app/resources simply ships none.
-        copy_optional_tree(APP / "resources", out / "resources")
+        copy_optional_tree(app_dir() / "resources", out / "resources")
         bundle_native_dependencies(out, target)
         _precompile_linux_stdlib(out, target)
         return _publish(assembly, out, DIST / name) if publish else out
@@ -474,7 +474,7 @@ def package(target: Target, launcher: Path, trim=None, *, publish=True) -> Path:
         copy_file_contents(stage_egg, resources / EGG_DIR / EGG_NAME)
     _report_pruned(resources / "site-packages")
     # Resources are optional: a project without app/resources simply ships none.
-    copy_optional_tree(APP / "resources", resources / "resources")
+    copy_optional_tree(app_dir() / "resources", resources / "resources")
     (contents / "Info.plist").write_text(_mac_info_plist(name), encoding="utf-8")
     bundle_native_dependencies(app, target)
     return _publish(assembly, app, DIST / f"{name}.app") if publish else app

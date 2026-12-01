@@ -1,4 +1,4 @@
-# 中文维护说明：验证示例应用入口；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。
+# 中文维护说明：验证模板入口、名称与资源路径；应用独立于构建工具。
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 from __future__ import annotations
 
@@ -6,13 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from application import run_application
-
-
-def test_application(capsys):
-    """验证默认命令行入口输出项目问候语。"""
-    run_application()
-    assert "py_upper" in capsys.readouterr().out
+def test_application_returns_gui_exit_code(monkeypatch, capsys):
+    """入口透传事件循环退出码，不执行演示业务或输出文案。"""
+    import application
+    monkeypatch.setattr(application, "run_gui", lambda: 7)
+    assert application.main() == 7
+    assert capsys.readouterr().out == ""
 
 
 def test_resource_root_prefers_the_launcher_exported_home(monkeypatch, tmp_path):
@@ -102,8 +101,8 @@ def test_source_name_uses_owned_template_without_local_config(tmp_path, monkeypa
     assert paths.app_name() == "Local App"
 
 
-def test_application_runs_without_base_modules(tmp_path):
-    """Copy only app: source execution must not require tools or repository config."""
+def test_application_imports_without_base_modules(tmp_path):
+    """Copy only app: entry import and configuration must not require tools or Qt."""
     import os
     import shutil
     import subprocess
@@ -114,8 +113,8 @@ def test_application_runs_without_base_modules(tmp_path):
     shutil.copytree(source / "src", copied / "src", ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copyfile(source / "pyproject.toml.example", copied / "pyproject.toml.example")
     result = subprocess.run(
-        [sys.executable, "-c", "import sys; sys.path.insert(0, 'src'); from application import run_application; run_application(); assert not any(n.startswith('builder') for n in sys.modules)"],
-        cwd=copied, env=dict(os.environ, PYTHONPATH=""), capture_output=True, text=True,
+        [sys.executable, "-IS", "-c", "import sys; sys.path.insert(0, 'src'); import application; from utils.paths import app_name; assert callable(application.main); assert app_name(); assert not any(n.startswith(('builder', 'PySide', 'PyQt')) for n in sys.modules)"],
+        cwd=copied, env=dict(os.environ, PYTHONPATH=""), capture_output=True, text=True, timeout=10,
     )
     assert result.returncode == 0, result.stderr
-    assert "py_upper" in result.stdout
+    assert result.stdout == ""

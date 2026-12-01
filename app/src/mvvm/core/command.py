@@ -8,6 +8,20 @@ Command system for MVVM
 from utils.diagnostics import report_exception
 
 from typing import Callable, Any, Optional, Coroutine
+from inspect import signature
+
+
+def _adapt_predicate(callback):
+    """注册时适配无参回调；执行中的 TypeError 必须作为业务异常报告。"""
+    if callback is None:
+        return lambda parameter: True
+    parameters = signature(callback)
+    try:
+        parameters.bind(None)
+    except TypeError:
+        parameters.bind()
+        return lambda parameter: callback()
+    return callback
 
 
 class RelayCommand:
@@ -24,16 +38,13 @@ class RelayCommand:
             can_execute: 判断是否可以执行的方法（可选）
         """
         self._execute = execute
-        self._can_execute = can_execute or (lambda *args, **kwargs: True)
+        self._can_execute = _adapt_predicate(can_execute)
         self._can_execute_changed_listeners = []
     
     def can_execute(self, parameter: Any = None) -> bool:
         """判断命令是否可以执行"""
         try:
-            try:
-                return self._can_execute(parameter)
-            except TypeError:
-                return self._can_execute()
+            return self._can_execute(parameter)
         except Exception as e:
             report_exception("Error checking command execution", e)
             return False
@@ -80,7 +91,7 @@ class AsyncRelayCommand:
         self._task_owner = task_owner
         self._pending_task = None
         self._execute = execute
-        self._can_execute = can_execute or (lambda *args, **kwargs: True)
+        self._can_execute = _adapt_predicate(can_execute)
         self._is_executing = False
         self._can_execute_changed_listeners = []
     
@@ -94,10 +105,7 @@ class AsyncRelayCommand:
         if self._is_executing:
             return False
         try:
-            try:
-                return self._can_execute(parameter)
-            except TypeError:
-                return self._can_execute()
+            return self._can_execute(parameter)
         except Exception as e:
             report_exception("Error checking command execution", e)
             return False

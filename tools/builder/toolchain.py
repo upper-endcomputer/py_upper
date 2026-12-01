@@ -11,7 +11,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-from .config import BUILD, Target
+from .config import build_dir, Target
 from .fs import make_executable, sha256
 from .net import http_json
 
@@ -315,7 +315,7 @@ def ensure_zig(target: Target) -> Toolchain:
     if host_os not in {"Windows", "Darwin", "Linux"}:
         raise RuntimeError(f"Windows targets with Zig require a Windows/macOS/Linux build host, not {host_os}")
     host_key = _zig_host_key(host_os, host_arch)
-    root = BUILD / "host-tools" / "zig" / f"{ZIG_VERSION}-{host_key}"
+    root = build_dir() / "host-tools" / "zig" / f"{ZIG_VERSION}-{host_key}"
     if not (root / ".verified").is_file():
         url, expected = _zig_release(host_os, host_arch)
         archive = root / url.rsplit("/", 1)[-1]

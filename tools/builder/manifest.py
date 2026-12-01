@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from .config import APP, APP_CONFIG, ROOT, RuntimeSpec, Target, python_version
+from .config import app_dir, config_bytes, ROOT, RuntimeSpec, Target, python_version
 
 FORMAT = 4
 FILENAME = "manifest.json"
@@ -117,9 +117,9 @@ def validate_manifest(data: dict[str, Any], target: Target, spec: RuntimeSpec) -
 def write_build_info(root, target, options):
     """向候选包写入构建来源与输入摘要；macOS 写入 Contents/Resources，避免把配置秘密落盘。"""
     digest = hashlib.sha256()
-    for path in sorted((APP / 'src').rglob('*')):
+    for path in sorted((app_dir() / 'src').rglob('*')):
         if path.is_file() and '__pycache__' not in path.parts:
-            digest.update(path.relative_to(APP).as_posix().encode())
+            digest.update(path.relative_to(app_dir()).as_posix().encode())
             digest.update(path.read_bytes())
     git = shutil.which('git')
     result = subprocess.run([git, 'rev-parse', 'HEAD'], cwd=ROOT,
@@ -131,7 +131,7 @@ def write_build_info(root, target, options):
         'build_python': sys.version.split()[0], 'target': target.key,
         'target_python': python_version(),
         'source_sha256': digest.hexdigest(),
-        'config_sha256': hashlib.sha256(APP_CONFIG.read_bytes()).hexdigest(),
+        'config_sha256': hashlib.sha256(config_bytes()).hexdigest(),
         'options': options,
         'reproducibility': 'input provenance; not a byte-identical build guarantee',
     }

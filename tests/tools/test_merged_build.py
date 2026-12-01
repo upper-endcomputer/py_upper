@@ -46,7 +46,7 @@ def _cython_c(directory: Path, name: str, basename: str) -> Path:
 def test_merged_groups_leave_package_markers_out(tmp_path, monkeypatch, mode, expected):
     """验证合并分组只收录叶子模块，保留包初始化标记。"""
     app_root = tmp_path / "app"
-    monkeypatch.setattr(application_build, "APP", app_root)
+    monkeypatch.setattr(application_build, "app_dir", lambda: app_root)
     sources = [
         _source(app_root, "main.py"),
         _source(app_root, "pkg/__init__.py"),
@@ -68,7 +68,7 @@ def test_entry_point_rewrite_is_unique_and_rejects_ambiguous_units(tmp_path, mon
     """验证初始化符号重命名唯一且拒绝包含歧义入口的单元。"""
     app_root = tmp_path / "app"
     source = _source(app_root, "demo.py")
-    monkeypatch.setattr(application_build, "APP", app_root)
+    monkeypatch.setattr(application_build, "app_dir", lambda: app_root)
     text = "PyObject* PyInit_demo(void) { return 0; }\n"
 
     renamed = application_build._renamed_translation_unit(text, "PyInit_builder_demo_abc", source)
@@ -86,8 +86,8 @@ def test_entry_point_rewrite_is_unique_and_rejects_ambiguous_units(tmp_path, mon
 def test_registration_table_names_every_module(tmp_path, monkeypatch):
     """验证每个合并模块有唯一初始化符号并登记到内建模块表。"""
     app_root = tmp_path / "app"
-    monkeypatch.setattr(application_build, "APP", app_root)
-    monkeypatch.setattr(application_build, "BUILD", tmp_path / "build")
+    monkeypatch.setattr(application_build, "app_dir", lambda: app_root)
+    monkeypatch.setattr(application_build, "build_dir", lambda: tmp_path / "build")
     first = _source(app_root, "pkg/shared.py")
     second = _source(app_root, "utils/shared.py")
     generated = {
@@ -151,8 +151,8 @@ def test_merged_compile_links_every_translation_unit_once(tmp_path, monkeypatch)
         commands.append([str(token) for token in cmd])
         Path(cmd[cmd.index("-o") + 1]).write_bytes(b"")
 
-    monkeypatch.setattr(application_build, "APP", app_root)
-    monkeypatch.setattr(application_build, "BUILD", tmp_path / "build")
+    monkeypatch.setattr(application_build, "app_dir", lambda: app_root)
+    monkeypatch.setattr(application_build, "build_dir", lambda: tmp_path / "build")
     monkeypatch.setattr(application_build, "resolve_target_python", lambda value: target_python)
     monkeypatch.setattr(application_build, "resolve_toolchain", lambda value: toolchain)
     monkeypatch.setattr(application_build.subprocess, "run", fake_run)
@@ -188,7 +188,7 @@ def test_merge_mode_cythonizes_only_leaves(tmp_path, monkeypatch, mode, group):
         seen["groups"] = groups
         return []
 
-    monkeypatch.setattr(application_build, "APP", app_root)
+    monkeypatch.setattr(application_build, "app_dir", lambda: app_root)
     monkeypatch.setattr(application_build, "cython_merge_mode", lambda: mode)
     monkeypatch.setattr(application_build, "require_local_python", lambda: Path("/fake/python3"))
     monkeypatch.setattr(application_build, "cythonize_to_c", fake_cython)
@@ -273,8 +273,8 @@ def test_merged_layout_keeps_markers_and_reads_bundles_from_egg(tmp_path, monkey
     bundle.parent.mkdir(parents=True)
     bundle.write_bytes(b"bundle")
 
-    monkeypatch.setattr(application_build, "APP", app_root)
-    monkeypatch.setattr(verify, "APP", app_root)
+    monkeypatch.setattr(application_build, "app_dir", lambda: app_root)
+    monkeypatch.setattr(verify, "app_dir", lambda: app_root)
     monkeypatch.setattr(verify, "cython_merge_mode", lambda: mode)
     monkeypatch.setattr(verify, "runtime_spec", lambda target: SimpleNamespace(major_minor="3.13", abi_tag="cp313"))
     monkeypatch.setattr(verify, "target_extension_suffix", lambda target, major, abi: ".cp313-darwin.so")

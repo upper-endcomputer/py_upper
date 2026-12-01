@@ -73,18 +73,3 @@ class ObservableProperty(Generic[T]):
         """
         self._listeners.append(callback)
         return lambda: self._listeners.remove(callback) if callback in self._listeners else None
-    
-    def __get__(self, obj: Any, objtype: Optional[type] = None) -> Optional[T]:
-        """类级访问返回描述符本身，实例访问返回描述符保存的当前值。
-
-        Descriptor get"""
-        if obj is None:
-            return self
-        return self._value
-    
-    def __set__(self, obj: Any, value: Optional[T]) -> None:
-        """把赋值交给 set_value，复用相等判断与变化通知。
-
-        Descriptor set"""
-        self.set_value(value)
-

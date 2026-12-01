@@ -5,16 +5,18 @@ from __future__ import annotations
 from .diagnostics import redact
 
 import json
+import hashlib
 import os
 import re
 import shutil
 import subprocess
+import tempfile
 import zipfile
 from pathlib import Path, PureWindowsPath
 
-from .fs import sha256
+from .fs import sha256, copy_tree_contents
 
-from .config import APP, BUILD, LOCK, ROOT, Target, app_config_label, dependency_config, host_target, load_app_config, optimize_config, pip_cache_dir, pip_transfer_args, python_version, require_local_python, runtime_executable, wheel_dir
+from .config import app_dir, build_dir, current_context, ROOT, Target, dependency_config, host_target, load_app_config, optimize_config, pip_cache_dir, pip_transfer_args, python_version, require_local_python, runtime_executable, wheel_dir
 
 WHEEL_MANIFEST = "manifest.json"
 MANIFEST_FORMAT = 4
@@ -348,37 +350,9 @@ def _write_manifest(
 def resolve_wheels(target: Target) -> Path:
     """锁定模式核验现有 wheel 集合与摘要；非锁定模式重新解析目标二进制依赖。"""
     out = wheel_dir(target)
-    manifest = _manifest_path(target)
-    locked = os.environ.get("BUILDER_LOCKED") == "1"
-    if locked:
-        records = {}
-        if manifest.exists():
-            data = json.loads(manifest.read_text(encoding="utf-8"))
-            if data.get("format") != MANIFEST_FORMAT or data.get("python") != python_version() or data.get("target") != target.key:
-                raise RuntimeError("Locked wheel manifest does not match configured target")
-            if data.get("requirements", []) != dependency_specs():
-                raise RuntimeError(
-                    redact(f"Locked wheel requirements do not match {app_config_label()}")
-                )
-            records = {str(item["file"]): item for item in data.get("wheels", []) if isinstance(item, dict) and item.get("file")}
-        elif LOCK.exists():
-            lock = json.loads(LOCK.read_text(encoding="utf-8"))
-            target_data = lock.get("targets", {}).get(target.key, {}) if isinstance(lock, dict) else {}
-            if isinstance(target_data, dict):
-                if target_data.get("requirements", []) != dependency_specs():
-                    raise RuntimeError(
-                        redact(f"Locked wheel requirements do not match {app_config_label()}")
-                    )
-                records = {str(item["file"]): item for item in target_data.get("wheels", []) if isinstance(item, dict) and item.get("file")}
-        if not records and dependency_specs():
-            raise RuntimeError(f"Locked build has no recorded wheels for {target.key}: {LOCK}")
-        actual = {path.name: path for path in _wheel_files(out)}
-        if set(actual) != set(records):
-            raise RuntimeError(f"Locked wheel set mismatch: expected {sorted(records)}, found {sorted(actual)}")
-        for name, record in records.items():
-            expected = str(record.get("sha256") or "").lower()
-            if expected and sha256(actual[name]).lower() != expected:
-                raise RuntimeError(f"Wheel checksum mismatch: {name}")
+    if current_context().locked:
+        from .input_lock import verify_locked_wheels
+        verify_locked_wheels(target)
         return out
 
     if out.exists():
@@ -386,7 +360,7 @@ def resolve_wheels(target: Target) -> Path:
     out.mkdir(parents=True)
     specs = dependency_specs()
     if not specs:
-        _write_manifest(target, [], BUILD / "staging" / target.key / "site-packages")
+        _write_manifest(target, [], build_dir() / "staging" / target.key / "site-packages")
         return out
 
     python, tag_args = resolution_python(target)
@@ -398,13 +372,13 @@ def resolve_wheels(target: Target) -> Path:
         "--cache-dir", str(pip_cache_dir()),
         "--dest", str(out),
     ] + pip_transfer_args() + tag_args + specs
-    _run(cmd, cwd=APP)
+    _run(cmd, cwd=app_dir())
     wheels = _wheel_files(out)
     if not wheels:
         raise RuntimeError(f"No compatible binary wheel resolved for {target.key} / Python {python_version()}")
     for wheel in wheels:
         _wheel_records(wheel)
-    stage_site = BUILD / "staging" / target.key / "site-packages"
+    stage_site = build_dir() / "staging" / target.key / "site-packages"
     _write_manifest(target, wheels, stage_site)
     return out
 
@@ -466,13 +440,40 @@ def optimize_site(site: Path, target: Target | None = None, trim=None) -> dict[s
     return {"removed_files": removed_files, "removed_dirs": removed_dirs}
 
 
+def _installed_wheels(target: Target, wheels: list[Path]) -> Path:
+    """按 wheel 内容复用未裁剪安装树；完整解包后发布，应用源码和裁剪不进入缓存。"""
+    digest = hashlib.sha256(Path(__file__).read_bytes())
+    for wheel in wheels:
+        digest.update(wheel.name.encode())
+        digest.update(sha256(wheel).encode())
+    key = digest.hexdigest()
+    parent = build_dir() / "cache" / "wheel-install" / target.key
+    parent.mkdir(parents=True, exist_ok=True)
+    cached = parent / "current"
+    marker = cached / "input.sha256"
+    if marker.is_file() and marker.read_text(encoding="utf-8") == key:
+        print("Wheel installation: reusing untrimmed cache")
+        return cached / "payload"
+    with tempfile.TemporaryDirectory(prefix="install-", dir=parent) as temporary:
+        candidate = Path(temporary) / "candidate"
+        payload = candidate / "payload"
+        site = payload / "site-packages"
+        site.mkdir(parents=True)
+        for wheel in wheels:
+            _extract_wheel(wheel, site, payload)
+        (candidate / "input.sha256").write_text(key, encoding="utf-8")
+        if cached.exists():
+            shutil.rmtree(cached)
+        candidate.replace(cached)
+    return cached / "payload"
+
+
 def install_wheels(target: Target, staging: Path, trim=None) -> Path:
     """安装目标 wheel 并在裁剪前记录导入名，最后写入完整输入清单。"""
     out = resolve_wheels(target)
     site = staging / "site-packages"
     site.mkdir(parents=True, exist_ok=True)
-    for wheel in _wheel_files(out):
-        _extract_wheel(wheel, site, staging)
+    copy_tree_contents(_installed_wheels(target, _wheel_files(out)), staging, replace=False)
     # Record the distributions' import names before any trim runs: the release
     # preset removes ``*.dist-info``/``*.egg-info``, and once the metadata is
     # gone the manifest has nothing left to derive the smoke-test imports from.

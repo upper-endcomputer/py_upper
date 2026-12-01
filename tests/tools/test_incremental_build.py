@@ -47,8 +47,8 @@ def _stub_cython(monkeypatch, app_root: Path, build: Path) -> list[list[str]]:
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text("/* generated */\n", encoding="utf-8")
 
-    monkeypatch.setattr(application_build, "APP", app_root)
-    monkeypatch.setattr(application_build, "BUILD", build)
+    monkeypatch.setattr(application_build, "app_dir", lambda: app_root)
+    monkeypatch.setattr(application_build, "build_dir", lambda: build)
     monkeypatch.setattr(application_build, "_cython_env", lambda host: {})
     monkeypatch.setattr(application_build, "_cython_version", lambda host, env: "3.1.2")
     monkeypatch.setattr(application_build.subprocess, "run", fake_run)
@@ -139,8 +139,8 @@ def _unix_fixture(tmp_path, monkeypatch):
         commands.append(cmd)
         Path(cmd[cmd.index("-o") + 1]).write_bytes(b"")
 
-    monkeypatch.setattr(application_build, "APP", app_root)
-    monkeypatch.setattr(application_build, "BUILD", tmp_path / "build")
+    monkeypatch.setattr(application_build, "app_dir", lambda: app_root)
+    monkeypatch.setattr(application_build, "build_dir", lambda: tmp_path / "build")
     monkeypatch.setattr(application_build, "resolve_target_python", lambda value: target_python)
     monkeypatch.setattr(application_build, "resolve_toolchain", lambda value: toolchain)
     monkeypatch.setattr(application_build.subprocess, "run", fake_run)

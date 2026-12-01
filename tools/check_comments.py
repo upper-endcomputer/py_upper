@@ -13,9 +13,13 @@ def main():
     root = Path(__file__).resolve().parents[1]
     files = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=root).decode().split('\0')
     index = (root / 'docs/FILE_MAINTENANCE_INDEX.md').read_text(encoding='utf-8')
+    # Git 索引仍包含工作区已删除的文件；重命名审查只检查当前实际项目文件。
+    deleted = set(subprocess.check_output(['git', 'ls-files', '--deleted', '-z'], cwd=root).decode().split('\0'))
     errors = []
     count = 0
     for name in filter(None, files):
+        if name in deleted:
+            continue
         count += 1
         path = root / name
         if f'](../{name})' not in index:

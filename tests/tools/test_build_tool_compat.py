@@ -97,10 +97,10 @@ def test_every_source_module_defers_its_annotations():
     """
     builtin_generics = {"dict", "frozenset", "list", "set", "tuple", "type"}
     root = Path(__file__).resolve().parents[2]
-    from builder.config import APP
+    from builder.config import app_dir
 
     offenders: list[str] = []
-    for package in (APP / "src", root / "tests", Path(__file__).parent, root / "tools"):
+    for package in (app_dir() / "src", root / "tests", Path(__file__).parent, root / "tools"):
         for path in sorted(package.rglob("*.py")):
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
             if _defers_annotations(tree):
@@ -206,10 +206,10 @@ def test_tracked_pyproject_template_is_complete():
     import re
 
     from builder.compat import tomllib
-    from builder.config import APP_CONFIG_EXAMPLE
+    from builder.config import app_template_path
 
-    assert APP_CONFIG_EXAMPLE.is_file()
-    data = tomllib.loads(APP_CONFIG_EXAMPLE.read_text(encoding="utf-8"))
+    assert app_template_path().is_file()
+    data = tomllib.loads(app_template_path().read_text(encoding="utf-8"))
     assert data["project"]["name"] and data["project"]["version"]
     # The template pins no dependencies: a fork must not inherit the pins of
     # whoever cloned first. The integration job materializes its own working
@@ -237,9 +237,9 @@ def test_template_drops_the_pyside_arm64_orphan():
     Python 3.8 compatibility job builds against PySide2.
     """
     from builder.compat import tomllib
-    from builder.config import APP_CONFIG_EXAMPLE
+    from builder.config import app_template_path
 
-    data = tomllib.loads(APP_CONFIG_EXAMPLE.read_text(encoding="utf-8"))
+    data = tomllib.loads(app_template_path().read_text(encoding="utf-8"))
     exclude = data["tool"]["builder"]["native"]["exclude"]
     assert "PySide6/vccorlib140.dll" in exclude
     assert "shiboken6/vccorlib140.dll" in exclude
@@ -263,9 +263,9 @@ def test_template_drops_the_32_bit_ucrt_orphan():
     compatibility job builds against PySide2.
     """
     from builder.compat import tomllib
-    from builder.config import APP_CONFIG_EXAMPLE
+    from builder.config import app_template_path
 
-    data = tomllib.loads(APP_CONFIG_EXAMPLE.read_text(encoding="utf-8"))
+    data = tomllib.loads(app_template_path().read_text(encoding="utf-8"))
     exclude = data["tool"]["builder"]["native"]["exclude"]
     assert "PySide6/ucrtbase.dll" in exclude
     assert "shiboken6/ucrtbase.dll" in exclude
@@ -347,8 +347,8 @@ def test_missing_local_configuration_points_at_the_template(tmp_path, monkeypatc
     """验证缺少本机配置时提示可复制的模板位置。"""
     from builder import config
 
-    monkeypatch.setattr(config, "APP_CONFIG", tmp_path / "pyproject.toml")
-    monkeypatch.setattr(config, "APP_CONFIG_EXAMPLE", tmp_path / "pyproject.toml.example")
+    monkeypatch.setattr(config, "app_config_path", lambda: tmp_path / "pyproject.toml")
+    monkeypatch.setattr(config, "app_template_path", lambda: tmp_path / "pyproject.toml.example")
     try:
         config.load_app_config()
     except RuntimeError as exc:
@@ -372,8 +372,8 @@ def test_missing_local_configuration_survives_a_foreign_drive(tmp_path, monkeypa
         """模拟无法计算跨盘相对路径的 Path 行为。"""
         raise ValueError("path is on mount 'C:', start on mount 'D:'")
 
-    monkeypatch.setattr(config, "APP_CONFIG", tmp_path / "pyproject.toml")
-    monkeypatch.setattr(config, "APP_CONFIG_EXAMPLE", tmp_path / "pyproject.toml.example")
+    monkeypatch.setattr(config, "app_config_path", lambda: tmp_path / "pyproject.toml")
+    monkeypatch.setattr(config, "app_template_path", lambda: tmp_path / "pyproject.toml.example")
     monkeypatch.setattr(config.os.path, "relpath", cross_drive)
     with pytest.raises(RuntimeError) as excinfo:
         config.load_app_config()
@@ -412,8 +412,8 @@ def test_application_directory_can_live_outside_the_framework(tmp_path):
     app = _write_probe_app(tmp_path)
     code = (
         "import sys; sys.path.insert(0, 'tools'); "
-        "from builder.config import APP, APP_CONFIG, app_name, entry_module; "
-        "print(APP); print(APP_CONFIG); print(app_name()); print(entry_module())"
+        "from builder.config import app_dir, app_config_path, app_name, entry_module; "
+        "print(app_dir()); print(app_config_path()); print(app_name()); print(entry_module())"
     )
     env = os.environ.copy()
     env["BUILDER_APP_DIR"] = str(app)
@@ -431,38 +431,30 @@ def test_application_directory_can_live_outside_the_framework(tmp_path):
     assert lines[2:] == ["Probe", "main"]
 
 
-def test_app_directory_option_is_applied_before_config_import(tmp_path):
-    """验证应用目录参数在首次读取配置之前生效。"""
-    from builder import appdir
-
+def test_application_context_does_not_mutate_environment(tmp_path, monkeypatch):
+    """上下文在导入后仍可选择应用，不修改进程环境。"""
+    from builder.config import BuildContext, use_context, app_dir, app_name
     app = _write_probe_app(tmp_path)
-    env_name = appdir.APP_DIR_ENV
-    old = os.environ.pop(env_name, None)
-    try:
-        assert appdir.select_from_argv(["--app", str(app)]) == str(app)
-        assert os.environ[env_name] == str(app.resolve())
-        assert appdir.select_from_argv([f"--app={app}"]) == str(app)
-        with pytest.raises(SystemExit):
-            appdir.select_from_argv(["--app"])
-        with pytest.raises(SystemExit):
-            appdir.select_from_argv(["--app", "--doctor"])
-    finally:
-        os.environ.pop(env_name, None)
-        if old is not None:
-            os.environ[env_name] = old
+    monkeypatch.delenv('BUILDER_APP_DIR', raising=False)
+    before = app_dir()
+    with use_context(BuildContext.create(app)):
+        assert app_dir() == app.resolve()
+        assert app_name()
+        assert 'BUILDER_APP_DIR' not in os.environ
+    assert app_dir() == before
 
 
-def test_root_application_is_discovered_without_an_app_child(tmp_path, monkeypatch):
-    """验证可直接识别根目录应用布局，无需固定 app 子目录。
-
-    Copying tools/ into an app repository should not require an app/ folder."""
+def test_default_application_does_not_probe_root_configuration(tmp_path, monkeypatch):
+    """默认应用固定为 app；其他位置必须显式选择，根配置不影响目录选择。"""
     from builder import config
 
     (tmp_path / "pyproject.toml").write_text(
         "[tool.builder]\nentry = \"main.py\"\n", encoding="utf-8"
     )
     monkeypatch.setattr(config, "ROOT", tmp_path)
-    assert config._default_app_dir() == tmp_path
+    monkeypatch.delenv("BUILDER_APP_DIR", raising=False)
+    assert config.BuildContext.create().app == tmp_path / "app"
+    assert config.BuildContext.create(tmp_path).app == tmp_path
 
 
 def test_build_cli_documents_the_app_directory_option():
@@ -560,10 +552,10 @@ def test_windows_extensions_are_named_for_the_target_not_the_build_host(tmp_path
     import setuptools
     from setuptools.dist import Distribution
 
-    from builder.config import APP
+    from builder.config import app_dir
     from builder.application_build import module_name, windows_setup_script
 
-    source = APP / "src" / "utils" / "paths.py"
+    source = app_dir() / "src" / "utils" / "paths.py"
     module = module_name(source)
     script = windows_setup_script(
         include=tmp_path / "include",
@@ -600,9 +592,9 @@ def test_source_selection_is_layout_agnostic(tmp_path, monkeypatch):
         path = tmp_path / "src" / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("", encoding="utf-8")
-    monkeypatch.setattr(application_build, "APP", tmp_path)
+    monkeypatch.setattr(application_build, "app_dir", lambda: tmp_path)
     monkeypatch.setattr(application_build, "cython_config", lambda: {"include": ["*"], "exclude": []})
-    APP = tmp_path
+    local_app = tmp_path
     sources = selected_sources()
     modules = {module_name(path) for path in sources}
     assert "main" in modules
@@ -611,7 +603,7 @@ def test_source_selection_is_layout_agnostic(tmp_path, monkeypatch):
 
     # Package markers are compiled too. Their import name is the package name,
     # while setuptools still needs the __init__ extension path and entry point.
-    package_init = APP / "src" / "mvvm" / "__init__.py"
+    package_init = local_app / "src" / "mvvm" / "__init__.py"
     assert package_init in sources
     assert module_name(package_init) == "mvvm"
     assert extension_name(package_init) == "mvvm.__init__"
@@ -621,7 +613,7 @@ def test_cython_cache_is_keyed_by_development_python(monkeypatch, tmp_path):
     """验证 Cython 工具缓存按构建解释器版本隔离。"""
     from builder import application_build
 
-    monkeypatch.setattr(application_build, "BUILD", tmp_path / "build")
+    monkeypatch.setattr(application_build, "build_dir", lambda: tmp_path / "build")
     calls = []
 
     class Result:
@@ -1016,7 +1008,7 @@ def test_launcher_build_passes_the_configured_app_name(tmp_path, monkeypatch):
     from builder import package
     from builder.config import TARGETS, app_name
 
-    monkeypatch.setattr(package, "BUILD", tmp_path)
+    monkeypatch.setattr(package, "build_dir", lambda: tmp_path)
     monkeypatch.setattr(package, "resolve_target_python", lambda target: SimpleNamespace(include_dir=tmp_path / "include"))
     monkeypatch.setattr(package, "resolve_toolchain", lambda target: SimpleNamespace(env={}, deployment_target=None))
     calls = []
@@ -1062,7 +1054,7 @@ def test_zig_launcher_configure_names_every_windows_architecture(tmp_path, monke
             assert CMAKE_WINDOWS_PROCESSOR[target.arch]
     assert CMAKE_WINDOWS_PROCESSOR["x86"] == "x86"
 
-    monkeypatch.setattr(package, "BUILD", tmp_path)
+    monkeypatch.setattr(package, "build_dir", lambda: tmp_path)
     monkeypatch.setattr(package, "resolve_target_python", lambda target: SimpleNamespace(include_dir=tmp_path / "include"))
     monkeypatch.setattr(package, "resolve_toolchain", lambda target: SimpleNamespace(
         env={}, deployment_target=None, compiler=str(tmp_path / "zig"),
@@ -1104,7 +1096,7 @@ def test_launcher_configure_spells_every_path_for_cmake(tmp_path, monkeypatch):
     from builder import package
     from builder.config import TARGETS
 
-    monkeypatch.setattr(package, "BUILD", tmp_path)
+    monkeypatch.setattr(package, "build_dir", lambda: tmp_path)
     monkeypatch.setattr(package, "resolve_target_python", lambda target: SimpleNamespace(include_dir=tmp_path / "include"))
     monkeypatch.setattr(package, "resolve_toolchain", lambda target: SimpleNamespace(
         env={}, compiler=str(tmp_path / "zig"), compiler_args=("cc", "-target", "x86_64-windows-gnu"),
@@ -1247,7 +1239,7 @@ def test_macos_ad_hoc_signing_seals_the_bundle_last(tmp_path, monkeypatch):
 
     macho = lambda path: BinaryInfo(path, "Mach-O", "arm64")
     signed: list[Path] = []
-    monkeypatch.setattr(bundle, "BUILD", tmp_path / "build")
+    monkeypatch.setattr(bundle, "build_dir", lambda: tmp_path / "build")
     monkeypatch.setattr(bundle, "app_name", lambda: "MyApp")
     monkeypatch.setattr(bundle, "_native_files", lambda path, value: [library])
     monkeypatch.setattr(bundle, "dependency_names", lambda path, env: [])
@@ -1364,7 +1356,7 @@ def test_macos_bundle_thins_universal_images_before_rewriting_install_names(tmp_
 
     arches = {library.resolve(): "universal", dependency.resolve(): "arm64"}
     monkeypatch.setattr(bundle, "inspect", lambda path: BinaryInfo(path, "Mach-O", arches[Path(path).resolve()]))
-    monkeypatch.setattr(bundle, "BUILD", tmp_path / "build")
+    monkeypatch.setattr(bundle, "build_dir", lambda: tmp_path / "build")
     monkeypatch.setattr(bundle, "app_name", lambda: "MyApp")
     monkeypatch.setattr(bundle, "_native_files", lambda path, value: [library, dependency])
     monkeypatch.setattr(bundle, "_mac_aliases", lambda roots: {})
@@ -1725,7 +1717,7 @@ def test_target_python_smoke_does_not_write_bytecode_into_staging(tmp_path, monk
 
     target = TARGETS["macos-arm64"]
     captured: dict[str, str] = {}
-    monkeypatch.setattr(smoke, "BUILD", tmp_path / "build")
+    monkeypatch.setattr(smoke, "build_dir", lambda: tmp_path / "build")
     monkeypatch.setattr(smoke, "host_target", lambda: target)
     monkeypatch.setattr(smoke, "runtime_python", lambda value: tmp_path / "python3.10")
     monkeypatch.setattr(smoke, "target_runtime_dir", lambda value: tmp_path / "runtime")
@@ -1856,8 +1848,8 @@ def test_zig_compiled_windows_extensions_name_the_64_bit_abi(tmp_path, monkeypat
         artifact.parent.mkdir(parents=True, exist_ok=True)
         artifact.write_bytes(b"")
 
-    monkeypatch.setattr(application_build, "APP", app_root)
-    monkeypatch.setattr(application_build, "BUILD", tmp_path / "build")
+    monkeypatch.setattr(application_build, "app_dir", lambda: app_root)
+    monkeypatch.setattr(application_build, "build_dir", lambda: tmp_path / "build")
     monkeypatch.setattr(application_build, "require_local_python", lambda: Path("/fake/python3"))
     monkeypatch.setattr(application_build, "cython_merge_mode", lambda: "none")
     monkeypatch.setattr(application_build, "cythonize_to_c", lambda sources, host: {source: generated})
@@ -2093,8 +2085,8 @@ def test_macos_extensions_link_as_bundles_with_deferred_symbols(tmp_path, monkey
     generated.write_text("/* generated */\n", encoding="utf-8")
 
     commands: list[list[str]] = []
-    monkeypatch.setattr(application_build, "APP", app_root)
-    monkeypatch.setattr(application_build, "BUILD", tmp_path / "build")
+    monkeypatch.setattr(application_build, "app_dir", lambda: app_root)
+    monkeypatch.setattr(application_build, "build_dir", lambda: tmp_path / "build")
     monkeypatch.setattr(application_build, "resolve_target_python", lambda value: target_python)
     monkeypatch.setattr(application_build, "resolve_toolchain", lambda value: toolchain)
     monkeypatch.setattr(application_build.subprocess, "run", lambda cmd, **kwargs: commands.append(cmd))
@@ -2171,7 +2163,7 @@ def test_lock_preserves_existing_target_entries(tmp_path, monkeypatch):
     from builder.config import TARGETS
 
     lock_path = tmp_path / "builder.lock.json"
-    monkeypatch.setattr(lock, "LOCK", lock_path)
+    monkeypatch.setattr(lock, "lock_path", lambda: lock_path)
     monkeypatch.setattr(lock, "runtime_provider", lambda: "local")
     monkeypatch.setattr(lock, "python_version", lambda: "3.13.5")
     monkeypatch.setattr(lock, "dependency_specs", lambda: [])
@@ -2180,6 +2172,7 @@ def test_lock_preserves_existing_target_entries(tmp_path, monkeypatch):
     monkeypatch.setattr(lock, "read_manifest", lambda root: {"format": 4})
     monkeypatch.setattr(lock, "manifest_hash", lambda data: "hash")
     monkeypatch.setattr(lock, "_wheel_records", lambda target: [])
+    monkeypatch.setattr(lock, "load_app_config", lambda: {"project": {"name": "builder"}})
     first = {"format": 5, "project": "builder", "python": "3.13.5", "runtime_provider": "local", "targets": {"linux-x86_64": {"sentinel": True}}}
     lock_path.write_text(json.dumps(first), encoding="utf-8")
     lock.write_lock(TARGETS["linux-arm64"])
@@ -2452,9 +2445,9 @@ def test_package_assembles_outside_the_published_path(tmp_path, monkeypatch):
     assembly = root / "build" / "publish" / f"macos-arm64.{os.getpid()}"
     target = TARGETS["macos-arm64"]
 
-    monkeypatch.setattr(pkg, "BUILD", root / "build")
+    monkeypatch.setattr(pkg, "build_dir", lambda: root / "build")
     monkeypatch.setattr(pkg, "DIST", root / "dist")
-    monkeypatch.setattr(pkg, "APP", tmp_path / "app")
+    monkeypatch.setattr(pkg, "app_dir", lambda: tmp_path / "app")
     monkeypatch.setattr(pkg, "staging_dir", lambda _: stage)
     monkeypatch.setattr(pkg, "target_runtime_dir", lambda _: runtime)
     monkeypatch.setattr(pkg, "publish_dir", lambda _: assembly)
@@ -2555,7 +2548,7 @@ def test_zig_cross_compiles_windows_x86_from_a_verified_toolchain(tmp_path, monk
     from builder import toolchain
     from builder.config import TARGETS
 
-    monkeypatch.setattr(toolchain, "BUILD", tmp_path)
+    monkeypatch.setattr(toolchain, "build_dir", lambda: tmp_path)
     host_key = toolchain._zig_host_key(platform_module.system(), toolchain._host_arch())
     root = tmp_path / "host-tools" / "zig" / f"{toolchain.ZIG_VERSION}-{host_key}"
     zig = root / "archive" / f"zig-{host_key}" / toolchain._zig_exe_name()
@@ -2594,7 +2587,7 @@ def test_zig_windows_frontend_carries_the_cpython_header_corrections(tmp_path, m
     from builder import toolchain
     from builder.config import TARGETS
 
-    monkeypatch.setattr(toolchain, "BUILD", tmp_path)
+    monkeypatch.setattr(toolchain, "build_dir", lambda: tmp_path)
     host_key = toolchain._zig_host_key(platform_module.system(), toolchain._host_arch())
     root = tmp_path / "host-tools" / "zig" / f"{toolchain.ZIG_VERSION}-{host_key}"
     zig = root / "archive" / f"zig-{host_key}" / toolchain._zig_exe_name()

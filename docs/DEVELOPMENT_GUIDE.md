@@ -23,9 +23,9 @@ python app/src/main.py
 python tools/build.py --doctor
 ```
 
-串口、BLE 和异步业务按需声明 pyserial、bleak、qasync。源码模式应用名读取本机配置，缺失时回退模板；构建仍要求本机配置。
+模板是一个空白主窗口；需要异步生命周期时按需声明 qasync。源码模式应用名读取本机配置，缺失时回退模板；构建仍要求本机配置。
 同一工作区构建受锁保护；多工作区默认共享构建根，也会互斥。并行工作请分别指定 `BUILDER_BUILD_ROOT`。
-旧仓库 build 目录不自动清理；clean 只清当前构建根并保留 dist。不要删运行中的缓存或手改生成的 C 文件。
+clean 只清当前构建根并保留 dist。不要删运行中的缓存或手改生成的 C 文件。
 
 ## 排错
 
@@ -46,9 +46,10 @@ python tools/build.py --doctor
 
 ## 测量
 
-[启动探针](benchmarks/startup.py) 使用现有 dist/Upper 产物与当前 app/src，分别记录打包进程总时长和源码 readiness 阶段；要求该产物实际存在。输出目录必须放仓库外，library-dir 指向本机匹配架构的运行库目录：
+[启动探针](benchmarks/startup.py) 使用当前配置对应的 dist 产物与应用源码，分别记录打包进程总时长和源码 readiness 阶段；要求该产物实际存在。输出目录必须放仓库外。默认从产物 build-info.json 解析目标 Python，支持 macOS .app、Windows 和 Linux 布局；仅运行宿主目标。可用 --bundle/--app 指定产物及源码，--executable 指定重命名的 launcher；--library-dir 仅在需要额外系统库时提供：
 
 ```bash
+python docs/benchmarks/startup.py --output /tmp/py-upper-startup --runs 6
 python docs/benchmarks/startup.py --help
 python tools/desktop_probe.py --help
 ```

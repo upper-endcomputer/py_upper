@@ -30,8 +30,8 @@ def test_release_replaces_only_target_artifacts(tmp_path, monkeypatch):
     (previous / 'old.deb').write_text('old')
     unrelated = dist / 'other.tar.gz'
     unrelated.write_text('preserve')
-    monkeypatch.setattr(release, 'BUILD', tmp_path / 'build')
-    monkeypatch.setattr(package, 'BUILD', tmp_path / 'build')
+    monkeypatch.setattr(release, "build_dir", lambda: tmp_path / 'build')
+    monkeypatch.setattr(package, "build_dir", lambda: tmp_path / 'build')
     monkeypatch.setattr(release, 'DIST', dist)
     monkeypatch.setattr(release, 'app_name', lambda: 'Upper')
     monkeypatch.setattr(shutil, 'which', lambda name: '/bin/' + name)
@@ -148,7 +148,7 @@ def test_linux_release_reuses_verified_build_pipeline(tmp_path, monkeypatch, act
     calls = []
     candidate = tmp_path / 'candidate' / 'Upper'
     candidate.mkdir(parents=True)
-    monkeypatch.setattr(build, 'BUILD', tmp_path / 'build')
+    monkeypatch.setattr(build, "build_dir", lambda: tmp_path / 'build')
     monkeypatch.setattr(build, 'DIST', tmp_path / 'dist')
     for name in ('ensure_sdk', 'ensure_runtime', 'build_python_package',
                  'run_target_python_smoke', 'run_launcher_smoke'):
@@ -173,7 +173,7 @@ def test_linux_release_reuses_verified_build_pipeline(tmp_path, monkeypatch, act
     monkeypatch.setattr(manifest, 'write_build_info', lambda *a: None)
     monkeypatch.setattr(release, 'build_linux_installers', installers)
     monkeypatch.setattr(build, '_publish', lambda *a: calls.append('publish') or candidate)
-    assert build._main([action, '--target', 'linux-arm64']) == int(invalid)
+    assert build._main(build._parse_args([action, '--target', 'linux-arm64'])) == int(invalid)
     expected = ['ensure_sdk', 'ensure_runtime', 'build_python_package', 'launcher', 'package', 'verify']
     if not invalid:
         expected += ['run_target_python_smoke', 'run_launcher_smoke']

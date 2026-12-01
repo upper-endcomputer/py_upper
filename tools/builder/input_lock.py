@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from .fs import sha256
 
-from .config import LOCK, Target, app_config_label, load_app_config, python_version, runtime_provider, runtime_spec, wheel_dir
+from .config import lock_path, Target, app_config_label, load_app_config, python_version, runtime_provider, runtime_spec, wheel_dir
 from .manifest import manifest_hash, read_manifest
 from .wheels import dependency_specs
 
@@ -44,14 +45,15 @@ def write_lock(target: Target) -> Path:
         "runtime_provider": runtime_provider(),
         "targets": {},
     }
-    if LOCK.exists():
+    if lock_path().exists():
         try:
-            existing = json.loads(LOCK.read_text(encoding="utf-8"))
+            existing = json.loads(lock_path().read_text(encoding="utf-8"))
         except (OSError, ValueError):
             existing = {}
         if (
             isinstance(existing, dict)
             and existing.get("format") == FORMAT
+            and existing.get("project") == project
             and existing.get("python") == python_version()
             and existing.get("runtime_provider") == runtime_provider()
         ):
@@ -69,27 +71,38 @@ def write_lock(target: Target) -> Path:
         target_data["runtime"] = {key: runtime.get(key) for key in ("source", "tag", "asset", "url", "sha256", "python", "target") if runtime.get(key) is not None}
         target_data["sdk"] = {key: sdk.get(key) for key in ("tag", "asset", "url", "sha256", "python", "target") if sdk.get(key) is not None}
     data["targets"][target.key] = target_data
-    LOCK.write_text(json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
-    return LOCK
+    lock_path().write_text(json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+    return lock_path()
 
 
-def verify_lock(target: Target) -> None:
+def _locked_target(target: Target) -> dict:
     """对照锁文件检查目标 runtime、SDK 与 wheel；输入不一致时阻止继续构建。"""
-    if not LOCK.exists():
-        raise RuntimeError(f"Lock file not found: {LOCK}; run python tools/build.py --lock")
-    data = json.loads(LOCK.read_text(encoding="utf-8"))
+    if not lock_path().exists():
+        raise RuntimeError(f"Lock file not found: {lock_path()}; run python tools/build.py --lock")
+    data = json.loads(lock_path().read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise RuntimeError("Invalid lock root: expected object")
     if data.get("format") != FORMAT:
         raise RuntimeError(f"Unsupported lock format: {data.get('format')!r}")
     if data.get("python") != python_version() or data.get("runtime_provider") != runtime_provider():
         raise RuntimeError("Lock Python/runtime provider does not match app configuration")
-    target_data = data.get("targets", {}).get(target.key)
+    targets = data.get("targets")
+    if not isinstance(targets, dict):
+        raise RuntimeError("Invalid lock targets: expected object")
+    target_data = targets.get(target.key)
     if not isinstance(target_data, dict):
-        raise RuntimeError(f"Target {target.key} is not present in {LOCK}")
+        raise RuntimeError(f"Target {target.key} is not present in {lock_path()}")
     if target_data.get("requirements", []) != dependency_specs():
         raise RuntimeError(
             f"Lock dependency requirements do not match {app_config_label()}"
         )
 
+    return target_data
+
+
+def verify_lock(target: Target) -> None:
+    """在构建前核验 runtime、SDK 和唯一锁记录中的 wheels。"""
+    target_data = _locked_target(target)
     spec = runtime_spec(target)
     manifest = read_manifest(spec.root)
     expected_manifest = target_data.get("runtime_manifest_sha256")
@@ -112,10 +125,32 @@ def verify_lock(target: Target) -> None:
                 if expected and current.get(key) != expected:
                     raise RuntimeError(f"Locked PBS {label} mismatch for {target.key}: {key}")
 
+    _verify_wheels(target, target_data)
+
+
+def verify_locked_wheels(target: Target) -> None:
+    """独立依赖解析也使用应用输入锁，绝不将 manifest 当作备用锁。"""
+    _verify_wheels(target, _locked_target(target))
+
+
+def _verify_wheels(target: Target, target_data: dict) -> None:
+    """锁记录必须含唯一文件名和完整 SHA256；集合及内容均须一致。"""
+    records = target_data.get("wheels")
+    if not isinstance(records, list):
+        raise RuntimeError("Locked wheels must be an array")
+    expected = {}
+    for record in records:
+        if not isinstance(record, dict):
+            raise RuntimeError("Invalid locked wheel record")
+        name, digest = record.get("file"), record.get("sha256")
+        if (not isinstance(name, str) or not name.endswith(".whl")
+                or "/" in name or "\\" in name or name in expected
+                or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", digest)):
+            raise RuntimeError("Invalid locked wheel filename or checksum")
+        expected[name] = digest.lower()
     actual = {path.name: path for path in wheel_dir(target).glob("*.whl")}
-    expected_wheels = {str(record["file"]): record for record in target_data.get("wheels", []) if isinstance(record, dict) and record.get("file")}
-    if set(actual) != set(expected_wheels):
-        raise RuntimeError(f"Locked wheel set mismatch: expected {sorted(expected_wheels)}, found {sorted(actual)}")
-    for name, record in expected_wheels.items():
-        if sha256(actual[name]).lower() != str(record["sha256"]).lower():
+    if set(actual) != set(expected):
+        raise RuntimeError(f"Locked wheel set mismatch: expected {sorted(expected)}, found {sorted(actual)}")
+    for name, digest in expected.items():
+        if sha256(actual[name]).lower() != digest:
             raise RuntimeError(f"Locked wheel checksum mismatch: {name}")

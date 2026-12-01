@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from builder.config import BUILD, python_version, runtime_spec, target_runtime_dir, validate_target
+from builder.config import build_dir, python_version, runtime_spec, target_runtime_dir, validate_target
 from builder.runtime import sdk_info
 from builder.verify import runtime_python, write_smoke_script
 
@@ -47,9 +47,9 @@ print(json.dumps(dict(python=sys.version.split()[0], qt=PySide6.__version__,
 def main():
     """复用构建器的 egg loader，在真实目标环境运行不可跳过的依赖检查。"""
     target = validate_target(sys.argv[1])
-    script = write_smoke_script(target, BUILD / 'smoke' / target.key / 'gui-dependencies.py')
+    script = write_smoke_script(target, build_dir() / 'smoke' / target.key / 'gui-dependencies.py')
     script.write_text(script.read_text(encoding='utf-8') + '\nimport sys\nassert sys.version.split()[0] == ' + repr(python_version()) + '\n' + PROBE, encoding='utf-8')
-    stage = BUILD / 'staging' / target.key
+    stage = build_dir() / 'staging' / target.key
     env = dict(os.environ, PYTHONPATH=str(stage / 'site-packages'),
                PYTHONHOME=str(target_runtime_dir(target)), PYTHONNOUSERSITE='1',
                PYTHONDONTWRITEBYTECODE='1', QT_QPA_PLATFORM='offscreen', QT_API='pyside6')

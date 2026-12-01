@@ -509,10 +509,10 @@ def test_an_unknown_preset_is_rejected():
 def test_template_declares_the_trim_interface():
     """验证配置模板列出完整裁剪接口并使用安全默认值。"""
     from builder.compat import tomllib
-    from builder.config import APP_CONFIG_EXAMPLE
+    from builder.config import app_template_path
     from builder.trim import GLOBAL_RUNTIME, GLOBAL_SITE_PACKAGES
 
-    data = tomllib.loads(APP_CONFIG_EXAMPLE.read_text(encoding="utf-8"))
+    data = tomllib.loads(app_template_path().read_text(encoding="utf-8"))
     trim = data["tool"]["builder"]["trim"]
     assert trim["preset"] == "safe"
     # Universal payload lives in the code, not in every project's config.

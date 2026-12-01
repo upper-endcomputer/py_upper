@@ -8,8 +8,8 @@ from builder import application_build
 def isolated_extension_build(monkeypatch):
     """复用应用路径、转换器与目标 SDK 的桩设置，执行器由每个测试提供。"""
     def setup(app_root, build, source, generated, target_python, toolchain, fake_run):
-        monkeypatch.setattr(application_build, "APP", app_root)
-        monkeypatch.setattr(application_build, "BUILD", build)
+        monkeypatch.setattr(application_build, "app_dir", lambda: app_root)
+        monkeypatch.setattr(application_build, "build_dir", lambda: build)
         monkeypatch.setattr(application_build, "require_local_python", lambda: Path("/fake/python3"))
         monkeypatch.setattr(application_build, "cython_merge_mode", lambda: "none")
         monkeypatch.setattr(application_build, "cythonize_to_c", lambda sources, host: {source: generated})

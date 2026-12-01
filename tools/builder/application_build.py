@@ -21,7 +21,7 @@ from pathlib import Path
 from .fs import sha256, _is_current, _mark_current
 
 from .config import (
-    APP, BUILD, BUNDLE_DIR, Target, build_jobs, cython_config,
+    app_dir, build_dir, BUNDLE_DIR, Target, build_jobs, cython_config,
     cython_merge_mode, incremental_build_enabled, pip_transfer_args,
     require_local_python, staging_dir,
 )
@@ -95,7 +95,7 @@ The import name of a source file.
     ``pkg.__init__``. Selection patterns therefore match what application code
     imports, and the compiler still gets the package marker as a source file.
     """
-    parts = list(path.relative_to(APP / "src").with_suffix("").parts)
+    parts = list(path.relative_to(app_dir() / "src").with_suffix("").parts)
     if parts and parts[-1] == "__init__":
         parts.pop()
     return ".".join(parts)
@@ -110,7 +110,7 @@ The setuptools extension name for a source file.
     the output path from the dotted name, and the package loader looks for
     ``pkg/__init__<suffix>`` with a ``PyInit___init__`` entry point.
     """
-    return ".".join(path.relative_to(APP / "src").with_suffix("").parts)
+    return ".".join(path.relative_to(app_dir() / "src").with_suffix("").parts)
 
 
 def selected_sources() -> list[Path]:
@@ -118,7 +118,7 @@ def selected_sources() -> list[Path]:
     cfg = cython_config()
     include = [str(x) for x in cfg.get("include", ["*"])]
     exclude = [str(x) for x in cfg.get("exclude", [])]
-    root = APP / "src"
+    root = app_dir() / "src"
     result: list[Path] = []
     for path in sorted(root.rglob("*.py")):
         name = module_name(path)
@@ -172,7 +172,7 @@ def _cython_cache_dir(host_python: Path) -> Path:
     """探测开发解释器主次版本并返回隔离的 Cython 工具缓存目录。"""
     probe = subprocess.run([str(host_python), "-c", "import sys; print(f'{sys.version_info[0]}.{sys.version_info[1]}')"], capture_output=True, text=True, check=True)
     version = probe.stdout.strip().replace('.', '_')
-    return BUILD / "host-tools" / f"cython-py{version}"
+    return build_dir() / "host-tools" / f"cython-py{version}"
 
 
 # 探测必须正常退出：宿主没有 Cython 是预期状态。用裸 import 表达会抛
@@ -246,14 +246,14 @@ def cython_output_root() -> Path:
     """返回跨目标共享的 Cython 翻译单元缓存目录。
 
     Where generated translation units live between builds."""
-    return BUILD / "cache" / "cython"
+    return build_dir() / "cache" / "cython"
 
 
 def native_output_root(target: Target) -> Path:
     """返回目标专属的原生扩展缓存目录。
 
     Where compiled target extensions live between builds."""
-    return BUILD / "cache" / "native" / target.key
+    return build_dir() / "cache" / "native" / target.key
 
 
 # 缓存同时验证已解析依赖的内容和本地声明名称；外部新增同名声明的遮蔽仍是边界。
@@ -273,9 +273,9 @@ Conservative key including application declaration dependencies.
     # Declaration names detect additions/removals that can shadow prior imports.
     # Existing declaration contents are tracked through the compiler depfile.
     has_depfile = destination is not None and Path(str(destination) + ".dep").is_file()
-    for dependency in sorted((APP / "src").rglob("*")):
+    for dependency in sorted((app_dir() / "src").rglob("*")):
         if dependency.is_file() and dependency.suffix in {".pxd", ".pxi", ".h", ".hpp"}:
-            digest.update(str(dependency.relative_to(APP)).encode())
+            digest.update(str(dependency.relative_to(app_dir())).encode())
             if not has_depfile:
                 digest.update(dependency.read_bytes())
     if destination is not None:
@@ -294,7 +294,7 @@ Conservative key including application declaration dependencies.
 
 
 # 编译命令中的路径不代表内容不变，因此额外散列编译器、显式头文件和库输入。
-def _command_inputs(cmd):
+def _command_inputs(cmd, input_cache=None):
     """散列显式编译器、include/library 路径内容；仅命令字符串不能检测同路径文件更新。
 
 Content identity of compiler, include trees and explicit link inputs.
@@ -310,16 +310,22 @@ Content identity of compiler, include trees and explicit link inputs.
             paths.append(Path(value[2:]))
         elif Path(value).suffix.lower() in {".h", ".hpp", ".a", ".lib", ".so", ".dylib"}:
             paths.append(Path(value))
+    # 缓存仅由一次编译调用持有；下一次构建重新读取公共输入。
+    cache = {} if input_cache is None else input_cache
     for path in paths:
-        candidates = sorted(path.rglob("*")) if path.is_dir() else [path]
-        for item in candidates:
-            if item.is_file():
-                digest.update(str(item).encode())
-                digest.update(sha256(item).encode())
+        if path not in cache:
+            content = hashlib.sha256()
+            candidates = sorted(path.rglob("*")) if path.is_dir() else [path]
+            for item in candidates:
+                if item.is_file():
+                    content.update(str(item).encode())
+                    content.update(sha256(item).encode())
+            cache[path] = content.digest()
+        digest.update(cache[path])
     return digest.digest()
 
 
-def _native_key(cmd: list[str], c_source: Path, artifact: Path) -> str:
+def _native_key(cmd: list[str], c_source: Path, artifact: Path, input_cache=None) -> str:
     """组合编译命令、C 源码及显式头文件和库内容，生成单扩展缓存键。
 
     Identity of one compiled extension.
@@ -332,7 +338,7 @@ def _native_key(cmd: list[str], c_source: Path, artifact: Path) -> str:
     """
     digest = hashlib.sha256()
     digest.update(NATIVE_CACHE_SCHEMA.encode())
-    digest.update(_command_inputs([token for token in cmd if str(token) != str(artifact)]))
+    digest.update(_command_inputs([token for token in cmd if str(token) != str(artifact)], input_cache))
     digest.update(b"\0")
     digest.update(str(artifact).encode())
     digest.update(b"\0")
@@ -355,6 +361,7 @@ def _windows_native_key(
     libraries: list[str],
     suffix: str,
     env: dict[str, str],
+    input_cache=None,
 ) -> str:
     """为 setuptools/MSVC 输入生成缓存键，包含目标库、ABI 及 Windows 工具链环境。
 
@@ -368,7 +375,7 @@ def _windows_native_key(
     """
     digest = hashlib.sha256()
     digest.update(NATIVE_CACHE_SCHEMA.encode())
-    digest.update(_command_inputs(["cl", "-I" + str(include), "-L" + str(libdir)]))
+    digest.update(_command_inputs(["cl", "-I" + str(include), "-L" + str(libdir)], input_cache))
     digest.update(b"\0windows\0")
     digest.update(str(artifact).encode())
     digest.update(b"\0")
@@ -408,7 +415,7 @@ Generate the C translation unit for every selected source.
     outputs: dict[Path, Path] = {}
     pending: list[tuple[Path, Path, str]] = []
     for source in sources:
-        rel = source.relative_to(APP / "src")
+        rel = source.relative_to(app_dir() / "src")
         destination = root / rel.with_suffix(".c")
         destination.parent.mkdir(parents=True, exist_ok=True)
         key = _cython_key(source, version, destination)
@@ -446,6 +453,7 @@ def _merged_native_key(
     artifact: Path,
     cmd: list[str],
     env: dict[str, str] | None = None,
+    input_cache=None,
 ) -> str:
     """把组内全部翻译单元、注册表、链接参数及工具链环境纳入合并库缓存键。
 
@@ -459,7 +467,7 @@ def _merged_native_key(
     """
     digest = hashlib.sha256()
     digest.update(MERGED_CACHE_SCHEMA.encode())
-    digest.update(_command_inputs([token for token in cmd if str(token) != str(artifact)]))
+    digest.update(_command_inputs([token for token in cmd if str(token) != str(artifact)], input_cache))
     digest.update(b"\0")
     digest.update(str(artifact).encode())
     digest.update(b"\0")
@@ -528,7 +536,7 @@ def merged_register_source(sources: list[Path]) -> str:
 
 def _merged_source_dir(target: Target, group: str) -> Path:
     """返回目标及分组专属的改写后 C 源码目录。"""
-    return BUILD / "merged" / target.key / group
+    return build_dir() / "merged" / target.key / group
 
 
 # 合并多个翻译单元前改写初始化符号，避免相同 basename 的模块在链接时冲突。
@@ -648,6 +656,7 @@ def compile_merged_unix_extensions(
     root = native_output_root(target)
     bundle_root = root / BUNDLE_DIR
     bundle_root.mkdir(parents=True, exist_ok=True)
+    input_cache = {}
     incremental = incremental_build_enabled()
     outputs: list[Path] = []
     pending: list[tuple[list[str], Path, str, str, int]] = []
@@ -656,7 +665,7 @@ def compile_merged_unix_extensions(
         all_inputs = inputs + [register]
         artifact = bundle_root / merged_bundle_name(group, target_python.extension_suffix)
         cmd = _merged_unix_compile_command(target, target_python, tc, all_inputs, artifact)
-        key = _merged_native_key(all_inputs, artifact, cmd)
+        key = _merged_native_key(all_inputs, artifact, cmd, input_cache=input_cache)
         outputs.append(artifact)
         if incremental and _is_current(artifact, key):
             continue
@@ -721,6 +730,7 @@ def compile_merged_windows_extensions_with_zig(
     root = native_output_root(target)
     bundle_root = root / BUNDLE_DIR
     bundle_root.mkdir(parents=True, exist_ok=True)
+    input_cache = {}
     incremental = incremental_build_enabled()
     outputs: list[Path] = []
     pending: list[tuple[list[str], Path, str, str, int]] = []
@@ -738,7 +748,7 @@ def compile_merged_windows_extensions_with_zig(
             "-l" + python_lib,
             "-o", str(artifact),
         ]
-        key = _merged_native_key(all_inputs, artifact, cmd, tc.env)
+        key = _merged_native_key(all_inputs, artifact, cmd, tc.env, input_cache)
         outputs.append(artifact)
         if incremental and _is_current(artifact, key):
             continue
@@ -761,12 +771,13 @@ def _compile_merged_windows_extensions_msvc(
     root = native_output_root(target)
     bundle_root = root / BUNDLE_DIR
     bundle_root.mkdir(parents=True, exist_ok=True)
-    build_root = BUILD / "native-merged" / target.key
+    build_root = build_dir() / "native-merged" / target.key
     env = dict(os.environ)
     env.update(tc.env)
     env["BUILDER_TARGET"] = target.key
     env["DISTUTILS_USE_SDK"] = "1"
     env["MSSdk"] = "1"
+    input_cache = {}
     incremental = incremental_build_enabled()
 
     outputs: list[Path] = []
@@ -776,7 +787,7 @@ def _compile_merged_windows_extensions_msvc(
         inputs, register = prepare_merged_group(target, group, sources, generated)
         all_inputs = inputs + [register]
         artifact = bundle_root / merged_bundle_name(group, suffix)
-        key = _merged_native_key(all_inputs, artifact, [tc.compiler, "-I" + str(include), "-L" + str(libdir), suffix, python_lib], env)
+        key = _merged_native_key(all_inputs, artifact, [tc.compiler, "-I" + str(include), "-L" + str(libdir), suffix, python_lib], env, input_cache)
         outputs.append(artifact)
         if incremental and _is_current(artifact, key):
             continue
@@ -790,14 +801,14 @@ def _compile_merged_windows_extensions_msvc(
     if build_root.exists():
         shutil.rmtree(build_root)
     build_root.mkdir(parents=True)
-    setup = BUILD / "target-setup" / target.key / "merged_setup.py"
+    setup = build_dir() / "target-setup" / target.key / "merged_setup.py"
     setup.parent.mkdir(parents=True, exist_ok=True)
     setup.write_text(
         windows_merged_setup_script(include, libdir, [python_lib], stale, suffix),
         encoding="utf-8",
     )
     try:
-        _run([str(host_python), str(setup), "build_ext", "--build-lib", str(build_root)], cwd=APP, env=env)
+        _run([str(host_python), str(setup), "build_ext", "--build-lib", str(build_root)], cwd=app_dir(), env=env)
     finally:
         unlink_missing(setup)
     for group, inputs in stale.items():
@@ -920,12 +931,13 @@ def compile_windows_extensions_with_zig(
     suffix = target_python.extension_suffix
     root = native_output_root(target)
     root.mkdir(parents=True, exist_ok=True)
+    input_cache = {}
     incremental = incremental_build_enabled()
 
     outputs: dict[Path, Path] = {}
     stale: list[tuple[Path, Path, list[str]]] = []
     for source, c_source in generated.items():
-        rel = source.relative_to(APP / "src").with_suffix("")
+        rel = source.relative_to(app_dir() / "src").with_suffix("")
         artifact = root.joinpath(*rel.parts[:-1], rel.name + suffix)
         artifact.parent.mkdir(parents=True, exist_ok=True)
         compiler_args = list(tc.compiler_args or tc.compiler.split()[1:])
@@ -941,7 +953,7 @@ def compile_windows_extensions_with_zig(
             "-o", str(artifact),
         ]
         outputs[source] = artifact
-        key = _windows_native_key(c_source, artifact, include, libdir, [python_lib], suffix, tc.env)
+        key = _windows_native_key(c_source, artifact, include, libdir, [python_lib], suffix, tc.env, input_cache)
         if incremental and _is_current(artifact, key):
             continue
         stale.append((source, artifact, cmd))
@@ -951,7 +963,7 @@ def compile_windows_extensions_with_zig(
         return list(outputs.values())
 
     print(f"Compile: {len(stale)} of {len(outputs)} extension(s) changed")
-    keys = [_windows_native_key(generated[source], artifact, include, libdir, [python_lib], suffix, tc.env) for source, artifact, _ in stale]
+    keys = [_windows_native_key(generated[source], artifact, include, libdir, [python_lib], suffix, tc.env, input_cache) for source, artifact, _ in stale]
     _run_parallel([(cmd, None, tc.env) for _, _, cmd in stale])
     for (source, artifact, _), key in zip(stale, keys):
         if not artifact.exists():
@@ -983,21 +995,22 @@ def _compile_windows_extensions_msvc(
 
     root = native_output_root(target)
     root.mkdir(parents=True, exist_ok=True)
-    build_root = BUILD / "native" / target.key
+    build_root = build_dir() / "native" / target.key
     env = dict(os.environ)
     env.update(tc.env)
     env["BUILDER_TARGET"] = target.key
     env["DISTUTILS_USE_SDK"] = "1"
     env["MSSdk"] = "1"
+    input_cache = {}
     incremental = incremental_build_enabled()
 
     outputs: dict[Path, Path] = {}
     stale: list[tuple[Path, Path, str]] = []
     for source in sources:
-        rel = source.relative_to(APP / "src").with_suffix("")
+        rel = source.relative_to(app_dir() / "src").with_suffix("")
         artifact = root.joinpath(*rel.parts[:-1], rel.name + suffix)
         artifact.parent.mkdir(parents=True, exist_ok=True)
-        key = _windows_native_key(generated[source], artifact, include, libdir, [python_lib], suffix, env)
+        key = _windows_native_key(generated[source], artifact, include, libdir, [python_lib], suffix, env, input_cache)
         outputs[source] = artifact
         if incremental and _is_current(artifact, key):
             continue
@@ -1012,18 +1025,18 @@ def _compile_windows_extensions_msvc(
         shutil.rmtree(build_root)
     build_root.mkdir(parents=True)
     stale_sources = [source for source, _, _ in stale]
-    setup = BUILD / "target-setup" / target.key / "setup.py"
+    setup = build_dir() / "target-setup" / target.key / "setup.py"
     setup.parent.mkdir(parents=True, exist_ok=True)
     setup.write_text(
         windows_setup_script(include, libdir, [python_lib], {source: generated[source] for source in stale_sources}, stale_sources, suffix),
         encoding="utf-8",
     )
     try:
-        _run([str(host_python), str(setup), "build_ext", "--build-lib", str(build_root)], cwd=APP, env=env)
+        _run([str(host_python), str(setup), "build_ext", "--build-lib", str(build_root)], cwd=app_dir(), env=env)
     finally:
         unlink_missing(setup)
     for source, artifact, key in stale:
-        expected = build_root.joinpath(*source.relative_to(APP / "src").with_suffix("").parts[:-1], source.stem + suffix)
+        expected = build_root.joinpath(*source.relative_to(app_dir() / "src").with_suffix("").parts[:-1], source.stem + suffix)
         if not expected.exists():
             raise RuntimeError(f"Target extension missing: {expected}")
         copy_file_contents(expected, artifact)
@@ -1033,7 +1046,7 @@ def _compile_windows_extensions_msvc(
 
 def copy_python_tree(site: Path) -> None:
     """复制应用源码到 staging，拒绝覆盖冲突，并去除缓存及生成 C/C++ 文件。"""
-    copy_tree_contents(APP / "src", site, replace=False)
+    copy_tree_contents(app_dir() / "src", site, replace=False)
     for cache in list(site.rglob("__pycache__")):
         if cache.is_dir():
             shutil.rmtree(cache)
@@ -1044,7 +1057,7 @@ def copy_python_tree(site: Path) -> None:
 def remove_compiled_source_py(site: Path, sources: list[Path]) -> None:
     """从 staging 删除已编译模块对应的 Python 源码。"""
     for source in sources:
-        relative = source.relative_to(APP / "src").with_suffix(".py")
+        relative = source.relative_to(app_dir() / "src").with_suffix(".py")
         unlink_missing((site / relative))
 
 
@@ -1184,16 +1197,17 @@ def compile_unix_extensions(target: Target, generated: dict[Path, Path]) -> list
     tc = resolve_toolchain(target)
     root = native_output_root(target)
     root.mkdir(parents=True, exist_ok=True)
+    input_cache = {}
     incremental = incremental_build_enabled()
 
     outputs: dict[Path, Path] = {}
     pending: list[tuple[list[str], Path, str]] = []
     for source, c_source in generated.items():
-        rel = source.relative_to(APP / "src").with_suffix("")
+        rel = source.relative_to(app_dir() / "src").with_suffix("")
         artifact = root.joinpath(*rel.parts[:-1], rel.name + target_python.extension_suffix)
         artifact.parent.mkdir(parents=True, exist_ok=True)
         cmd = _unix_compile_command(target, target_python, tc, c_source, artifact)
-        key = _native_key(cmd, c_source, artifact)
+        key = _native_key(cmd, c_source, artifact, input_cache)
         outputs[source] = artifact
         if incremental and _is_current(artifact, key):
             continue

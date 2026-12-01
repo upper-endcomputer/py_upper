@@ -2,15 +2,14 @@
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 """Qt application bootstrap using the detected Qt binding.
 
-Replaces the pcs_upper utils/qt fork: all Qt names resolve through
-utils.qt_compat, so the same bootstrap runs on PySide6/PySide2/PyQt6/PyQt5.
+All Qt names resolve through utils.qt_compat, so the same bootstrap runs on
+PySide6/PySide2/PyQt6/PyQt5.
 """
 from __future__ import annotations
 import sys
 from typing import Optional
 
 from mvvm.mvvm_application import MVVMApplication
-from mvvm.models import ApplicationModel
 
 
 def create_application(argv: list[str] | None = None):
@@ -50,9 +49,9 @@ class MVVMQtApplication:
         self.async_lifecycle = None
         self._async_stop = None
 
-    def setup(self, model: Optional[ApplicationModel] = None) -> MVVMApplication:
-        """创建 MVVM 容器；root model 由参数提供，缺省时建一个空的"""
-        self.mvvm_app = MVVMApplication(model or ApplicationModel())
+    def setup(self) -> MVVMApplication:
+        """创建只负责视图和 ViewModel 生命周期的容器"""
+        self.mvvm_app = MVVMApplication()
         return self.mvvm_app
 
     def initialize_viewmodels(self) -> None:

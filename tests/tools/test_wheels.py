@@ -410,6 +410,7 @@ def test_manifest_records_imports_before_distribution_metadata_trim(tmp_path, mo
 
     wheel = make_wheel(tmp_path / "wheelhouse")
     staging = tmp_path / "staging"
+    monkeypatch.setattr(wheels, "build_dir", lambda: tmp_path / "build")
     monkeypatch.setattr(wheels, "resolve_wheels", lambda target: wheel.parent)
     monkeypatch.setattr(wheels, "dependency_specs", lambda: ["demo-pkg==1.0.0"])
     monkeypatch.setattr(wheels, "_manifest_path", lambda target: tmp_path / "manifest.json")
@@ -426,3 +427,45 @@ def test_manifest_records_imports_before_distribution_metadata_trim(tmp_path, mo
     data = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
     assert data["imports"] == ["demo_pkg"]
     assert not list((staging / "site-packages").glob("*.dist-info"))
+
+
+def test_install_cache_reuses_and_invalidates_wheel_bytes(tmp_path, monkeypatch):
+    """内容相同不重复解包，同名 wheel 更新则重建，副本修改不污染缓存。"""
+    from builder import wheels
+    from builder.config import host_target
+    from builder.fs import copy_tree_contents
+    monkeypatch.setattr(wheels, "build_dir", lambda: tmp_path / 'build')
+    wheel = make_wheel(tmp_path / 'wheels')
+    original = wheels._extract_wheel
+    calls = []
+    def extract(*args):
+        calls.append(args[0])
+        return original(*args)
+    monkeypatch.setattr(wheels, '_extract_wheel', extract)
+    cached = wheels._installed_wheels(host_target(), [wheel])
+    copy_tree_contents(cached, tmp_path / 'stage')
+    (tmp_path / 'stage/site-packages/demo_pkg/__init__.py').write_text('changed')
+    assert wheels._installed_wheels(host_target(), [wheel]) == cached
+    assert len(calls) == 1
+    assert (cached / 'site-packages/demo_pkg/__init__.py').read_text() == "VALUE='ok'\n"
+    make_wheel(tmp_path / 'wheels', payload='new')
+    wheels._installed_wheels(host_target(), [wheel])
+    assert len(calls) == 2
+    assert (cached / 'site-packages/demo_pkg/__init__.py').read_text() == "VALUE='new'\n"
+
+
+def test_install_cache_preserves_data_and_does_not_publish_failed_extraction(tmp_path, monkeypatch):
+    """数据桶随缓存保留，冲突失败不能覆盖最后一次完整安装树。"""
+    from builder import wheels
+    from builder.config import host_target
+    monkeypatch.setattr(wheels, "build_dir", lambda: tmp_path / 'build')
+    wheel = make_wheel(tmp_path / 'wheels')
+    with zipfile.ZipFile(wheel, 'a') as archive:
+        archive.writestr('demo_pkg-1.0.0.data/data/share/config.json', '{}')
+    cached = wheels._installed_wheels(host_target(), [wheel])
+    assert (cached / 'runtime-data/share/config.json').read_text() == '{}'
+    conflicting = make_wheel(tmp_path / 'conflicting', payload='different')
+    with pytest.raises(RuntimeError, match='collision'):
+        wheels._installed_wheels(host_target(), [wheel, conflicting])
+    assert (cached / 'site-packages/demo_pkg/__init__.py').read_text() == "VALUE='ok'\n"
+    assert not list(cached.parent.parent.glob('install-*'))

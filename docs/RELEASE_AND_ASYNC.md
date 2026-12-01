@@ -8,7 +8,7 @@ python tools/build.py --target linux-arm64 --release
 python tools/build.py --target linux-arm64 --release --linux-format TGZ --linux-format DEB --linux-format RPM
 ```
 
-默认 TGZ + DEB；生成到 `dist/releases/linux-arm64/`，包含本次归档的 SHA256 清单。只有全部格式成功才替换该目标的发布目录，失败保留上一次成功发布。历史 dist 根目录归档不属于这个入口的输出，也不应继续分发。
+默认 TGZ + DEB；生成到 `dist/releases/linux-arm64/`，包含本次归档的 SHA256 清单。只有全部格式成功才替换该目标的发布目录，失败保留上一次成功发布。
 
 依赖 CPack；DEB 还需要 file、dpkg-shlibdeps（dpkg-dev）；RPM 需要 rpmbuild。Debian 使用 shlibdeps 生成系统库依赖，RPM 使用生成器自动依赖检测。跨发行版可用性仍须在目标发行版安装验证。当前版本只接受数字点分版本及 Linux 包名字符，不自动篡改版本。包安装到 `/opt/<小写应用名>`，提供 `/usr/bin` 链接及 desktop 文件。TGZ 也是安装目录树，可解压后直接运行其中 opt 下的程序。
 
@@ -16,20 +16,20 @@ python tools/build.py --target linux-arm64 --release --linux-format TGZ --linux-
 
 ## 异步生命周期
 
-原同步入口保持可用；异步业务选择 `application.run_async()`。应用依赖需要加入 `qasync`；headless 平台环境仍须在构造 QApplication 前设置。实现基于 [qasync QEventLoop](https://github.com/CabbageDevelopment/qasync)。
+默认使用同步入口；异步应用选择 `application.run_async()`。应用依赖需要加入 `qasync`；headless 平台环境仍须在构造 QApplication 前设置。实现基于 [qasync QEventLoop](https://github.com/CabbageDevelopment/qasync)。
 
 在初始化钩子中显式注册任务归属和服务关闭：
 
 ```python
 owner = self.async_lifecycle
-owner.register_close(device.aclose)  # 也接受同步 close
-command = AsyncRelayCommand(device.read, task_owner=owner)
-owner.create_task(background_receive())
+owner.register_close(service.aclose)  # 也接受同步 close
+command = AsyncRelayCommand(service.execute, task_owner=owner)
+owner.create_task(background_task())
 ```
 
-退出时取消全部受管任务并等待其 finally，再逆注册顺序关闭服务（同步或异步），最后 stop 容器。关闭失败继续调用其余服务关闭方法，最终抛出错误。主动退出使用适配器 `quit()`；最后一个窗口关闭也触发该流程。不要直接调用 QApplication.quit 绕过异步退出，也不要在关闭回调中创建新任务。任务必须配合取消；当前不强制超时杀死阻塞驱动。未交给 owner 的第三方任务不在此生命周期内。
+退出时取消全部受管任务并等待其 finally，再逆注册顺序关闭服务（同步或异步），最后 stop 容器。关闭失败（包括服务回调自身抛出 CancelledError）继续调用其余服务关闭方法，最终抛出带原始原因的 RuntimeError。主动退出使用适配器 `quit()`；最后一个窗口关闭也触发该流程。不要直接调用 QApplication.quit 绕过异步退出，也不要在关闭回调中创建新任务。任务必须配合取消；当前不强制超时杀死阻塞驱动。未交给 owner 的第三方任务不在此生命周期内。
 
-ServiceLocator 仍只负责依赖查找，不猜测任意对象的 close 方法；资源服务必须显式注册。CAN/Serial/OTA 的数据模型未扩展成真实硬件协议，实现驱动后接入上述契约。
+资源服务由 application 装配并注入，关闭回调显式注册到 AsyncLifecycle；容器不猜测 close 方法。模型、服务和持久化由具体应用实现，模板不预设业务状态。
 
 ## 桌面验证入口
 

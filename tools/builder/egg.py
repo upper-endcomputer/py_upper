@@ -49,7 +49,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .config import (
-    APP, BUILD, BUNDLE_DIR, Target, builder_config,
+    app_dir, build_dir, BUNDLE_DIR, Target, builder_config,
 )
 from .egg_loader import (
     BACKENDS, MAGIC2, MANIFEST_NAME, SALT_SIZE, egg_tag,
@@ -341,7 +341,7 @@ def application_files(site: Path, compiled) -> list:
     """
     compiled_paths = {str(name).replace("\\", "/") for name in compiled}
     result = set(compiled_paths)
-    root = APP / "src"
+    root = app_dir() / "src"
     for path in sorted(root.rglob("*")):
         if not path.is_file():
             continue
@@ -422,7 +422,7 @@ def egg_loader_source() -> str:
 
 def _memimporter_cache(target: Target) -> Path:
     """返回按目标架构隔离的内存加载器编译缓存路径。"""
-    return BUILD / "cache" / "memimporter" / target.key
+    return build_dir() / "cache" / "memimporter" / target.key
 
 
 def build_memimporter(target: Target, site: Path) -> Path:

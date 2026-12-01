@@ -44,7 +44,7 @@ def test_verify_authenticates_each_artifact_once_without_reusing_prior_results(t
     monkeypatch.setattr(verify, "_stage_egg_config", lambda stage: config)
     monkeypatch.setattr(verify, "egg_config", lambda: config)
     monkeypatch.setattr(verify, "_package_root", lambda target: package)
-    monkeypatch.setattr(verify, "selected_sources", lambda: [verify.APP / "src" / "main.py"])
+    monkeypatch.setattr(verify, "selected_sources", lambda: [verify.app_dir() / "src" / "main.py"])
 
     calls = []
     original = egg_loader.open_egg
@@ -123,7 +123,7 @@ def test_windows_pbs_stage_smoke_uses_sdk_interpreter(tmp_path, monkeypatch):
     sdk_python = tmp_path / "sdk" / "install" / "python.exe"
     calls = []
     monkeypatch.setattr(verify, "host_target", lambda: target)
-    monkeypatch.setattr(verify, "BUILD", tmp_path)
+    monkeypatch.setattr(verify, "build_dir", lambda: tmp_path)
     monkeypatch.setattr(verify, "write_smoke_script", lambda target, path: path)
     monkeypatch.setattr(runtime, "sdk_info", lambda target: {"python_executable": str(sdk_python)})
     monkeypatch.setattr(verify.subprocess, "run", lambda command, **kwargs: calls.append((command, kwargs)))

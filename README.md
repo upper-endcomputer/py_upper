@@ -13,7 +13,7 @@ python -c "import shutil; shutil.copyfile('app/pyproject.toml.example', 'app/pyp
 python tools/build.py --doctor
 ```
 
-模板的 `[project].dependencies` 为空。运行仓库示例 GUI 时，先在本地配置中声明适合目标 Python 和平台的 `PySide6`；串口、BLE、异步入口按实际使用声明 `pyserial`、`bleak`、`qasync`。自有应用只声明自己的依赖。
+模板的 `[project].dependencies` 为空。运行空白窗口模板时，先在本地配置中声明适合目标 Python 和平台的 `PySide6`。模板只包含通用 MVVM、Qt 适配与生命周期能力；业务模型、服务和界面由应用自行添加。异步入口按需声明 `qasync`。
 
 ```bash
 python tools/build.py
@@ -24,7 +24,7 @@ python tools/build.py --app /path/to/app
 
 构建器安装目标 wheel；源码开发环境的依赖需另行安装。改应用名或需要清理重建时，依次执行 `python tools/build.py --clean` 和 `python tools/build.py`；clean 本身不构建，也不删除 `dist/`。
 
-中间产物统一使用 `BUILDER_BUILD_ROOT`，默认 `${TMPDIR:-/tmp}/py_upper-build`；相对路径以仓库根解析，绝对路径原样使用。例如 `BUILDER_BUILD_ROOT=/persistent/py_upper-cache python tools/build.py --run`。`--clean` 只删除该根，拒绝系统根、仓库根/祖先、用户主目录及 dist 发布树。`dist/Upper/` 和 `dist/releases/<target>/` 仍在仓库内。旧仓库 `build/` 不自动迁移或删除；多工作区默认共享缓存根，会互斥运行，需要并行时指定不同根。
+中间产物统一使用 `BUILDER_BUILD_ROOT`，默认 `${TMPDIR:-/tmp}/py_upper-build`；相对路径以仓库根解析，绝对路径原样使用。例如 `BUILDER_BUILD_ROOT=/persistent/py_upper-cache python tools/build.py --run`。`--clean` 只删除该根，拒绝系统根、仓库根/祖先、用户主目录及 dist 发布树。`dist/Upper/` 和 `dist/releases/<target>/` 仍在仓库内。多工作区默认共享缓存根，会互斥运行，需要并行时指定不同根。
 
 `/tmp` 是易失缓存：宿主重启或容器重建可能清空；普通容器 restart 是否保留取决于存储配置，不能依赖它持久化。需要跨重启复用时把 `BUILDER_BUILD_ROOT` 指向持久目录或挂载卷。跨文件系统发布使用复制后删除，不能保证断电原子性。
 
@@ -57,7 +57,7 @@ BUILDER_E2E=1 python -m pytest tests/tools/test_e2e_local.py -q
 
 ## 加解密、签名与发布边界
 
-默认 `[tool.builder.egg].enabled = true`：`egg.pack_egg()` 将应用代码打成 `bundle/builder.dat`，使用 SHAKE-256 密钥流 XOR 和认证标签；launcher 的 C++ reader 先验标签再解密，把已认证 payload 交给 Python loader。Windows 的 `auto` 后端在 `_memimporter` 可用时走内存加载，否则回退 extract；Linux/macOS 使用私有明文缓存。缓存复用默认校验成员 SHA-256。旧 v1 和普通 ZIP 已有意删除支持，只接受 MAGIC2；`--no-egg` 可关闭归档封装。
+默认 `[tool.builder.egg].enabled = true`：`egg.pack_egg()` 将应用代码打成 `bundle/builder.dat`，使用 SHAKE-256 密钥流 XOR 和认证标签；launcher 的 C++ reader 先验标签再解密，把已认证 payload 交给 Python loader。Windows 的 `auto` 后端在 `_memimporter` 可用时走内存加载，否则回退 extract；Linux/macOS 使用私有明文缓存。缓存复用默认校验成员 SHA-256。归档只接受 MAGIC2；`--no-egg` 可关闭归档封装。
 
 密钥可由 `[tool.builder.egg].key_hex` 或 `--egg-key` 指定，至少 16 字节且须为完整的十六进制字节对。密钥以可还原掩码嵌入 launcher，构建 staging 的 `egg.json` 也记录实际密钥。它不能保管业务秘密；应用层没有 keyring、DPAPI、Keychain 或 safeStorage 凭据存储服务。详见[加密 egg 契约](docs/CONFIGURATION_REFERENCE.md#加密-egg默认开启)。
 

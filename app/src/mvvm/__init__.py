@@ -2,7 +2,7 @@
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 """MVVM framework for builder applications.
 
-Ported from pcs_upper/mvvm. The core layer (ObservableProperty,
+The core layer (ObservableProperty,
 BaseViewModel, RelayCommand) is binding-agnostic; the views layer resolves Qt
 classes through utils.qt_compat so it works with PySide6, PySide2, PyQt6 and
 PyQt5 without per-binding forks.

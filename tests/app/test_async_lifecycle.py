@@ -3,7 +3,7 @@
 import asyncio
 import pytest
 from mvvm.async_lifecycle import AsyncLifecycle
-from mvvm.core.command import AsyncRelayCommand
+from mvvm.core.command import AsyncRelayCommand, RelayCommand
 
 
 def test_tasks_cancel_before_services_close_and_reject_new_work():
@@ -71,3 +71,36 @@ def test_owned_command_prevents_duplicate_scheduling_and_is_cancelled():
         await owner.aclose()
         assert not command.is_executing
     asyncio.run(scenario())
+
+
+def test_cancelled_service_does_not_abort_remaining_cleanup():
+    """服务自身取消仍应完成其他资源释放，并报告原始原因。"""
+    async def scenario():
+        owner = AsyncLifecycle()
+        events = []
+        owner.register_close(lambda: events.append('closed'))
+        async def cancel():
+            raise asyncio.CancelledError('service cancelled')
+        owner.register_close(cancel)
+        with pytest.raises(RuntimeError, match='Service shutdown') as error:
+            await owner.aclose()
+        assert isinstance(error.value.__cause__, asyncio.CancelledError)
+        assert events == ['closed']
+        await owner.aclose()
+        assert events == ['closed']
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize('command_type', [RelayCommand, AsyncRelayCommand])
+def test_predicate_internal_type_error_is_not_retried(command_type):
+    """条件内部异常不能被无参重试掩盖，也不能放行命令。"""
+    calls = []
+    def predicate(value=None):
+        calls.append(value)
+        if value is not None:
+            raise TypeError('internal error')
+        return True
+    command = command_type(lambda value: None, predicate)
+    assert command.can_execute('payload') is False
+    assert calls == ['payload']
+    assert command_type(lambda value: None, lambda: True).can_execute('payload')

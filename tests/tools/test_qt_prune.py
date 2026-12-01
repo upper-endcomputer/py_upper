@@ -192,10 +192,10 @@ def test_qt_compat_module_names_a_real_shim():
     Rotting on either side is invisible: the scanner finds nothing and keeps the
     whole payload instead of failing.
     """
-    from builder.config import APP
+    from builder.config import app_dir
     from builder.qt_prune import QT_COMPAT_MODULE
 
-    path = APP / "src" / Path(*QT_COMPAT_MODULE.split(".")).with_suffix(".py")
+    path = app_dir() / "src" / Path(*QT_COMPAT_MODULE.split(".")).with_suffix(".py")
     if not path.is_file():
         pytest.skip(f"application shim {QT_COMPAT_MODULE} is not present")
     assert "QtWidgets" in used_qt_modules(), "application sources name no Qt module through the shim"

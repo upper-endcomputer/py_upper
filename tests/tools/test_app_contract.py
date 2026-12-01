@@ -13,10 +13,10 @@ def test_app_name_agrees_with_the_packaging_configuration(monkeypatch):
     import os
     import subprocess
     import sys
-    from builder.config import APP
+    from builder.config import app_dir
 
     def source_name():
-        env = dict(os.environ, PYTHONPATH=str(APP / "src"))
+        env = dict(os.environ, PYTHONPATH=str(app_dir() / "src"))
         return subprocess.check_output([sys.executable, "-c", "from utils.paths import app_name; print(app_name())"], env=env, text=True).strip()
 
     monkeypatch.delenv("BUILDER_APP_NAME", raising=False)
@@ -36,8 +36,8 @@ def test_selected_application_can_rename_entry_and_identity(tmp_path, monkeypatc
     (tmp_path / "src" / "product" / "start.py").write_text("def main():\n    return 0\n", encoding="utf-8")
     project = tmp_path / "pyproject.toml"
     project.write_text('[project]\nname = "copied-product"\nversion = "1.0"\n[tool.builder]\nentry = "product/start.py"\n[tool.builder.app]\nname = "Copied Product"\nidentifier = "org.example.copied"\n', encoding="utf-8")
-    monkeypatch.setattr(config, "APP", tmp_path)
-    monkeypatch.setattr(config, "APP_CONFIG", project)
+    monkeypatch.setattr(config, "app_dir", lambda: tmp_path)
+    monkeypatch.setattr(config, "app_config_path", lambda: project)
     assert config.entry_module() == "product.start"
     assert config.entry_source() == 'from product.start import main\n\nif __name__ == "__main__":\n    raise SystemExit(main())\n'
     assert config.app_name() == "Copied Product"

@@ -1,6 +1,6 @@
-# 中文维护说明：验证Model 到窗口的装配与事件绑定；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。
+# 中文维护说明：验证空白模板的装配、Qt 事件循环与资源清理。
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""The About example: model → service → ViewModel → views → button click.
+"""Application template assembly and lifecycle.
 
 Qt is faked here on purpose: the point of these tests is the wiring, and the
 packaged build runs the same code against the real PySide6 in the launcher
@@ -17,44 +17,18 @@ import pytest
 
 from conftest import install_fake_binding
 
-ABOUT_BUTTON = "关于 MVVM 架构"
-CLOSE_BUTTON = "关闭"
 
 # Every fake widget registers itself so a test can reach what the view built
 # without the view having to expose its widgets for testing.
 CREATED: dict[str, list] = {
     "windows": [],
-    "dialogs": [],
-    "labels": [],
-    "buttons": [],
-    "browsers": [],
-    "layouts": [],
     "applications": [],
     "qt_attributes": [],
 }
 
 
-class FakeSignal:
-    def __init__(self) -> None:
-        """初始化测试信号的订阅列表。"""
-        self.handlers = []
-
-    def connect(self, handler) -> None:
-        """将回调加入测试信号。"""
-        self.handlers.append(handler)
-
-    def disconnect(self, handler) -> None:
-        """从测试信号中移除指定回调。"""
-        self.handlers.remove(handler)
-
-    def emit(self, *args) -> None:
-        """使用回调快照派发信号，允许通知期间解绑。"""
-        for handler in list(self.handlers):
-            handler(*args)
-
-
 class FakeWindow:
-    """QWidget/QMainWindow/QDialog surface the views touch."""
+    """QMainWindow surface the template touches."""
 
     def __init__(self) -> None:
         """初始化窗口可见性、焦点、标题和布局状态。"""
@@ -99,67 +73,6 @@ class FakeMainWindow(FakeWindow):
         """登记主窗口实例，供测试检查装配数量。"""
         super().__init__()
         CREATED["windows"].append(self)
-
-
-class FakeDialog(FakeWindow):
-    def __init__(self) -> None:
-        """创建关闭信号并登记关于对话框。"""
-        super().__init__()
-        self.finished = FakeSignal()
-        CREATED["dialogs"].append(self)
-
-    def close(self) -> None:
-        """只在可见对话框实际关闭时触发 finished 信号。"""
-        was_visible = self.visible
-        super().close()
-        if was_visible:
-            self.finished.emit(0)
-
-
-class FakeLabel:
-    def __init__(self, text: str = "") -> None:
-        """保存标签初始文本并登记实例。"""
-        self.text = text
-        CREATED["labels"].append(self)
-
-    def setText(self, value: str) -> None:  # noqa: N802 - Qt spelling
-        """接收属性绑定推送的新文本。"""
-        self.text = value
-
-
-class FakeButton:
-    def __init__(self, text: str = "") -> None:
-        """保存按钮文本，创建点击信号并登记实例。"""
-        self.text = text
-        self.clicked = FakeSignal()
-        CREATED["buttons"].append(self)
-
-    def click(self) -> None:
-        """模拟 Qt 按钮点击，发送未选中状态参数。"""
-        self.clicked.emit(False)
-
-
-class FakeTextBrowser:
-    def __init__(self) -> None:
-        """初始化纯文本浏览器并登记实例。"""
-        self.plain_text = ""
-        CREATED["browsers"].append(self)
-
-    def setPlainText(self, value: str) -> None:  # noqa: N802 - Qt spelling
-        """记录模型推送的纯文本内容。"""
-        self.plain_text = value
-
-
-class FakeVBoxLayout:
-    def __init__(self, parent=None) -> None:
-        """记录父控件并创建有序布局成员列表。"""
-        self.parent = parent
-        self.widgets: list = []
-        CREATED["layouts"].append(self)
-
-    def addWidget(self, widget) -> None:  # noqa: N802 - Qt spelling
-        """将控件按添加顺序加入布局。"""
-        self.widgets.append(widget)
 
 
 class FakeQtFlags:
@@ -253,12 +166,6 @@ def _qt_widgets(application) -> dict[str, object]:
     return {
         "QApplication": application,
         "QMainWindow": FakeMainWindow,
-        "QDialog": FakeDialog,
-        "QWidget": FakeWindow,
-        "QVBoxLayout": FakeVBoxLayout,
-        "QLabel": FakeLabel,
-        "QPushButton": FakeButton,
-        "QTextBrowser": FakeTextBrowser,
     }
 
 
@@ -290,105 +197,26 @@ def fake_qt5(monkeypatch):
     return CREATED
 
 
-def button(text: str) -> FakeButton:
-    """按显示文字定位唯一按钮，歧义或缺失时让测试失败。"""
-    matches = [item for item in CREATED["buttons"] if item.text == text]
-    assert len(matches) == 1, f"expected exactly one {text!r} button, found {len(matches)}"
-    return matches[0]
-
-
-def test_the_viewmodel_reads_its_model_and_service():
-    """验证 ViewModel 从模型和服务读取内容并维护关于窗口状态。"""
-    from mvvm.models import AboutModel, ApplicationModel
-    from mvvm.services import GreetingService
-    from mvvm.view_models import MainViewModel
-
-    model = ApplicationModel()
-    model.app_name = "Demo"
-    viewmodel = MainViewModel(model, GreetingService(), AboutModel())
-
-    assert viewmodel.title == "Demo"
-    assert viewmodel.message == "Hello from py_upper"
-    assert viewmodel.about_visible is False
-
-    changed: list[str] = []
-    viewmodel.subscribe_property_changed(lambda event: changed.append(event.property_name))
-
-    viewmodel.show_about_command.execute()
-    assert viewmodel.about_visible is True
-    assert "about_visible" in changed
-
-    viewmodel.hide_about_command.execute()
-    assert viewmodel.about_visible is False
-
-
-def test_about_model_round_trips():
-    """验证关于模型序列化往返及默认说明文本。"""
-    from mvvm.models import AboutModel
-
-    model = AboutModel(title="T", body="B")
-    assert model.to_dict() == {"title": "T", "body": "B"}
-    assert "view_models" in AboutModel().body
-
-    copy = AboutModel()
-    copy.from_dict(model.to_dict())
-    assert (copy.title, copy.body) == ("T", "B")
-
-
 def test_the_composition_root_registers_every_layer(fake_qt):
-    """验证装配入口注册服务、ViewModel 和两类视图。"""
+    """验证模板只装配主窗口及其 ViewModel，名称来自应用配置。"""
     from application import PyUpperApplication
-    from mvvm.services import GreetingService
+    from utils.paths import app_name
 
     application = PyUpperApplication()
     application.prepare()
 
     container = application.mvvm_app
-    assert isinstance(container.resolve_service(GreetingService), GreetingService)
     assert container.get_viewmodel("main") is not None
     assert container.get_view("main") is not None
-    assert container.get_view("about") is not None
+    assert set(container.viewmodels) == {"main"}
+    assert set(container.views) == {"main"}
+    assert container.get_view("main").viewmodel is container.get_viewmodel("main")
+    window, = fake_qt["windows"]
+    assert window.title == app_name() != ""
+    assert window.visible and window.raised and window.activated
+    assert window.central_widget is None
     assert container.is_running is True
-
-
-def test_the_about_button_opens_and_closes_the_window(fake_qt):
-    """验证关于窗口延迟创建、文本绑定及重复打开时复用实例。"""
-    from application import PyUpperApplication
-
-    application = PyUpperApplication()
-    application.prepare()
-
-    viewmodel = application.mvvm_app.get_viewmodel("main")
-    window = fake_qt["windows"][0]
-
-    # start() 显示了主窗口，但没点按钮就不该弹出「关于」窗口
-    assert window.visible is True
-    assert window.raised is True
-    assert window.activated is True
-    assert not fake_qt["dialogs"]
-    assert not fake_qt["browsers"]
-
-    # 绑定生效：窗口标题/文案来自 ViewModel，ViewModel 又来自 model 与 service
-    assert window.title == viewmodel.title != ""
-    assert fake_qt["labels"][0].text == "Hello from py_upper"
-    viewmodel.about_body_property.set_value("Updated before first open")
-
-    button(ABOUT_BUTTON).click()
-    dialog = fake_qt["dialogs"][0]
-    assert viewmodel.about_visible is True
-    assert dialog.visible is True
-    assert dialog.title == ABOUT_BUTTON
-    browser = fake_qt["browsers"][0]
-    assert browser.plain_text == "Updated before first open"
-    viewmodel.about_body_property.set_value("Updated while open")
-    assert browser.plain_text == "Updated while open"
-
-    button(CLOSE_BUTTON).click()
-    assert viewmodel.about_visible is False
-    assert dialog.visible is False
-    button(ABOUT_BUTTON).click()
-    assert fake_qt["dialogs"] == [dialog]
-    assert dialog.visible is True
+    application.quit()
 
 
 def test_run_gui_headless_uses_the_same_assembly(fake_qt, monkeypatch, capsys):
@@ -402,24 +230,6 @@ def test_run_gui_headless_uses_the_same_assembly(fake_qt, monkeypatch, capsys):
     assert "GUI OK offscreen" in capsys.readouterr().out
     # stop() 把窗口关掉、容器清空，冒烟路径不会留下半开的窗口
     assert fake_qt["windows"][0].visible is False
-    assert not fake_qt["dialogs"]
-
-
-def test_native_dialog_close_updates_state_and_allows_reopening(fake_qt):
-    """验证原生关闭事件同步模型状态且允许重新打开。"""
-    from application import PyUpperApplication
-
-    application = PyUpperApplication()
-    container = application.prepare()
-    vm = container.get_viewmodel("main")
-    button(ABOUT_BUTTON).click()
-    dialog = fake_qt["dialogs"][0]
-    dialog.close()  # Window close / reject does not go through the Close button.
-    assert not vm.about_visible
-    button(ABOUT_BUTTON).click()
-    assert dialog.visible and vm.about_visible
-    assert fake_qt["dialogs"] == [dialog]
-    application.quit()
 
 
 def test_application_import_defers_asyncio_until_an_async_command_runs():
@@ -494,41 +304,25 @@ def test_prepare_reuses_the_running_object_graph(fake_qt):
     application = PyUpperApplication()
     container = application.prepare()
     vm = container.get_viewmodel("main")
-    vm.message_property.set_value("Keep this state")
+    from mvvm.core import ObservableProperty
+    vm._register_property("value", ObservableProperty(42))
     assert application.prepare() is container
     assert container.get_viewmodel("main") is vm
     assert len(fake_qt["windows"]) == 1
-    assert fake_qt["labels"][0].text == "Keep this state"
-    application.quit()
-
-
-def test_main_window_dispose_detaches_its_custom_subscription(fake_qt):
-    """验证主窗口释放后不再响应自定义的关于窗口订阅。"""
-    from application import PyUpperApplication
-
-    application = PyUpperApplication()
-    container = application.prepare()
-    vm = container.get_viewmodel("main")
-    main = container.get_view("main")
-    main.close()
-    main.dispose()
-    main.dispose()
-    vm.show_about_command.execute()
-    assert not fake_qt["dialogs"], "a disposed main view must not open another view"
-    assert vm.get_property("about_visible") is vm.about_visible_property
+    assert vm.get_property_value("value") == 42
     application.quit()
 
 
 @pytest.mark.parametrize("headless", [False, True])
 def test_run_cleans_up_the_container_on_normal_exit(fake_qt, headless):
-    """验证正常退出后容器、模型、视图与窗口全部清理。"""
+    """验证正常退出后容器、ViewModel、视图与窗口全部清理。"""
     from application import PyUpperApplication
 
     application = PyUpperApplication()
     result = application.run(headless=True) if headless else application.run()
     assert result == 0
     container = application.mvvm_app
-    assert not container.is_running and not container.model.is_running
+    assert not container.is_running
     assert not container.views and not container.viewmodels
     assert not fake_qt["windows"][0].visible
     assert application.qt_app.processed == int(headless)
@@ -563,6 +357,6 @@ def test_run_cleans_up_after_partial_start_or_event_failure(fake_qt, monkeypatch
             application.run(headless=True)
         else:
             application.run()
-    assert not container.is_running and not container.model.is_running
+    assert not container.is_running
     assert not container.views and not container.viewmodels
     assert not fake_qt["windows"][0].visible

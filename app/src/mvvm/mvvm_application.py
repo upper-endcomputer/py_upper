@@ -1,53 +1,23 @@
-# 中文维护说明：保存模型、视图和服务的注册关系；停止时逐项尝试清理并汇总失败。
+# 中文维护说明：保存视图与 ViewModel 注册关系；停止时逐项尝试清理并汇总失败。
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 """MVVM Application Container
-协调 Model、View 和 ViewModel 的交互
+管理 View 和 ViewModel 的生命周期
 """
 from __future__ import annotations
 
-from typing import Any, Dict, Optional, Type
+from typing import Dict, Optional
 
 from mvvm.core import BaseViewModel
-from mvvm.models import ApplicationModel
 from mvvm.views import ViewBase
 
 
-class ServiceLocator:
-    """服务定位器 - 实现依赖注入
-
-    每个 MVVMApplication 一个实例：类级注册表会让一个应用取到另一个应用的服务，
-    正是容器要挡掉的那种隐式耦合。
-    """
+class MVVMApplication:
+    """MVVM 应用容器：持有 ViewModel/View 注册表与唯一生命周期状态"""
 
     def __init__(self) -> None:
-        """创建实例级服务表，避免不同应用容器共享注册状态。"""
-        self._services: Dict[str, Any] = {}
-
-    def register_service(self, service_name: str, service_instance: Any) -> None:
-        """注册服务"""
-        self._services[service_name] = service_instance
-
-    def get_service(self, service_name: str) -> Optional[Any]:
-        """获取已注册的服务"""
-        return self._services.get(service_name)
-
-    def resolve(self, service_type: Type) -> Optional[Any]:
-        """按类型解析服务：返回第一个 isinstance 命中的实例"""
-        for service in self._services.values():
-            if isinstance(service, service_type):
-                return service
-        return None
-
-
-class MVVMApplication:
-    """MVVM 应用容器：持有 root model、ViewModel/View 注册表与生命周期"""
-
-    def __init__(self, model: Optional[ApplicationModel] = None) -> None:
-        """持有根模型并建立应用独占的视图、ViewModel 和服务容器。"""
-        self.model = model or ApplicationModel()
+        """建立应用独占的视图与 ViewModel 容器。"""
         self.viewmodels: Dict[str, BaseViewModel] = {}
         self.views: Dict[str, ViewBase] = {}
-        self.service_locator = ServiceLocator()
         self._is_running = False
 
     # --- ViewModel 注册表 -------------------------------------------------
@@ -68,31 +38,16 @@ class MVVMApplication:
         """获取已注册的 View"""
         return self.views.get(name)
 
-    # --- 服务 -------------------------------------------------------------
-    def register_service(self, service_name: str, service_instance: Any) -> None:
-        """注册服务到服务定位器"""
-        self.service_locator.register_service(service_name, service_instance)
-
-    def get_service(self, service_name: str) -> Optional[Any]:
-        """按名字获取服务"""
-        return self.service_locator.get_service(service_name)
-
-    def resolve_service(self, service_type: Type) -> Optional[Any]:
-        """按类型获取服务"""
-        return self.service_locator.resolve(service_type)
-
     # --- 生命周期 ---------------------------------------------------------
     def start(self) -> None:
         """启动应用：置位运行标记并显示所有已注册的 View"""
         self._is_running = True
-        self.model.is_running = True
         for view in self.views.values():
             view.show()
 
     def stop(self) -> None:
         """停止应用并释放视图与 ViewModel"""
         self._is_running = False
-        self.model.is_running = False
         self._cleanup()
 
     def _cleanup(self) -> None:
