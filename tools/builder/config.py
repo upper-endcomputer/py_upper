@@ -76,8 +76,11 @@ _context = ContextVar("builder_context", default=None)
 
 
 def current_context() -> BuildContext:
-    """阶段内共享本次上下文；独立工具调用在调用时选择默认应用。"""
-    return _context.get() or BuildContext.create()
+    """构建阶段必须位于显式作用域内，遗漏上下文直接失败。"""
+    context = _context.get()
+    if context is None:
+        raise RuntimeError("No active BuildContext; use use_context(BuildContext.create(...))")
+    return context
 
 
 @contextmanager
@@ -126,14 +129,8 @@ class Target:
         """返回操作系统和架构组成的稳定目标标识，用作缓存与输出目录名。"""
         return f"{self.os}-{self.arch}"
 
-    @property
-    def python_tag(self) -> str:
-        """返回 CPython 主次版本标签；补丁版本不参与 wheel 标签。"""
-        return "cp" + "".join(python_version().split(".")[:2])
-
-    @property
-    def wheel_platforms(self) -> tuple[str, ...]:
-        """按优先顺序生成目标可接受的 wheel 平台标签；未知系统报错。"""
+    def wheel_platforms(self, baselines: tuple[str, ...]) -> tuple[str, ...]:
+        """按显式基线返回目标 wheel 平台标签，不读取构建上下文。"""
         if self.os == "windows":
             return {
                 "x86": ("win32",),
@@ -161,13 +158,8 @@ class Target:
             )
         if self.os == "linux":
             arch = {"x86_64": "x86_64", "arm64": "aarch64"}[self.arch]
-            return tuple(_manylinux_tag(baseline, arch) for baseline in manylinux_baselines())
+            return tuple(_manylinux_tag(baseline, arch) for baseline in baselines)
         raise RuntimeError(f"Unsupported target: {self.key}")
-
-    @property
-    def primary_wheel_platform(self) -> str:
-        """返回目标首选平台标签，供清单记录使用。"""
-        return self.wheel_platforms[0]
 
     @property
     def extension_platform(self) -> str:
@@ -186,6 +178,7 @@ class RuntimeSpec:
     target: Target
     root: Path
     sdk_root: Path
+    platform_tags: tuple[str, ...]
 
     @property
     def major_minor(self) -> str:
@@ -219,11 +212,6 @@ class TargetPython:
     python_major_minor: str
     abi_tag: str
     extension_suffix: str
-
-    @property
-    def platform_tags(self) -> tuple[str, ...]:
-        """返回 SDK 所属目标的 wheel 平台集合。"""
-        return self.target.wheel_platforms
 
 
 TARGETS = {
@@ -328,16 +316,12 @@ def _read_app_config(config_path, template_path) -> tuple[dict, bytes]:
 
 def load_app_config() -> dict:
     """构建作用域使用一次配置快照，调用者取得独立值避免修改输入。"""
-    context = _context.get()
-    if context is not None:
-        return deepcopy(context._snapshot[0])
-    return _read_app_config(app_config_path(), app_template_path())[0]
+    return deepcopy(current_context()._snapshot[0])
 
 
 def config_bytes() -> bytes:
     """构建来源摘要使用与语义配置相同的原始字节快照。"""
-    context = _context.get()
-    return context._snapshot[1] if context is not None else _read_app_config(app_config_path(), app_template_path())[1]
+    return current_context()._snapshot[1]
 
 
 def builder_config() -> dict:
@@ -366,15 +350,18 @@ def project_version() -> str:
 def app_config() -> dict:
     """读取应用名称及标识配置子表。"""
     value = builder_config().get("app", {})
-    return value if isinstance(value, dict) else {}
+    if not isinstance(value, dict):
+        raise RuntimeError("[tool.builder.app] must be a table")
+    return value
 
 
 def app_name() -> str:
     """返回应用显示和输出名称；拒绝空值、目录分隔符及点目录。"""
-    value = str(app_config().get("name") or "Upper").strip()
-    if not value or value in {".", ".."} or any(sep in value for sep in ("/", "\\")):
+    value = app_config().get("name", "Upper")
+    if (not isinstance(value, str) or not value.strip() or value.strip() in {".", ".."}
+            or any(sep in value for sep in ("/", "\\"))):
         raise RuntimeError("[tool.builder.app].name must be a single application name")
-    return value
+    return value.strip()
 
 
 def app_identifier() -> str:
@@ -481,6 +468,12 @@ def runtime_provider() -> str:
     return provider
 
 
+def wheel_platforms(target: Target) -> tuple[str, ...]:
+    """在配置边界选择 manylinux 基线，目标对象只计算显式输入。"""
+    baselines = tuple(manylinux_baselines()) if target.os == "linux" else ()
+    return target.wheel_platforms(baselines)
+
+
 def runtime_spec(target: Target) -> RuntimeSpec:
     """汇总目标版本、提供方和 runtime/SDK 路径，不执行下载。"""
     provider = runtime_provider()
@@ -491,7 +484,7 @@ def runtime_spec(target: Target) -> RuntimeSpec:
     else:
         root = RUNTIMES / target.key / python
         sdk = CACHE / "pbs-sdk" / target.key / python
-    return RuntimeSpec(provider, python, target, root, sdk)
+    return RuntimeSpec(provider, python, target, root, sdk, wheel_platforms(target))
 
 
 def local_runtime_path(target: Target) -> Path:
@@ -601,6 +594,14 @@ def native_exclude_patterns() -> list[str]:
         return []
     if not isinstance(value, list):
         raise RuntimeError("[tool.builder.native].exclude must be an array of glob patterns")
+    return [str(item).strip() for item in value if str(item).strip()]
+
+
+def dependency_specs() -> list[str]:
+    """读取项目直接依赖并去除空项；非数组配置抛出 RuntimeError。"""
+    value = load_app_config().get("project", {}).get("dependencies", [])
+    if not isinstance(value, list):
+        raise RuntimeError("[project].dependencies must be an array of requirement strings")
     return [str(item).strip() for item in value if str(item).strip()]
 
 

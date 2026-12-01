@@ -17,14 +17,14 @@
 应用目录包含 pyproject.toml 和 src；资源可放 resources。入口由 tool.builder.entry 指定，相对 src，导出返回退出码的 main()。源码入口装配在 [application.py](../app/src/application.py)。
 构建配置只接受 [tool.builder] 表，缺失或类型错误时明确失败；环境变量使用 BUILDER_*。默认应用目录固定为 app/，其他位置通过 --app 或 BUILDER_APP_DIR 显式选择，不探测仓库根配置。
 
-launcher 导出 BUILDER_HOME、BUILDER_APP_NAME 等运行时信息；应用通过 [utils/paths.py](../app/src/utils/paths.py) 定位资源和名称。源码名称解析仅支持简单单行引号字符串，不是完整 TOML 解析器。
+launcher 导出 BUILDER_HOME、BUILDER_APP_NAME 等运行时信息；应用通过 [utils/paths.py](../app/src/utils/paths.py) 定位资源和名称。源码名称使用标准 TOML 解析（Python 3.11+ 的 tomllib，旧解释器的 tomli）；合法注释、转义和点键与构建侧保持一致，无效配置直接报错。
 Qt 名字统一经 [qt_compat.py](../app/src/utils/qt_compat.py) 代理，不要求应用依赖构建器。MVVM 是模板提供的通用框架，构建器只依赖文件契约。
 
 ## 状态与生命周期
 
 application 是唯一对象图装配入口：注册一个无预设状态的 BaseViewModel，创建一个空白 MainWindow，并直接注入配置名称。模板不预建业务模型、服务、命令或子窗口。
 
-具体应用需要状态时扩展 BaseViewModel，使用 ObservableProperty 与命令绑定；需要模型或服务时按实际职责创建并由 application 注入。容器只保存视图、ViewModel 和唯一运行状态。共享 ViewModel 由容器统一清理，View 不重复销毁它。
+具体应用需要状态时扩展 BaseViewModel，使用 ObservableProperty 与命令绑定；绑定订阅 ViewModel 的属性名通知，首次绑定立即同步值，替换同名属性后继续更新，缺失属性、命令或控件接口明确报错；需要模型或服务时按实际职责创建并由 application 注入。容器只保存视图、ViewModel 和唯一运行状态。共享 ViewModel 由容器统一清理，View 不重复销毁它。
 同步退出由应用适配器清理；异步入口额外管理任务取消与服务逆序关闭，见 [发布与异步生命周期](RELEASE_AND_ASYNC.md)。具体业务与真实桌面交互需要应用自身验证。
 
 ## 构建上下文与输入锁
@@ -32,9 +32,11 @@ application 是唯一对象图装配入口：注册一个无预设状态的 Base
 CLI 完整解析后创建 BuildContext（应用路径、构建根、locked 模式），显式传入执行入口。
 执行入口用 ContextVar 在本次同步流水线范围绑定上下文；阶段通过路径访问器读取，
 不再导入 APP/BUILD/LOCK 等应用相关常量。首次读配置形成快照，异常和嵌套调用
-退出后恢复上一个上下文；独立工具调用在调用时解析默认配置。编译工作线程只执行
+退出后恢复上一个上下文。独立调用必须显式进入 `with use_context(BuildContext.create(...)):`，未绑定上下文（包括新线程）直接报错。编译工作线程只执行
 已经构造好的命令，不负责选择应用。
 
 输入锁位于应用根 builder.lock.json。锁定 wheel 校验只读取该锁，由 input_lock
 实现；wheel manifest 仅记录解析结果和导入名。缺失、重复、错误摘要明确失败，
 不回退 manifest。通过 --app <应用目录> --lock 生成该应用的输入锁。
+
+Target 只描述平台与架构，wheel 平台基线通过参数显式传入；RuntimeSpec 固定版本、ABI 与平台标签，创建后不会随活动应用改变。依赖声明读取归 config，Mach-O 签名归 native/signing，编译与发行共用它们而不互相导入。测试扫描包含函数内导入的构建模块依赖图，禁止循环依赖。

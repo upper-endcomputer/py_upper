@@ -347,14 +347,9 @@ def test_missing_local_configuration_points_at_the_template(tmp_path, monkeypatc
     """验证缺少本机配置时提示可复制的模板位置。"""
     from builder import config
 
-    monkeypatch.setattr(config, "app_config_path", lambda: tmp_path / "pyproject.toml")
-    monkeypatch.setattr(config, "app_template_path", lambda: tmp_path / "pyproject.toml.example")
-    try:
-        config.load_app_config()
-    except RuntimeError as exc:
-        assert "pyproject.toml.example" in str(exc)
-    else:
-        raise AssertionError("expected a missing-configuration error")
+    with config.use_context(config.BuildContext(tmp_path, tmp_path / "build")):
+        with pytest.raises(RuntimeError, match='pyproject.toml.example'):
+            config.load_app_config()
 
 
 def test_missing_local_configuration_survives_a_foreign_drive(tmp_path, monkeypatch):
@@ -372,11 +367,10 @@ def test_missing_local_configuration_survives_a_foreign_drive(tmp_path, monkeypa
         """模拟无法计算跨盘相对路径的 Path 行为。"""
         raise ValueError("path is on mount 'C:', start on mount 'D:'")
 
-    monkeypatch.setattr(config, "app_config_path", lambda: tmp_path / "pyproject.toml")
-    monkeypatch.setattr(config, "app_template_path", lambda: tmp_path / "pyproject.toml.example")
     monkeypatch.setattr(config.os.path, "relpath", cross_drive)
-    with pytest.raises(RuntimeError) as excinfo:
-        config.load_app_config()
+    with config.use_context(config.BuildContext(tmp_path, tmp_path / "build")):
+        with pytest.raises(RuntimeError) as excinfo:
+            config.load_app_config()
     assert "pyproject.toml.example" in str(excinfo.value)
 
 
@@ -412,8 +406,9 @@ def test_application_directory_can_live_outside_the_framework(tmp_path):
     app = _write_probe_app(tmp_path)
     code = (
         "import sys; sys.path.insert(0, 'tools'); "
-        "from builder.config import app_dir, app_config_path, app_name, entry_module; "
-        "print(app_dir()); print(app_config_path()); print(app_name()); print(entry_module())"
+        "from builder.config import BuildContext, use_context, app_dir, app_config_path, app_name, entry_module\n"
+        "with use_context(BuildContext.create()):\n"
+        "    print(app_dir()); print(app_config_path()); print(app_name()); print(entry_module())"
     )
     env = os.environ.copy()
     env["BUILDER_APP_DIR"] = str(app)
@@ -493,15 +488,15 @@ def test_target_matrix_and_platform_contract(monkeypatch):
         "macos-x86_64", "macos-arm64", "linux-x86_64", "linux-arm64",
     }
     assert TARGETS["windows-arm64"].triple == "aarch64-pc-windows-msvc"
-    assert TARGETS["macos-arm64"].primary_wheel_platform == "macosx_13_0_arm64"
+    assert config.wheel_platforms(TARGETS["macos-arm64"])[0] == "macosx_13_0_arm64"
     # Linux baselines are project configuration, so assert the derivation
     # instead of duplicating whatever app/pyproject.toml currently declares.
     monkeypatch.setattr(config, "dependency_config", lambda: {})
-    assert TARGETS["linux-x86_64"].wheel_platforms == ("manylinux_2_17_x86_64",)
+    assert config.wheel_platforms(TARGETS["linux-x86_64"]) == ("manylinux_2_17_x86_64",)
     monkeypatch.setattr(config, "dependency_config", lambda: {"manylinux": ["manylinux_2_39", "manylinux_2_34"]})
-    assert TARGETS["linux-x86_64"].wheel_platforms == ("manylinux_2_39_x86_64", "manylinux_2_34_x86_64")
-    assert TARGETS["linux-arm64"].wheel_platforms == ("manylinux_2_39_aarch64", "manylinux_2_34_aarch64")
-    assert TARGETS["linux-x86_64"].primary_wheel_platform == "manylinux_2_39_x86_64"
+    assert config.wheel_platforms(TARGETS["linux-x86_64"]) == ("manylinux_2_39_x86_64", "manylinux_2_34_x86_64")
+    assert config.wheel_platforms(TARGETS["linux-arm64"]) == ("manylinux_2_39_aarch64", "manylinux_2_34_aarch64")
+    assert config.wheel_platforms(TARGETS["linux-x86_64"])[0] == "manylinux_2_39_x86_64"
 
 
 def test_manylinux_baselines_are_validated(monkeypatch):
@@ -1675,7 +1670,7 @@ def test_local_runtime_manifest_round_trip(tmp_path):
     (sdk / "bin" / "python3.13").write_text("", encoding="utf-8")
     (sdk / "include" / "Python.h").write_text("", encoding="utf-8")
     runtime.mkdir()
-    spec = RuntimeSpec("local", "3.13.5", target, runtime, sdk)
+    spec = RuntimeSpec("local", "3.13.5", target, runtime, sdk, target.wheel_platforms(("manylinux_2_17",)))
     data = build_manifest(spec, {
         "python": "3.13.5",
         "python_tag": "cp313",
@@ -1904,7 +1899,7 @@ def test_target_python_points_the_compiler_at_the_sdk(tmp_path, monkeypatch):
     (sdk / "install" / "python.exe").write_bytes(b"")
     runtime_root.mkdir(parents=True)
 
-    spec = config.RuntimeSpec("pbs", "3.13.5", target, runtime_root, sdk)
+    spec = config.RuntimeSpec("pbs", "3.13.5", target, runtime_root, sdk, target.wheel_platforms(("manylinux_2_17",)))
     monkeypatch.setattr(runtime, "runtime_spec", lambda value: spec)
     monkeypatch.setattr(runtime, "ensure_sdk", lambda value: sdk)
     monkeypatch.setattr(runtime, "sdk_info", lambda value: {

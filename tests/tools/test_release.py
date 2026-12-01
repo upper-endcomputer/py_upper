@@ -77,14 +77,15 @@ def test_notarization_submits_zip_and_checks_status(tmp_path, monkeypatch, statu
 def test_signing_detects_extensionless_macho(tmp_path, monkeypatch):
     """验证没有扩展名的 Mach-O 文件也会参与签名。"""
     import struct
+    from builder.native import signing
     native = tmp_path / 'Python'
     native.write_bytes(struct.pack('<IIII', 0xfeedfacf, 0x0100000c, 0, 2) + bytes(64))
     text = tmp_path / 'readme'
     text.write_text('plain text')
     calls = []
-    monkeypatch.setattr(release.shutil, 'which', lambda _: 'codesign')
-    monkeypatch.setattr(release.subprocess, 'run', lambda cmd, **kw: calls.append(cmd))
-    release.sign_macos_files([text, native], 'Identity')
+    monkeypatch.setattr(signing.shutil, 'which', lambda _: 'codesign')
+    monkeypatch.setattr(signing.subprocess, 'run', lambda cmd, **kw: calls.append(cmd))
+    signing.sign_macos_files([text, native], 'Identity')
     assert len(calls) == 1 and calls[0][-1] == str(native)
 
 

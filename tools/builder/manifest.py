@@ -73,7 +73,7 @@ def build_manifest(spec: RuntimeSpec, sdk: dict[str, Any]) -> dict[str, Any]:
         "python": python,
         "python_major_minor": major_minor,
         "python_abi": abi,
-        "python_platform_tag": str(sdk.get("python_platform_tag") or spec.target.primary_wheel_platform),
+        "python_platform_tag": str(sdk.get("python_platform_tag") or spec.platform_tags[0]),
         "python_implementation": "cpython",
         "runtime": {"root": "."},
         "sdk": {"root": "configured"},

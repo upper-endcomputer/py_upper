@@ -1,4 +1,4 @@
-"""在已构建目标解释器与裁剪后依赖中验证 Qt/qasync、串口回环和 BLE 导入。"""
+"""在已构建目标解释器与裁剪后依赖中验证模板 Qt 与可选 qasync 事件循环。"""
 from __future__ import annotations
 
 from builder.diagnostics import redact
@@ -20,8 +20,6 @@ import sys
 from importlib.metadata import version
 import PySide6
 import shiboken6
-import bleak
-import serial
 from PySide6.QtWidgets import QApplication
 from qasync import QEventLoop
 
@@ -34,13 +32,8 @@ async def exercise():
     return "qasync-loop-ok"
 with loop:
     assert loop.run_until_complete(exercise()) == "qasync-loop-ok"
-with serial.serial_for_url("loop://") as port:
-    assert port.write(b"qt612") == 5
-    assert port.read(5) == b"qt612"
-assert callable(bleak.BleakScanner) and callable(bleak.BleakClient)
 print(json.dumps(dict(python=sys.version.split()[0], qt=PySide6.__version__,
-                     shiboken=shiboken6.__version__, qasync="event-loop passed",
-                     pyserial="loopback passed", bleak="import/API passed; no radio tested")))
+                     shiboken=shiboken6.__version__, qasync="event-loop passed")))
 '''
 
 
@@ -65,4 +58,6 @@ def main():
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    from builder.config import BuildContext, use_context
+    with use_context(BuildContext.create()):
+        raise SystemExit(main())

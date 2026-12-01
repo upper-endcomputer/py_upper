@@ -17,12 +17,10 @@ class MVVMBinding:
         self.property_name = property_name
         self._ui_elements: List[Any] = []
         self._value_converters: List[Callable[[Any], Any]] = []
-        self._unsubscribe = None
-        
-        # 订阅ViewModel属性变化
-        property_obj = viewmodel.get_property(property_name)
-        if property_obj:
-            self._unsubscribe = property_obj.subscribe(self._on_viewmodel_property_changed)
+        if viewmodel.get_property(property_name) is None:
+            raise ValueError(f"Unknown ViewModel property: {property_name}")
+        # 绑定属性名而非属性对象，使同名属性替换沿用同一条通知链。
+        self._unsubscribe = viewmodel.subscribe_property_changed(self._on_viewmodel_property_changed)
 
     def dispose(self) -> None:
         """解除订阅并释放控件引用。"""
@@ -47,32 +45,45 @@ class MVVMBinding:
         getter 是实现细节（Qt 里 setText/text、setWindowTitle/windowTitle 并不
         同形），猜错了就是静默读错值。
         """
-        self._ui_elements.append({
+        ui_info = {
             'element': ui_element,
             'attribute': attribute_name,
             'getter': getter_name,
-        })
+        }
+        self._update_element(ui_info, self._converted_value())
+        self._ui_elements.append(ui_info)
     
     def add_value_converter(self, converter: Callable[[Any], Any]) -> None:
         """添加值转换器"""
         self._value_converters.append(converter)
+        self._refresh()
     
     def _on_viewmodel_property_changed(self, event: PropertyChangedEvent) -> None:
         """ViewModel属性变化时更新UI"""
-        value = event.new_value
-        
-        # 应用值转换器
+        if event.property_name == self.property_name:
+            self._refresh()
+
+    def _converted_value(self):
+        """从当前属性读取值，初始同步和后续通知使用相同转换链。"""
+        value = self.viewmodel.get_property_value(self.property_name)
         for converter in self._value_converters:
             value = converter(value)
-        
-        # 更新所有关联的UI元素。setter 方法直接调用，普通属性才 setattr：
-        # setattr(label, 'setText', value) 只会把方法名覆盖成一个属性，界面不动。
+        return value
+
+    def _refresh(self):
+        """将当前属性值同步到全部控件。"""
+        value = self._converted_value()
         for ui_info in self._ui_elements:
-            target = getattr(ui_info['element'], ui_info['attribute'])
-            if callable(target):
-                target(value)
-            else:
-                setattr(ui_info['element'], ui_info['attribute'], value)
+            self._update_element(ui_info, value)
+
+    @staticmethod
+    def _update_element(ui_info, value):
+        """调用 setter 或写入属性，不覆盖控件的方法。"""
+        target = getattr(ui_info['element'], ui_info['attribute'])
+        if callable(target):
+            target(value)
+        else:
+            setattr(ui_info['element'], ui_info['attribute'], value)
     
     def update_viewmodel_from_ui(self) -> None:
         """从UI把第一个元素的值写回ViewModel"""
@@ -99,30 +110,22 @@ class CommandBinding:
         self.viewmodel = viewmodel
         self.command_name = command_name
         self.command = getattr(viewmodel, f"{command_name}_command", None)
+        if self.command is None:
+            raise ValueError(f"Unknown ViewModel command: {command_name}")
         self._ui_elements: List[Any] = []
         self._connections: List[Any] = []
     
     def add_ui_element(self, ui_element: Any, event_name: str = 'clicked') -> None:
         """添加UI元素到绑定"""
-        self._ui_elements.append({
-            'element': ui_element,
-            'event': event_name,
-        })
-        
-        # 连接UI事件到命令
-        if self.command:
-            try:
-                event_obj = getattr(ui_element, event_name)
-                callback = lambda param=None: self.command.execute(param)
-                event_obj.connect(callback)
-                self._connections.append((event_obj, callback))
-            except Exception as e:
-                print(f"Error binding command: {e}")
+        event_obj = getattr(ui_element, event_name)
+        callback = lambda param=None: self.command.execute(param)
+        event_obj.connect(callback)
+        self._connections.append((event_obj, callback))
+        self._ui_elements.append(ui_element)
     
     def execute(self, parameter: Any = None) -> None:
         """执行命令"""
-        if self.command:
-            self.command.execute(parameter)
+        self.command.execute(parameter)
 
     def dispose(self) -> None:
         """断开信号，避免关闭后的控件继续触发命令。"""
@@ -157,7 +160,11 @@ class ViewBase:
             raise ValueError("ViewModel not set")
         
         binding = MVVMBinding(self.viewmodel, property_name)
-        binding.add_ui_element(ui_element, attribute_name, getter_name)
+        try:
+            binding.add_ui_element(ui_element, attribute_name, getter_name)
+        except Exception:
+            binding.dispose()
+            raise
         self._bindings.append(binding)
         return binding
     

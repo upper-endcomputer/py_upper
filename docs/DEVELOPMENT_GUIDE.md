@@ -18,12 +18,12 @@
 源码运行需要先给所选解释器安装应用依赖。模板不替用户声明依赖；本机配置中的依赖和目标 runtime 需自行选择。
 
 ```bash
-python -m pip install PySide6
+python -m pip install PySide6 "tomli; python_version < '3.11'"
 python app/src/main.py
 python tools/build.py --doctor
 ```
 
-模板是一个空白主窗口；需要异步生命周期时按需声明 qasync。源码模式应用名读取本机配置，缺失时回退模板；构建仍要求本机配置。
+模板是一个空白主窗口；需要异步生命周期时按需声明 qasync。源码模式应用名读取本机配置，缺失时回退模板；构建仍要求本机配置。源码解释器早于 Python 3.11 时需安装 tomli，模板的 source extra 记录这一开发依赖；打包应用从 launcher 读取名称，不因此引入 TOML 运行时依赖。
 同一工作区构建受锁保护；多工作区默认共享构建根，也会互斥。并行工作请分别指定 `BUILDER_BUILD_ROOT`。
 clean 只清当前构建根并保留 dist。不要删运行中的缓存或手改生成的 C 文件。
 

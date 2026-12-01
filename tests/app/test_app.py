@@ -113,8 +113,40 @@ def test_application_imports_without_base_modules(tmp_path):
     shutil.copytree(source / "src", copied / "src", ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copyfile(source / "pyproject.toml.example", copied / "pyproject.toml.example")
     result = subprocess.run(
-        [sys.executable, "-IS", "-c", "import sys; sys.path.insert(0, 'src'); import application; from utils.paths import app_name; assert callable(application.main); assert app_name(); assert not any(n.startswith(('builder', 'PySide', 'PyQt')) for n in sys.modules)"],
+        [sys.executable, "-I", "-c", "import sys; sys.path.insert(0, 'src'); import application; from utils.paths import app_name; assert callable(application.main); assert app_name(); assert not any(n.startswith(('builder', 'PySide', 'PyQt')) for n in sys.modules)"],
         cwd=copied, env=dict(os.environ, PYTHONPATH=""), capture_output=True, text=True, timeout=10,
     )
     assert result.returncode == 0, result.stderr
     assert result.stdout == ""
+
+
+@pytest.mark.parametrize('content,expected', [
+    ('[tool.builder.app] # title\nname = "Custom"\n', 'Custom'),
+    ('[tool.builder.app]\nname = "\\u4e0a\\u4f4d\\u673a"\n', '上位机'),
+    ('[tool.builder.app]\nname = "A \\"quoted\\" App"\n', 'A "quoted" App'),
+    ('tool.builder.app.name = "Dotted"\n', 'Dotted'),
+    ('[tool.builder.app]\nname = """Multi-line syntax"""\n', 'Multi-line syntax'),
+])
+def test_source_name_uses_toml_semantics(tmp_path, monkeypatch, content, expected):
+    """合法 TOML 的注释、转义和键形式不能改变名称语义。"""
+    from utils import paths
+    (tmp_path / 'pyproject.toml').write_text(content, encoding='utf-8')
+    monkeypatch.setattr(paths, '_project_root', lambda: tmp_path)
+    monkeypatch.delenv(paths.APP_NAME_ENV, raising=False)
+    assert paths.app_name() == expected
+
+
+@pytest.mark.parametrize('content', [
+    '[tool.builder.app]\nname = "unfinished',
+    '[tool.builder.app]\nname = ""',
+    '[tool.builder.app]\nname = "../other"',
+    '[tool.builder.app]\nname = 42',
+])
+def test_source_name_rejects_invalid_configuration(tmp_path, monkeypatch, content):
+    """存在但无效的本机配置不能静默回退到模板名称。"""
+    from utils import paths
+    (tmp_path / 'pyproject.toml').write_text(content, encoding='utf-8')
+    monkeypatch.setattr(paths, '_project_root', lambda: tmp_path)
+    monkeypatch.delenv(paths.APP_NAME_ENV, raising=False)
+    with pytest.raises(ValueError):
+        paths.app_name()

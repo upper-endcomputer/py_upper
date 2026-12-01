@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import install_fake_binding
+from qt_fakes import install_fake_binding
 
 
 # Every fake widget registers itself so a test can reach what the view built

@@ -31,6 +31,10 @@ description = "py_upper standalone Python application"
 # wheels for every target and installs them into the bundle.
 dependencies = []
 
+[project.optional-dependencies]
+# Standard TOML parsing for source execution on Python before 3.11.
+source = ["tomli; python_version < '3.11'"]
+
 [tool.setuptools]
 package-dir = {"" = "src"}
 

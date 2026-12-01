@@ -58,4 +58,6 @@ def main():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from builder.config import BuildContext, use_context
+    with use_context(BuildContext.create()):
+        raise SystemExit(main())

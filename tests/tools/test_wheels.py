@@ -143,7 +143,7 @@ def test_pip_target_arguments_use_target_compatibility_set():
 
     args = _pip_args(TARGETS["macos-arm64"])
     platforms = [args[i + 1] for i, value in enumerate(args[:-1]) if value == "--platform"]
-    assert platforms == list(TARGETS["macos-arm64"].wheel_platforms)
+    assert platforms == list(TARGETS["macos-arm64"].wheel_platforms(()))
     assert args.count("--abi") == 3
 
 

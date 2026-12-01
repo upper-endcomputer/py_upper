@@ -12,6 +12,7 @@ import zipfile
 from pathlib import Path
 
 from .config import (
+    dependency_specs,
     app_dir, build_dir, DIST, Target, app_name, cython_merge_mode, entry_module,
     entry_source, host_target, optimize_config, runtime_executable, runtime_spec,
     staging_dir, target_extension_suffix, target_runtime_dir,
@@ -30,7 +31,7 @@ from .application_build import (
     merged_bundle_relative, merged_groups, module_name, selected_sources,
 )
 from .runtime import runtime_pip_payloads
-from .wheels import WHEEL_MANIFEST, dependency_specs, wheel_dir
+from .wheels import WHEEL_MANIFEST, wheel_dir
 
 
 def _expected_extension(site: Path, source: Path, suffix: str) -> Path:

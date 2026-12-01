@@ -5,11 +5,6 @@ from __future__ import annotations
 
 import sys
 import types
-from pathlib import Path
-
-APP = Path(__file__).resolve().parents[2] / "app"
-sys.path.insert(0, str(APP / "src"))
-
 QT_BINDINGS = ("PySide6", "PyQt6", "PySide2", "PyQt5")
 
 

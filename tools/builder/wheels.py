@@ -16,18 +16,10 @@ from pathlib import Path, PureWindowsPath
 
 from .fs import sha256, copy_tree_contents
 
-from .config import app_dir, build_dir, current_context, ROOT, Target, dependency_config, host_target, load_app_config, optimize_config, pip_cache_dir, pip_transfer_args, python_version, require_local_python, runtime_executable, wheel_dir
+from .config import app_dir, wheel_platforms, build_dir, current_context, ROOT, Target, dependency_config, host_target, dependency_specs, optimize_config, pip_cache_dir, pip_transfer_args, python_version, require_local_python, runtime_executable, wheel_dir
 
 WHEEL_MANIFEST = "manifest.json"
 MANIFEST_FORMAT = 4
-
-
-def dependency_specs() -> list[str]:
-    """读取项目直接依赖并去除空项；非数组配置抛出 RuntimeError。"""
-    value = load_app_config().get("project", {}).get("dependencies", [])
-    if not isinstance(value, list):
-        raise RuntimeError("[project].dependencies must be an array of requirement strings")
-    return [str(item).strip() for item in value if str(item).strip()]
 
 
 def _find_links() -> list[str]:
@@ -66,7 +58,7 @@ def _tag_args(target: Target) -> list[str]:
         "--abi", "abi3",
         "--abi", "none",
     ]
-    for platform_tag in target.wheel_platforms:
+    for platform_tag in wheel_platforms(target):
         args.extend(["--platform", platform_tag])
     return args
 

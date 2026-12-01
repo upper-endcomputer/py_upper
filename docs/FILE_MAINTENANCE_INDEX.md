@@ -36,7 +36,7 @@
 | [tests/app/test_template.py](../tests/app/test_template.py) | 验证空白模板的装配、Qt 事件循环与资源清理。 | 文件内中文说明 |
 | [tests/tools/test_optimization_fixes.py](../tests/tools/test_optimization_fixes.py) | 验证缓存、签名、发布和关闭流程的整改边界；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [tests/app/test_qt_compat.py](../tests/app/test_qt_compat.py) | 验证Qt binding 延迟导入和统一接口；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [tests/app/conftest.py](../tests/app/conftest.py) | 为测试提供统一导入路径和假 Qt fixture；假对象验证装配，不能替代真实平台运行。 | 文件内中文说明 |
+| [tests/app/qt_fakes.py](../tests/app/qt_fakes.py) | 为应用测试提供独立假 Qt 工具；假对象验证装配，不能替代真实平台运行。 | 文件内中文说明 |
 | [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) | 中文项目文档：docs/ARCHITECTURE.md；历史评估和测试数字保留时间边界，不冒充当前结果。 | 索引说明；保持格式或许可 |
 | [docs/CONFIGURATION_REFERENCE.md](../docs/CONFIGURATION_REFERENCE.md) | 中文项目文档：docs/CONFIGURATION_REFERENCE.md；历史评估和测试数字保留时间边界，不冒充当前结果。 | 索引说明；保持格式或许可 |
 | [docs/DEVELOPMENT_GUIDE.md](../docs/DEVELOPMENT_GUIDE.md) | 中文项目文档：docs/DEVELOPMENT_GUIDE.md；历史评估和测试数字保留时间边界，不冒充当前结果。 | 索引说明；保持格式或许可 |
@@ -133,7 +133,7 @@
 - [tests/tools/test_test_layout.py](../tests/tools/test_test_layout.py)：磁盘测试模块归属、真实收集集合与重复节点门禁。
 - [tests/tools/builder/test_launcher_contract.py](../tests/tools/builder/test_launcher_contract.py)：无需编译器的 CMake、编译定义与嵌入入口/smoke 生成契约。
 
-| [tools/ci_gui_dependencies.py](../tools/ci_gui_dependencies.py) | 使用目标解释器验证裁剪后 Qt/qasync 事件循环、pyserial 回环及 BLE 导入；不代替硬件实测。 | 文件内中文说明 |
+| [tools/ci_gui_dependencies.py](../tools/ci_gui_dependencies.py) | 使用目标解释器验证裁剪后 Qt/qasync 事件循环；只依赖通用模板能力。 | 文件内中文说明 |
 
 | [conftest.py](../conftest.py) | 全仓项目文件测试收集，不设置测试目录白名单。 |
 
@@ -150,3 +150,9 @@
 | [.codex/skills/py-upper/SKILL.md](../.codex/skills/py-upper/SKILL.md) | 构建技能入口与验证流程 | 文件内说明 |
 | [tests/tools/test_startup_benchmark.py](../tests/tools/test_startup_benchmark.py) | 启动探针平台布局与版本解析回归 | 文件内说明 |
 | [tests/tools/test_build_context.py](../tests/tools/test_build_context.py) | 应用选择、上下文恢复和锁隔离回归 | 文件内说明 |
+
+| 文件 | 职责 | 说明 |
+| --- | --- | --- |
+| [tests/tools/conftest.py](../tests/tools/conftest.py) | 隔离构建测试上下文，不污染应用独立测试 | 文件内说明 |
+| [tests/tools/test_module_dependencies.py](../tests/tools/test_module_dependencies.py) | 扫描构建模块导入图，禁止包括局部导入在内的循环 | 文件内说明 |
+| [tools/builder/native/signing.py](../tools/builder/native/signing.py) | 编译与发布共用的 Mach-O 签名，不依赖流水线装配 | 文件内说明 |

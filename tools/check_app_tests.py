@@ -1,7 +1,7 @@
 """复制纯应用及其独立测试，拒绝旧布局、基座导入和通过跳过掩盖的依赖。"""
 from __future__ import annotations
 
-from builder.config import build_dir
+from builder.config import build_root
 
 import argparse
 import ast
@@ -47,7 +47,7 @@ def main():
                     continue
                 print('FAIL: base dependency in', path)
                 return 1
-    temporary = build_dir() / 'app-selftest'
+    temporary = build_root() / 'app-selftest'
     temporary.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='app-selftest-', dir=temporary) as directory:
         copy = Path(directory)

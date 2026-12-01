@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import install_fake_binding
+from qt_fakes import install_fake_binding
 
 SRC = Path(__file__).resolve().parents[2] / "app" / "src"
 
@@ -187,7 +187,10 @@ def test_two_way_binding_needs_an_explicit_getter():
     with pytest.raises(ValueError, match="getter_name"):
         one_way.update_viewmodel_from_ui()
 
-    two_way = view.bind_property("message", Field(), "text", getter_name="text")
+    field = Field()
+    two_way = view.bind_property("message", field, "text", getter_name="text")
+    assert field.text == "a"
+    field.text = "from the widget"
     two_way.update_viewmodel_from_ui()
     assert viewmodel.get_property_value("message") == "from the widget"
 
@@ -245,3 +248,53 @@ def test_every_mvvm_module_imports(monkeypatch):
             parts.pop()
         imported.append(importlib.import_module(".".join(parts)))
     assert len(imported) >= 8
+
+
+def test_binding_syncs_initial_replacement_and_converted_values():
+    """绑定按名称订阅，替换属性、转换值和释放后的行为保持一致。"""
+    from types import SimpleNamespace
+    from mvvm.core import BaseViewModel, ObservableProperty
+    from mvvm.views import ViewBase
+    vm = BaseViewModel()
+    old = ObservableProperty(42)
+    vm._register_property('value', old)
+    vm._register_property('other', ObservableProperty(0))
+    widget = SimpleNamespace(value=-1)
+    view = ViewBase(vm)
+    binding = view.bind_property('value', widget)
+    assert widget.value == 42
+    binding.add_value_converter(lambda value: value * 2)
+    assert widget.value == 84
+    vm.set_property_value('other', 10)
+    assert widget.value == 84
+    vm._register_property('value', ObservableProperty(100))
+    assert widget.value == 200
+    old.set_value(-1)
+    assert widget.value == 200
+    vm.set_property_value('value', 101)
+    assert widget.value == 202
+    view.dispose()
+    vm.set_property_value('value', 102)
+    assert widget.value == 202
+
+
+def test_binding_errors_fail_during_assembly_without_retaining_subscription():
+    """名称或控件接口错误显式失败，失败绑定不能遗留 ViewModel 订阅。"""
+    from types import SimpleNamespace
+    from mvvm.core import BaseViewModel, ObservableProperty, RelayCommand
+    from mvvm.views import ViewBase
+    vm = BaseViewModel()
+    vm._register_property('value', ObservableProperty(1))
+    view = ViewBase(vm)
+    with pytest.raises(ValueError, match='Unknown ViewModel property'):
+        view.bind_property('typo', SimpleNamespace(value=0))
+    with pytest.raises(AttributeError):
+        view.bind_property('value', object())
+    assert not vm._property_changed_listeners
+    assert not view._bindings
+    with pytest.raises(ValueError, match='Unknown ViewModel command'):
+        view.bind_command('typo', object())
+    vm.action_command = RelayCommand(lambda value: None)
+    with pytest.raises(AttributeError):
+        view.bind_command('action', object())
+    assert not view._command_bindings

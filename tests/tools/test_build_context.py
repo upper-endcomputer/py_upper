@@ -1,5 +1,6 @@
 """验证同进程多应用选择、异常恢复及跨线程上下文隔离。"""
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import Context
 import os
 
 import pytest
@@ -54,3 +55,34 @@ def test_build_configuration_is_a_snapshot(tmp_path):
         assert config_bytes() == original
     with use_context(BuildContext(tmp_path, tmp_path / 'build')):
         assert app_name() == 'Second'
+
+
+def test_configuration_requires_an_explicit_context_in_every_thread():
+    """无上下文和新工作线程不能悄悄选择默认应用。"""
+    from builder.config import app_name, config_bytes
+    for read in (app_dir, app_name, config_bytes):
+        with pytest.raises(RuntimeError, match='No active BuildContext'):
+            Context().run(read)
+    with ThreadPoolExecutor(1) as pool:
+        with pytest.raises(RuntimeError, match='No active BuildContext'):
+            pool.submit(app_dir).result()
+
+
+def test_runtime_spec_keeps_its_tags_when_application_changes(tmp_path):
+    """目标标签只由显式输入计算；已创建规格不随活动应用切换而变化。"""
+    from builder.config import TARGETS, runtime_spec
+    target = TARGETS['linux-x86_64']
+    specs = []
+    for number, (version, baseline) in enumerate((('3.11.9', 'manylinux_2_17'), ('3.13.5', 'manylinux_2_34'))):
+        app = tmp_path / str(number)
+        app.mkdir()
+        (app / 'pyproject.toml').write_text(
+            '[tool.builder.runtime]\npython="' + version + '"\n'
+            '[tool.builder.dependencies]\nmanylinux=["' + baseline + '"]\n', encoding='utf-8')
+        with use_context(BuildContext(app, tmp_path / 'build')):
+            specs.append(runtime_spec(target))
+    assert [(spec.abi_tag, spec.platform_tags) for spec in specs] == [
+        ('cp311', ('manylinux_2_17_x86_64',)), ('cp313', ('manylinux_2_34_x86_64',))]
+    assert Context().run(target.wheel_platforms, ('manylinux_2_28',)) == ('manylinux_2_28_x86_64',)
+    from builder.manifest import build_manifest
+    assert Context().run(build_manifest, specs[0], {})['python_platform_tag'] == 'manylinux_2_17_x86_64'

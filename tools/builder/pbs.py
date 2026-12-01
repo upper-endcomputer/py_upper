@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import quote, unquote
 
-from .config import CACHE, Target, pbs_release, pbs_sdk_dir, python_version
+from .config import CACHE, wheel_platforms, Target, pbs_release, pbs_sdk_dir, python_version
 from .fs import copy_tree_contents, sha256
 from .net import download, http_json, http_text
 
@@ -536,6 +536,6 @@ def sdk_info(target: Target) -> dict:
         "include_dir": str(include),
         "python_major_minor": ".".join(actual_python.split(".")[:2]),
         "python_tag": "cp" + "".join(actual_python.split(".")[:2]),
-        "python_platform_tag": target.primary_wheel_platform,
+        "python_platform_tag": wheel_platforms(target)[0],
         "python_implementation_name": "cpython",
     }

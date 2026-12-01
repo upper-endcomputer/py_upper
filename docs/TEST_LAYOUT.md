@@ -1,7 +1,7 @@
 # 测试与 CI
 
 根 pytest.ini 是唯一测试配置。根 conftest.py 按 Git 项目文件归属发现测试，包含未跟踪新增文件，不按目录白名单过滤；忽略的缓存和产物不参与收集。
-应用测试位于 tests/app，基座测试位于 tests/tools，launcher 测试位于 tests/tools/builder。tests/conftest.py 提供路径，tests/app/conftest.py 提供 fake Qt；fake 不能替代真实 Qt。
+应用测试位于 tests/app，基座测试位于 tests/tools，launcher 测试位于 tests/tools/builder。tests/conftest.py 提供路径，tests/app/qt_fakes.py 提供 fake Qt，tests/tools/conftest.py 为每个构建测试建立独立 BuildContext；fake 不能替代真实 Qt。
 
 ## 本地命令
 
@@ -34,6 +34,7 @@ python -m coverage report
 [validate.yml](../.github/workflows/validate.yml) 对 push、PR、手动与定时触发执行完整链路，不设分支、tag、路径过滤。
 scope 从官方安装清单生成宿主版本矩阵（含预发布），从 PySide6 元数据选择兼容 runtime；结果以该次 job 输出为准，不在文档固定最新版本。
 scope 执行 Ruff 0.17.6 的 E9,F 门禁；不覆盖 E402、全量风格规则或静态类型检查。当前没有 mypy/pyright 门禁。
+CI 应用依赖限于 Qt 与可选 qasync，不预装串口、BLE 等业务库；Windows x86 无 Qt wheel，只验证无第三方依赖的工具链与模板打包。
 版本腿执行全量测试、注释检查和独立应用副本；原生矩阵执行测试、E2E、doctor、构建与所选 GUI smoke。Linux ARM64 生成 TGZ/DEB 并解包验证；七目标清单汇总后由 CI / required 阻断失败。
 没有项目 concurrency group/max-parallel，fail-fast=false；实际并发由平台容量决定。定时触发从默认分支读取工作流。
 GUI offscreen、mock 签名与安装包生成不替代真实桌面、正式证书、公证、安装升级卸载验收。

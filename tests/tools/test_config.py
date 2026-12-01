@@ -89,7 +89,7 @@ def test_python_tag_omits_the_patch_version(monkeypatch, version, tag):
     """wheel 的 Python 标签只包含主次版本，补丁号不能泄漏进 ABI 标签。"""
     from builder import config
     monkeypatch.setattr(config, 'python_version', lambda: version)
-    assert TARGETS['windows-x86_64'].python_tag == tag
+    assert runtime_spec(TARGETS['windows-x86_64']).abi_tag == tag
 
 
 def test_import_library_search_skips_stable_abi_only_directory(tmp_path):
@@ -110,8 +110,7 @@ def test_builder_requires_its_own_configuration_table(tmp_path, monkeypatch, con
     import builder.config as config
     path = tmp_path / "pyproject.toml"
     path.write_text(content, encoding="utf-8")
-    monkeypatch.setattr(config, "app_config_path", lambda: path)
-    with pytest.raises(RuntimeError, match=r"\[tool\.builder\] must be a table"):
+    with config.use_context(config.BuildContext(tmp_path, tmp_path / "build")), pytest.raises(RuntimeError, match=r"\[tool\.builder\] must be a table"):
         config.builder_config()
 
 
@@ -123,5 +122,5 @@ def test_builder_table_is_independent_of_other_tools(tmp_path, monkeypatch):
         "[tool.builder.runtime]\npython = '3.13.5'\n\n[tool.other.runtime]\npython = '3.7.17'\n",
         encoding="utf-8",
     )
-    monkeypatch.setattr(config, "app_config_path", lambda: path)
-    assert config.builder_config()["runtime"]["python"] == "3.13.5"
+    with config.use_context(config.BuildContext(tmp_path, tmp_path / "build")):
+        assert config.builder_config()["runtime"]["python"] == "3.13.5"

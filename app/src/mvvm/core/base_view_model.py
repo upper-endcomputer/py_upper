@@ -7,6 +7,7 @@ Base ViewModel for MVVM
 
 from typing import Any, Callable, Dict, Optional
 from mvvm.core.observable import ObservableProperty, PropertyChangedEvent
+from utils.diagnostics import report_exception
 
 
 class BaseViewModel:
@@ -31,6 +32,9 @@ class BaseViewModel:
     
     def _register_property(self, name: str, property_obj: ObservableProperty) -> None:
         """注册一个属性并设置其名称"""
+        previous = self._properties.get(name)
+        if previous is property_obj:
+            return
         unsubscribe = self._property_unsubscribers.pop(name, None)
         if unsubscribe:
             unsubscribe()
@@ -38,6 +42,8 @@ class BaseViewModel:
         self._properties[name] = property_obj
         # 订阅属性变化事件
         self._property_unsubscribers[name] = property_obj.subscribe(self._on_property_changed)
+        if previous is not None and previous.get_value() != property_obj.get_value():
+            self._on_property_changed(PropertyChangedEvent(name, previous.get_value(), property_obj.get_value()))
     
     def get_property(self, name: str) -> Optional[ObservableProperty]:
         """获取指定名称的属性"""
@@ -65,7 +71,7 @@ class BaseViewModel:
             try:
                 listener(event)
             except Exception as e:
-                print(f"Error in property changed listener: {e}")
+                report_exception("Error in property changed listener", e)
         
         # 调用虚方法，便于子类处理特定的属性变化
         self.on_property_changed(event)

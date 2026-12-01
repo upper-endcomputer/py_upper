@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import QT_BINDINGS, install_fake_binding
+from qt_fakes import QT_BINDINGS, install_fake_binding
 
 SHIM = "utils.qt_compat"
 

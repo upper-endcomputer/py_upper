@@ -16,7 +16,7 @@ def test_manifest_round_trip_is_portable_and_hashed(tmp_path):
     runtime.mkdir(); (sdk / "bin").mkdir(parents=True); (sdk / "include").mkdir()
     (sdk / "bin" / "python3.13").write_text("", encoding="utf-8")
     (sdk / "include" / "Python.h").write_text("", encoding="utf-8")
-    spec = RuntimeSpec("local", "3.13.5", target, runtime, sdk)
+    spec = RuntimeSpec("local", "3.13.5", target, runtime, sdk, target.wheel_platforms(("manylinux_2_17",)))
     data = build_manifest(spec, {"python":"3.13.5","python_tag":"cp313","python_platform_tag":"manylinux_2_17_x86_64","python_executable":sdk/"bin/python3.13","include_dir":sdk/"include"})
     validate_manifest(data, target, spec)
     assert data["python_executable"] == "bin/python3.13"

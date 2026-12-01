@@ -3,8 +3,6 @@
 # 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 from __future__ import annotations
 
-
-
 import hashlib
 import json
 import os
@@ -19,7 +17,7 @@ from pathlib import Path
 import pytest
 
 from builder.compat import tomllib
-from builder.config import host_target
+from builder.config import wheel_platforms, host_target
 from builder.native.bundle import ad_hoc_sign
 from builder.native.deps import _system_dependency
 from builder.native.inspect import native_files
@@ -226,7 +224,7 @@ def _make_local_runtime(repo: Path) -> str:
         "python": version,
         "python_major_minor": major_minor,
         "python_abi": f"cp{digits}",
-        "python_platform_tag": target.primary_wheel_platform,
+        "python_platform_tag": wheel_platforms(target)[0],
         "python_implementation": "cpython",
         "runtime": {"root": "."},
         "sdk": {"root": "configured"},
@@ -300,7 +298,7 @@ def _make_test_wheels(repo: Path) -> Path:
     # The packaged application imports this wheel, so it has to be built for the
     # host architecture and tagged with the host platform: a wheel compiled for
     # another architecture would only surface at the very end of the build.
-    make_native_wheel(wheel_dir, platform_tag=target.primary_wheel_platform)
+    make_native_wheel(wheel_dir, platform_tag=wheel_platforms(target)[0])
     return wheel_dir
 
 

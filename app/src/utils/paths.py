@@ -16,7 +16,6 @@ BUNDLE_HOME_ENV = "BUILDER_HOME"
 # renaming the executable is supported.
 APP_NAME_ENV = "BUILDER_APP_NAME"
 
-_APP_NAME_SECTION = "tool.builder.app"
 # Mirrors the packager's own fallback, for the case where neither a launcher nor
 # a pyproject.toml is reachable.
 _DEFAULT_APP_NAME = "Upper"
@@ -86,11 +85,7 @@ def app_name() -> str:
 
 
 def _declared_app_name() -> str | None:
-    # app/src/utils -> app/pyproject.toml. Inside a package there is no source
-    # path to count from; the launcher's export is the only source there. The
-    # read stays hand-rolled because `tomllib` is Python 3.11+ and this
-    # application supports 3.8.
-    """从源码项目的指定 TOML 节读取名称；这里只解析单行字符串，不是通用 TOML 解析器。"""
+    """用标准 TOML 解析应用名称；源码运行的旧 Python 需要 tomli。"""
     root = _project_root()
     if root is None:
         return None
@@ -99,24 +94,18 @@ def _declared_app_name() -> str | None:
         project = root / "pyproject.toml.example"
     if not project.is_file():
         return None
-    section = None
-    for line in project.read_text(encoding="utf-8").splitlines():
-        entry = line.strip()
-        if entry.startswith("[") and entry.endswith("]"):
-            section = entry[1:-1].strip()
-        elif section == _APP_NAME_SECTION and "=" in entry:
-            key, _, value = entry.partition("=")
-            if key.strip() == "name":
-                return _toml_string(value.strip())
-    return None
-
-
-def _toml_string(value: str) -> str | None:
-    """提取简单单行引号字符串；不解码转义序列，多行值不在支持范围内。"""
-    quote = value[:1]
-    if quote not in {'"', "'"}:
-        return None
-    end = value.find(quote, 1)
-    if end <= 0:
-        return None
-    return value[1:end] or None
+    if sys.version_info >= (3, 11):
+        import tomllib
+    else:
+        import tomli as tomllib
+    with project.open("rb") as stream:
+        data = tomllib.load(stream)
+    for key in ("tool", "builder", "app"):
+        data = data.get(key, {})
+        if not isinstance(data, dict):
+            raise ValueError("[tool.builder.app] must be a table")
+    value = data.get("name", _DEFAULT_APP_NAME)
+    if (not isinstance(value, str) or not value.strip() or value.strip() in {".", ".."}
+            or any(sep in value for sep in ("/", "\\"))):
+        raise ValueError("[tool.builder.app].name must be a single application name")
+    return value.strip()

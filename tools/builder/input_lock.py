@@ -8,9 +8,8 @@ from pathlib import Path
 
 from .fs import sha256
 
-from .config import lock_path, Target, app_config_label, load_app_config, python_version, runtime_provider, runtime_spec, wheel_dir
+from .config import lock_path, dependency_specs, Target, app_config_label, load_app_config, python_version, runtime_provider, runtime_spec, wheel_dir
 from .manifest import manifest_hash, read_manifest
-from .wheels import dependency_specs
 
 FORMAT = 5
 
