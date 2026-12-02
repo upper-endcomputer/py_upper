@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from .diagnostics import redact
 
+import csv
 import json
 import hashlib
 import os
@@ -189,18 +190,23 @@ def _record_import_roots(dist_info: Path) -> set[str]:
     record = dist_info / "RECORD"
     if not record.exists():
         return names
-    for line in record.read_text(encoding="utf-8", errors="replace").splitlines():
-        entry = line.split(",", 1)[0].strip()
-        if not entry or entry.endswith("/") or entry.startswith(".."):
-            continue
-        head, _, tail = entry.partition("/")
-        if head.endswith((".dist-info", ".data")) or head.startswith("."):
-            continue
-        if tail:
-            if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", head):
+    with record.open(encoding="utf-8", newline="") as stream:
+        for row in csv.reader(stream):
+            if not row:
+                continue
+            entry = row[0]
+            head, _, tail = entry.partition("/")
+            if head.endswith(".data"):
+                bucket, _, content = tail.partition("/")
+                if bucket not in {"purelib", "platlib"}:
+                    continue
+                head, _, tail = content.partition("/")
+            if not tail:
+                if not head.endswith((".py", ".so", ".pyd")):
+                    continue
+                head = head.split(".", 1)[0]
+            if head.isidentifier():
                 names.add(head)
-        elif entry.endswith(".py") and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*\.py", entry):
-            names.add(entry[:-3])
     return names
 
 
@@ -222,7 +228,8 @@ def _top_level_imports(dist_info: Path) -> list[str]:
                 declared.add(value)
 
     installed = _record_import_roots(dist_info)
-    if installed:
+    if (dist_info / "RECORD").is_file():
+        # A metadata-only wheel has an empty set of imports.
         # A name RECORD does not mention is not importable from this
         # distribution. When nothing declared survives, RECORD is the only
         # remaining description of what the distribution installs.

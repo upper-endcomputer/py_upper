@@ -472,8 +472,9 @@ def test_install_cache_preserves_data_and_does_not_publish_failed_extraction(tmp
         archive.writestr('demo_pkg-1.0.0.data/data/share/config.json', '{}')
     cached = wheels._installed_wheels(host_target(), _records(wheel))
     assert (cached / 'runtime-data/share/config.json').read_text() == '{}'
-    conflicting = make_wheel(tmp_path / 'conflicting', payload='different')
-    conflicting = conflicting.rename(wheel.parent / ("other-" + conflicting.name))
+    other = make_wheel(tmp_path / 'conflicting', payload='different')
+    conflicting = wheel.parent / ("other-" + other.name)
+    other.rename(conflicting)
     with pytest.raises(RuntimeError, match='collision'):
         wheels._installed_wheels(host_target(), _records(wheel, conflicting))
     assert (cached / 'site-packages/demo_pkg/__init__.py').read_text() == "VALUE='ok'\n"
@@ -506,3 +507,26 @@ def test_locked_install_reuses_verified_hash_for_cache_and_manifest(tmp_path, mo
     manifest = json.loads((wheel.parent / "manifest.json").read_text())
     assert manifest["wheels"] == expected
     assert calls == [wheel]
+
+
+def test_metadata_only_distribution_has_no_synthetic_import(tmp_path):
+    """元包仅通过依赖提供功能，RECORD 中没有对应它自身的导入名。"""
+    from builder.wheels import _top_level_imports
+    dist = tmp_path / "pyside6-6.12.1.dist-info"
+    dist.mkdir()
+    (dist / "RECORD").write_text(dist.name + "/METADATA,,\n")
+    assert _top_level_imports(dist) == []
+
+
+def test_record_preserves_native_and_relocated_imports(tmp_path):
+    """目标 wheel 的扩展名和 .data 下的可导入目录均进入冒烟列表。"""
+    from builder.wheels import _top_level_imports
+    dist = tmp_path / "demo-1.dist-info"
+    dist.mkdir()
+    (dist / "RECORD").write_text(
+        "core.abi3.so,,\n"
+        "demo-1.data/platlib/codec.pyd,,\n"
+        "demo-1.data/purelib/pkg/__init__.py,,\n"
+        "demo-1.data/data/config/file,,\n"
+    )
+    assert _top_level_imports(dist) == ["codec", "core", "pkg"]
