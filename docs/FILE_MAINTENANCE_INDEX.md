@@ -50,15 +50,15 @@
 | [launcher/src/sha3.h](../launcher/src/sha3.h) | 实现与 Python SHAKE-256 对齐的 Keccak 运算；当前目标为小端平台，修改时必须对照协议测试向量。 | 文件内中文说明 |
 | [pytest.ini](../pytest.ini) | 统一收集构建器与示例测试；需要真实构建的 E2E 由环境变量显式启用。 | 文件内中文说明 |
 | [tests/tools/test_build_tool_compat.py](../tests/tools/test_build_tool_compat.py) | 验证宿主版本、平台工具链和 CLI 配置契约；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [tests/tools/launcher/test_cache_leases.py](../tests/tools/launcher/test_cache_leases.py) | 验证真实 C++ 缓存租约和淘汰行为；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/builder/test_cache_leases.py](../tests/tools/builder/test_cache_leases.py) | 验证真实 C++ 缓存租约和淘汰行为；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [tests/tools/test_cython_dependencies.py](../tests/tools/test_cython_dependencies.py) | 验证外部声明变更与增量输出一致性；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [tests/tools/test_doctor.py](../tests/tools/test_doctor.py) | 验证构建环境诊断；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [tests/tools/test_e2e_local.py](../tests/tools/test_e2e_local.py) | 验证本机 runtime 与 wheel 的完整打包及迁移启动；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [tests/tools/test_egg.py](../tests/tools/test_egg.py) | 验证归档认证、读取和缓存安全边界；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [tests/tools/test_incremental_build.py](../tests/tools/test_incremental_build.py) | 验证Cython 与原生编译的增量命中及失效；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [tests/tools/launcher/test_launcher_deployment.py](../tests/tools/launcher/test_launcher_deployment.py) | 验证launcher 部署和路径定位；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/builder/test_launcher_deployment.py](../tests/tools/builder/test_launcher_deployment.py) | 验证launcher 部署和路径定位；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [tests/tools/test_release.py](../tests/tools/test_release.py) | 验证安装包生成、签名、公证及发布边界；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [tests/tools/launcher/test_memimporter_lifetime.py](../tests/tools/launcher/test_memimporter_lifetime.py) | 编译原生探针验证内存模块释放顺序、引用计数及序号导出边界。 | 文件内中文说明 |
+| [tests/tools/builder/test_memimporter_lifetime.py](../tests/tools/builder/test_memimporter_lifetime.py) | 编译原生探针验证内存模块释放顺序、引用计数及序号导出边界。 | 文件内中文说明 |
 | [tests/tools/test_manifest.py](../tests/tools/test_manifest.py) | 验证清单摘要和文件覆盖；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [tests/tools/test_merged_build.py](../tests/tools/test_merged_build.py) | 验证多模块合并及注册符号；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [tests/tools/test_native_deployment.py](../tests/tools/test_native_deployment.py) | 验证原生库闭包、架构和重定位；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
@@ -66,7 +66,7 @@
 | [tests/tools/test_pbs.py](../tests/tools/test_pbs.py) | 验证PBS 资产选择及 SDK 布局；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [tests/tools/test_config.py](../tests/tools/test_config.py) | 验证应用配置默认值与校验；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [tests/tools/test_qt_prune.py](../tests/tools/test_qt_prune.py) | 验证Qt 模块、插件和运行库裁剪；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
-| [tests/tools/test_startup_bytecode.py](../tests/tools/test_startup_bytecode.py) | 验证目标标准库字节码预编译；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
+| [tests/tools/builder/test_startup_bytecode.py](../tests/tools/builder/test_startup_bytecode.py) | 验证目标标准库字节码预编译；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [tests/tools/test_wheels.py](../tests/tools/test_wheels.py) | 验证wheel 解包、路径安全与导入发现；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [tests/tools/test_trim.py](../tests/tools/test_trim.py) | 验证删除规则、keep 优先级及裁剪预设；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [tests/tools/test_verify.py](../tests/tools/test_verify.py) | 验证静态检查及目标运行时 smoke；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
@@ -125,7 +125,7 @@
 | [tools/check_app_tests.py](../tools/check_app_tests.py) | CI 复制 app 与 tests/app 的独立运行门禁，拒绝旧布局、基座依赖和缺基座跳过。 | 文件内中文说明 |
 | [tests/conftest.py](../tests/conftest.py) | 固定共享 ROOT、tools 与 app/src 导入路径，不导入 builder。 | 文件内中文说明 |
 | [tests/tools/test_test_layout.py](../tests/tools/test_test_layout.py) | 磁盘测试模块归属、真实收集集合与重复节点门禁。 | 文件内中文说明 |
-| [tests/tools/launcher/test_launcher_contract.py](../tests/tools/launcher/test_launcher_contract.py) | 无需编译器的 CMake、编译定义与嵌入入口/smoke 生成契约。 | 文件内中文说明 |
+| [tests/tools/builder/test_launcher_contract.py](../tests/tools/builder/test_launcher_contract.py) | 无需编译器的 CMake、编译定义与嵌入入口/smoke 生成契约。 | 文件内中文说明 |
 | [tools/ci_gui_dependencies.py](../tools/ci_gui_dependencies.py) | 使用目标解释器验证裁剪后 Qt/qasync 事件循环；只依赖通用模板能力。 | 文件内中文说明 |
 | [conftest.py](../conftest.py) | 全仓项目文件测试收集，不设置测试目录白名单。 | 文件内中文说明 |
 | [tools/builder/diagnostics.py](../tools/builder/diagnostics.py) | 诊断 URL 与命令凭据脱敏。 | 文件内中文说明 |
