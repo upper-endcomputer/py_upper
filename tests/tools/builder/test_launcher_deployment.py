@@ -24,7 +24,7 @@ import pytest
 @pytest.mark.parametrize("mode", ["embedded", "crash", "sidecar"])
 def test_bootstrap_only_imports_failure_and_sidecar_helpers_when_needed(tmp_path, mode):
     """检查启动代码将异常及旁路辅助模块的导入延迟到实际使用。"""
-    launcher = Path(__file__).parents[3] / "launcher" / "src" / "PyUpper.cpp"
+    launcher = Path(__file__).parents[3] / "launcher" / "src" / "launcher.cpp"
     body = launcher.read_text(encoding="utf-8").split('R"PYUPPER(', 1)[1].split(')PYUPPER"', 1)[0]
     report = tmp_path / "crash.log"
     script = tmp_path / "entry.py"
@@ -67,7 +67,7 @@ def launcher_probe(tmp_path_factory):
     launcher = Path(__file__).parents[3] / "launcher" / "src"
     source = root / "probe.cpp"
     source.write_text(
-        '#include "PyUpper.cpp"\n'
+        '#include "launcher.cpp"\n'
         'int main() {\n'
         '  std::cout << path_to_utf8(executable_path()) << "\\n";\n'
         '  std::cout << path_to_utf8(bundle_cache_root()) << "\\n";\n'
@@ -159,7 +159,7 @@ def test_launcher_falls_back_when_the_cache_root_is_not_writable(tmp_path):
     exit before Py_Initialize, which turns a cache problem into an application
     that will not run at all.
     """
-    source = Path(__file__).parents[3] / "launcher" / "src" / "PyUpper.cpp"
+    source = Path(__file__).parents[3] / "launcher" / "src" / "launcher.cpp"
     text = source.read_text(encoding="utf-8")
     assert "cache_root_usable" in text
     assert "usable_cache_root" in text
@@ -176,7 +176,7 @@ def test_native_exit_code_and_no_dialog(tmp_path):
         return  # 此断言仅覆盖 Linux system/xmessage；其他平台弹框 API 尚未拦截验证。
     launcher = Path(__file__).resolve().parents[3] / 'launcher/src'
     source = tmp_path / 'fatal.cpp'
-    source.write_text('#include "PyUpper.cpp"\n'
+    source.write_text('#include "launcher.cpp"\n'
                       'extern "C" int system(const char*) { std::cerr << "DIALOG_CALLED"; return 0; }\n'
                       'int main() { report_fatal("probe failure"); return 37; }\n', encoding='utf-8')
     binary = tmp_path / 'fatal'
@@ -193,9 +193,9 @@ def test_native_exit_code_and_no_dialog(tmp_path):
     control = subprocess.run([str(binary)], env=env, capture_output=True, text=True)
     assert 'DIALOG_CALLED' in control.stderr
     print('CONTROL dialog intercepted:', control.stderr)
-    # 真正的 main.cpp 必须原样传播 PyUpper::run 的结果；仅替换 Python C API 后面的入口实现。
+    # 真正的 main.cpp 必须原样传播 launcher::run 的结果；仅替换 Python C API 后面的入口实现。
     stub = tmp_path / 'stub.cpp'
-    stub.write_text('#include "PyUpper.h"\nint PyUpper::run(const std::vector<std::string>&) { return 37; }\n')
+    stub.write_text('#include "launcher.h"\nint launcher::run(const std::vector<std::string>&) { return 37; }\n')
     cmd = ['c++', '-std=c++17', '-I' + str(launcher), str(launcher / 'main.cpp'), str(stub), '-o', str(binary)]
     print('COMPILE', cmd)
     subprocess.run(cmd, check=True, capture_output=True)

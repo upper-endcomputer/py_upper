@@ -865,7 +865,7 @@ def test_optional_resource_tree_is_skipped_when_absent(tmp_path):
 
 def test_launcher_uses_global_python_symbols_and_smoke_switch():
     """检查启动器的符号可见性、隔离配置、嵌入入口和 smoke 开关。"""
-    launcher = Path(__file__).parents[2] / "launcher" / "src" / "PyUpper.cpp"
+    launcher = Path(__file__).parents[2] / "launcher" / "src" / "launcher.cpp"
     text = launcher.read_text(encoding="utf-8")
     # Whitespace-insensitive: the launcher is reformatted from time to time and
     # the assertion is about the flags, not the spacing.
@@ -992,7 +992,7 @@ def test_launcher_escapes_python_literals_without_a_raw_prefix():
     separator written twice. The quoting is a normal literal with real escapes
     now, so ``\\t`` and control bytes are emitted as escapes as well.
     """
-    launcher = Path(__file__).parents[2] / "launcher" / "src" / "PyUpper.cpp"
+    launcher = Path(__file__).parents[2] / "launcher" / "src" / "launcher.cpp"
     body = launcher.read_text(encoding="utf-8").split("std::string py_quote", 1)[1].split("\n}\n", 1)[0]
     backslash = chr(92)
     # The literal is opened without the raw prefix; that prefix is what made the
@@ -1944,7 +1944,7 @@ def test_windows_launcher_does_not_ask_for_the_python_import_library(tmp_path):
     import subprocess
     import sysconfig
 
-    launcher = Path(__file__).parents[2] / "launcher" / "src" / "PyUpper.cpp"
+    launcher = Path(__file__).parents[2] / "launcher" / "src" / "launcher.cpp"
     source = launcher.read_text(encoding="utf-8")
     guard = "#define Py_NO_ENABLE_SHARED 1"
     include = "#include <Python.h>"
@@ -2261,7 +2261,7 @@ def test_launcher_resolves_entry_points_from_the_runtime_not_the_forwarder():
     null, which is what made every Windows package exit 5. The runtime directory
     holds python3XX.dll next to it, and that is where the entry points come from.
     """
-    launcher = Path(__file__).parents[2] / "launcher" / "src" / "PyUpper.cpp"
+    launcher = Path(__file__).parents[2] / "launcher" / "src" / "launcher.cpp"
     text = launcher.read_text(encoding="utf-8")
     compact = "".join(text.split())
     assert 'constexprconstchar*kRuntimeEntrySymbol="PyConfig_InitIsolatedConfig";' in compact

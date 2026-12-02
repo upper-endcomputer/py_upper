@@ -304,7 +304,7 @@ def test_merged_layout_keeps_markers_and_reads_bundles_from_egg(tmp_path, monkey
 
 def test_launcher_registers_bundles_before_interpreter_initialization():
     """检查启动器先注册内建模块，再初始化解释器并移交归档。"""
-    launcher = Path(__file__).parents[2] / "launcher" / "src" / "PyUpper.cpp"
+    launcher = Path(__file__).parents[2] / "launcher" / "src" / "launcher.cpp"
     text = launcher.read_text(encoding="utf-8")
     assert "builder_bundles" in text
     assert "builder_register_modules" in text

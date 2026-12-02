@@ -3,7 +3,7 @@
  * @brief 适配操作系统进程入口；Windows 宽字符参数转换后再进入公共 launcher。
  * @note 中文说明为本项目补充；原版权、许可和上游注释保留。
  */
-#include "PyUpper.h"
+#include "launcher.h"
 #include <string>
 #include <vector>
 
@@ -31,7 +31,7 @@ int run_wide(int argc, wchar_t** argv) {
     std::vector<std::string> args;
     args.reserve(argc > 0 ? (size_t)argc : 0);
     for (int i = 0; i < argc; ++i) args.emplace_back(utf8(argv[i]));
-    return PyUpper::run(args);
+    return launcher::run(args);
 }
 
 }  // namespace
@@ -57,6 +57,6 @@ int main(int argc, char** argv) {
     std::vector<std::string> args;
     args.reserve(argc > 0 ? (size_t)argc : 0);
     for (int i = 0; i < argc; ++i) args.emplace_back(argv[i]);
-    return PyUpper::run(args);
+    return launcher::run(args);
 }
 #endif

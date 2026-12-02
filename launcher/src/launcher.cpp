@@ -1,9 +1,9 @@
 /**
- * @file PyUpper.cpp
+ * @file launcher.cpp
  * @brief 定位运行时、认证应用归档、注册合并模块并启动 CPython；解释器初始化前的失败需走原生诊断。
  * @note 中文说明为本项目补充；原版权、许可和上游注释保留。
  */
-#include "PyUpper.h"
+#include "launcher.h"
 #include "egg_bundles.h"
 // Including Python.h must not drag the CPython import library into the link.
 // The launcher resolves every entry point from the bundled libpython at
@@ -590,7 +590,7 @@ struct RuntimeLoad {
     std::string error;
 };
 
-// Owns the dlopen/LoadLibrary handle for the whole of PyUpper::run so that every
+// Owns the dlopen/LoadLibrary handle for the whole of launcher::run so that every
 // exit path — including an exception raised while configuring the interpreter —
 // releases the runtime before the process ends.
 struct RuntimeGuard {
@@ -1023,7 +1023,7 @@ RuntimeLoad load_python(const fs::path& home) {
 
 // 初始化顺序约束：解包并注册内建模块必须先于 CPython 初始化，不能挪入 Python 入口。
 /** @brief 初始化隔离的内嵌 Python、安装归档并执行应用；返回应用或启动失败码，退出时释放库。 */
-int PyUpper::run(const std::vector<std::string>& argv) {
+int launcher::run(const std::vector<std::string>& argv) {
 #if PY_VERSION_HEX < 0x03080000
     // PEP587未在旧SDK提供：工具宿主可以更旧，但目标初始化不能伪造隔离语义。
     report_fatal("Target SDK lacks PEP 587 isolated initialization APIs");

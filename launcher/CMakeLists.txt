@@ -10,7 +10,7 @@ if(NOT BUILDER_PYTHON_INCLUDE)
   message(FATAL_ERROR "BUILDER_PYTHON_INCLUDE is required (PBS target SDK include directory)")
 endif()
 
-add_executable(PyUpper src/main.cpp src/PyUpper.cpp src/PyUpper.h)
+add_executable(PyUpper src/main.cpp src/launcher.cpp src/launcher.h)
 target_include_directories(PyUpper PRIVATE "${BUILDER_PYTHON_INCLUDE}")
 
 if(BUILDER_APP_NAME)
@@ -22,7 +22,7 @@ endif()
 if(BUILDER_EMBEDDED_SOURCE)
   # Generated at packaging time: the translation unit that carries the
   # application entry and the smoke program. A packaged launcher then runs
-  # without a script next to it, and the define is what tells PyUpper.cpp the
+  # without a script next to it, and the define is what tells launcher.cpp the
   # symbols exist. A launcher built by hand has neither, so the file chain is
   # what resolves its entry.
   target_sources(PyUpper PRIVATE "${BUILDER_EMBEDDED_SOURCE}")
@@ -51,7 +51,7 @@ if(WIN32)
     # CPython 3.8's pyerrors.h aliases snprintf to _snprintf unless
     # HAVE_SNPRINTF is defined, assuming the MSVC CRT predates C99. VS 2015+
     # provides snprintf, and VS 18 no longer puts _snprintf into namespace
-    # std, so std::snprintf in PyUpper.cpp expanded to std::_snprintf and
+    # std, so std::snprintf in launcher.cpp expanded to std::_snprintf and
     # failed with C2039. The Zig frontend already passes this define for
     # MinGW; the native MSVC build needs it here.
     target_compile_definitions(PyUpper PRIVATE HAVE_SNPRINTF)

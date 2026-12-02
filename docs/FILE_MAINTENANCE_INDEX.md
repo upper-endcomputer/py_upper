@@ -43,8 +43,8 @@
 | [docs/RELEASE_AND_ASYNC.md](../docs/RELEASE_AND_ASYNC.md) | 中文项目文档：docs/RELEASE_AND_ASYNC.md；历史评估和测试数字保留时间边界，不冒充当前结果。 | 索引说明；保持格式或许可 |
 | [launcher/CMakeLists.txt](../launcher/CMakeLists.txt) | 配置 launcher 编译、平台库与嵌入源码；Windows 运行库和子系统必须与发布契约一致。 | 文件内中文说明 |
 | [launcher/CMakePresets.json](../launcher/CMakePresets.json) | 机器读取的 launcher/CMakePresets.json；保持合法 JSON，中文说明集中在本索引，避免插入非法注释。 | 索引说明；保持格式或许可 |
-| [launcher/src/PyUpper.cpp](../launcher/src/PyUpper.cpp) | 定位运行时、认证应用归档、注册合并模块并启动 CPython；解释器初始化前的失败需走原生诊断。 | 文件内中文说明 |
-| [launcher/src/PyUpper.h](../launcher/src/PyUpper.h) | 声明 launcher 统一入口；参数采用 UTF-8，返回值传递应用或启动错误状态。 | 文件内中文说明 |
+| [launcher/src/launcher.cpp](../launcher/src/launcher.cpp) | 定位运行时、认证应用归档、注册合并模块并启动 CPython；解释器初始化前的失败需走原生诊断。 | 文件内中文说明 |
+| [launcher/src/launcher.h](../launcher/src/launcher.h) | 声明 launcher 统一入口；参数采用 UTF-8，返回值传递应用或启动错误状态。 | 文件内中文说明 |
 | [launcher/src/egg_bundles.h](../launcher/src/egg_bundles.h) | 在 CPython 初始化前认证并提取合并 bundle；校验成员范围和归档结构后才交给加载器。 | 文件内中文说明 |
 | [launcher/src/main.cpp](../launcher/src/main.cpp) | 适配操作系统进程入口；Windows 宽字符参数转换后再进入公共 launcher。 | 文件内中文说明 |
 | [launcher/src/sha3.h](../launcher/src/sha3.h) | 实现与 Python SHAKE-256 对齐的 Keccak 运算；当前目标为小端平台，修改时必须对照协议测试向量。 | 文件内中文说明 |

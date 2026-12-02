@@ -24,7 +24,7 @@ def test_native_pruner_preserves_active_cache(tmp_path):
     """编译并运行原生缓存探针，验证活跃租约阻止清理对应目录。"""
     launcher = Path(__file__).parents[3] / 'launcher/src'
     source = tmp_path / 'probe.cpp'
-    source.write_text('''#include "PyUpper.cpp"
+    source.write_text('''#include "launcher.cpp"
 int main() {
     fs::path base = "cache";
     fs::create_directories(base / "merged-old");
