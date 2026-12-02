@@ -19,7 +19,7 @@ from .config import (
 from .fs import copy_tree_contents, sha256
 from .manifest import build_manifest, read_manifest, validate_manifest, write_manifest
 from .net import download
-from .pbs import ensure_pbs_sdk, resolve_inputs, sdk_info as pbs_sdk_info, windows_embed_asset
+from .pbs import SDK_MARKER, ensure_pbs_sdk, resolve_inputs, sdk_info as pbs_sdk_info, windows_embed_asset
 
 
 RUNTIME_MARKER = ".builder-runtime.json"
@@ -53,6 +53,7 @@ def ensure_pbs_runtime(target: Target) -> Path:
                 data.get("format") == 1
                 and data.get("target") == target.key
                 and data.get("python") == python_version()
+                and data.get("sha256")
                 and (not pbs_release() or expected_tag == pbs_release())
                 and out.exists()
             ):
@@ -76,7 +77,7 @@ def ensure_pbs_runtime(target: Target) -> Path:
         copy_tree_contents(source, out)
         marker.write_text(json.dumps({
             "format": 1, "provider": "pbs", "tag": inputs.tag, "asset": inputs.runtime.name,
-            "url": inputs.runtime.url, "sha256": inputs.runtime.sha256 or "",
+            "url": inputs.runtime.url, "sha256": json.loads((sdk / SDK_MARKER).read_text(encoding="utf-8"))["sha256"],
             "target": target.key, "python": python_version(),
         }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         return out

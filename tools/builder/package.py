@@ -15,6 +15,7 @@ import re
 import shlex
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 from .config import (
@@ -360,41 +361,56 @@ def _move_published_tree(source: Path, destination: Path) -> None:
     except OSError as exc:
         if exc.errno != errno.EXDEV:
             raise
-        try:
-            shutil.copytree(source, destination, symlinks=True)
-        except Exception:
-            shutil.rmtree(destination, ignore_errors=True)
-            raise
-        shutil.rmtree(source)
+        # 在交付目录同盘准备完整副本；源由 assembly 统一清理。
+        with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".copy-") as work:
+            staged = Path(work) / "payload"
+            if source.is_dir():
+                shutil.copytree(source, staged, symlinks=True)
+            else:
+                shutil.copy2(source, staged)
+            os.replace(staged, destination)
 
 
-# 先移走旧目录，再发布新目录；复制/rename 失败恢复旧包，不构成断电事务。
-def _publish(assembly: Path, source: Path, destination: Path) -> Path:
-    """移走旧版本并发布候选目录；新目录发布失败时恢复旧目录，不保证断电恢复。
+def _publish(assembly: Path, source: Path, destination: Path, *companions) -> Path:
+    """成组发布应用及附属产物；任一替换失败时按相反顺序恢复旧版。"""
+    artifacts = ((source, destination), *companions)
+    destinations = [dest.resolve() for _, dest in artifacts]
+    for candidate, dest in artifacts:
+        if not candidate.exists() or candidate.is_symlink():
+            raise RuntimeError(f"Missing release candidate: {candidate}")
+        if dest.is_symlink() or (dest.exists() and dest.is_dir() != candidate.is_dir()):
+            raise RuntimeError(f"Incompatible release destination: {dest}")
+        if destinations.count(dest.resolve()) > 1 or any(p in dest.resolve().parents for p in destinations):
+            raise RuntimeError(f"Overlapping release destinations: {dest}")
 
-Move a finished bundle; cross-filesystem publication copies before removing.
-
-    ``dist/`` is the path the editor watches: it resolves every ``python`` under
-    the workspace by running it, so a bundle assembled there is mutated by a
-    foreign process while the build is still writing it, and the cleanup fails
-    on the entry that writer recreated. Assembling elsewhere and renaming at the
-    end keeps the published path either absent or complete on one filesystem;
-    cross-filesystem copying can expose a partial destination until it finishes.
-    """
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    previous = assembly / f".previous-{destination.name}"
-    had_previous = destination.exists()
-    if had_previous:
-        if not destination.is_dir() or destination.is_symlink():
-            raise RuntimeError(f"Not a directory tree: {destination}")
-        _housekeeping(lambda: _move_published_tree(destination, previous), path=destination)
+    backups = []
+    promoted = []
     try:
-        _move_published_tree(source, destination)
-    except Exception:
-        if had_previous:
-            _housekeeping(lambda: _move_published_tree(previous, destination), path=previous)
+        for candidate, dest in artifacts:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if dest.exists():
+                work = Path(tempfile.mkdtemp(dir=dest.parent, prefix=".previous-"))
+                previous = work / "payload"
+                try:
+                    _housekeeping(lambda: os.replace(dest, previous), path=dest)
+                except BaseException:
+                    work.rmdir()
+                    raise
+                backups.append((previous, dest))
+            _move_published_tree(candidate, dest)
+            promoted.append(dest)
+    except BaseException:
+        for dest in reversed(promoted):
+            if dest.is_dir():
+                _housekeeping(lambda: shutil.rmtree(dest), path=dest)
+            else:
+                _housekeeping(dest.unlink, path=dest)
+        for previous, dest in reversed(backups):
+            _housekeeping(lambda: os.replace(previous, dest), path=dest)
+            previous.parent.rmdir()
         raise
-    # Delete the previous bundle only after the new one has been published.
+    for previous, _ in backups:
+        _housekeeping(lambda: shutil.rmtree(previous.parent), path=previous.parent)
     retire_tree(assembly, trash=build_dir() / "retired")
     return destination
 
@@ -480,7 +496,7 @@ def package(target: Target, launcher: Path, trim=None, *, publish=True) -> Path:
     return _publish(assembly, app, DIST / f"{name}.app") if publish else app
 
 
-def write_release_manifest(target: Target, output: Path | None = None) -> Path:
+def write_release_manifest(target: Target, output: Path | None = None, *, destination: Path | None = None) -> Path:
     """只记录本次目标产物；默认清单位于应用包外，避免修改已封签内容。"""
     root = output or (DIST / (f"{app_name()}.app" if target.os == "macos" else app_name()))
     if not root.exists():
@@ -500,6 +516,6 @@ def write_release_manifest(target: Target, output: Path | None = None) -> Path:
         "target_triple": target.triple,
         "files": files,
     }
-    path = root / "release-manifest.json" if output is not None else root.parent / (root.name + "-release-manifest.json")
+    path = destination or (root / "release-manifest.json" if output is not None else root.parent / (root.name + "-release-manifest.json"))
     path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return path

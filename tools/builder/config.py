@@ -35,7 +35,13 @@ def validate_build_root(path: Path) -> Path:
     protected = (ROOT.resolve(), Path.home().resolve(), (ROOT / "dist").resolve())
     system_roots = {Path(p).resolve() for p in ("/tmp", "/usr", "/etc", "/var", "/opt", "/bin", "/lib")}
     system_roots.add(Path(os.environ.get("TMPDIR") or "/tmp").resolve())
-    if (resolved == Path(resolved.anchor) or resolved in system_roots or
+    applications = (app_dir().resolve(), (ROOT / "app").resolve())
+    inputs = [(ROOT / name).resolve() for name in ("tools", "launcher", "tests", "docs", ".git", ".github")]
+    for application in applications:
+        inputs.extend((application / name).resolve() for name in ("src", "resources"))
+    if (any(resolved == app or resolved in app.parents for app in applications)
+            or any(resolved == item or item in resolved.parents for item in inputs)
+            or resolved == Path(resolved.anchor) or resolved in system_roots or
             any(resolved == item or resolved in item.parents for item in protected) or
             protected[2] in resolved.parents):
         raise RuntimeError(f"Unsafe build root: {path}")

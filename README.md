@@ -24,7 +24,7 @@ python tools/build.py --app /path/to/app
 
 构建器安装目标 wheel；源码开发环境的依赖需另行安装。改应用名或需要清理重建时，依次执行 `python tools/build.py --clean` 和 `python tools/build.py`；clean 本身不构建，也不删除 `dist/`。
 
-中间产物统一使用 `BUILDER_BUILD_ROOT`，默认 `${TMPDIR:-/tmp}/py_upper-build`；相对路径以仓库根解析，绝对路径原样使用。例如 `BUILDER_BUILD_ROOT=/persistent/py_upper-cache python tools/build.py --run`。`--clean` 只删除该根，拒绝系统根、仓库根/祖先、用户主目录及 dist 发布树。`dist/Upper/` 和 `dist/releases/<target>/` 仍在仓库内。多工作区默认共享缓存根，会互斥运行，需要并行时指定不同根。
+中间产物统一使用 `BUILDER_BUILD_ROOT`，默认 `${TMPDIR:-/tmp}/py_upper-build`；相对路径以仓库根解析，绝对路径原样使用。例如 `BUILDER_BUILD_ROOT=/persistent/py_upper-cache python tools/build.py --run`。`--clean` 只删除构建器初始化并标记的目录。已有无标记缓存可继续构建，需要重置时先移开旧缓存。构建器拒绝系统根、仓库根/祖先、用户主目录及 dist 发布树。`dist/Upper/` 和 `dist/releases/<target>/` 仍在仓库内。多工作区默认共享缓存根，会互斥运行，需要并行时指定不同根。
 
 `/tmp` 是易失缓存：宿主重启或容器重建可能清空；普通容器 restart 是否保留取决于存储配置，不能依赖它持久化。需要跨重启复用时把 `BUILDER_BUILD_ROOT` 指向持久目录或挂载卷。跨文件系统发布使用复制后删除，不能保证断电原子性。
 

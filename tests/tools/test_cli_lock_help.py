@@ -48,13 +48,13 @@ def test_clean_preserves_dist_and_rejects_dangerous_roots(tmp_path, monkeypatch)
     sentinel.write_text('delivery')
     monkeypatch.setattr(config, 'ROOT', repo)
     cache = tmp_path / 'cache'
-    cache.mkdir()
+    build._prepare_build_root(cache)
     (cache / 'artifact').write_text('temporary')
     monkeypatch.setattr(build, "build_dir", lambda: cache)
     assert build._clean() == 0
     assert not cache.exists()
     assert sentinel.read_text() == 'delivery'
-    for path in (Path('/'), Path('/tmp'), Path('/usr'), repo, repo.parent, Path.home(), dist, dist / 'nested'):
+    for path in (Path('/'), Path('/tmp'), Path('/usr'), repo, repo.parent, Path.home(), dist, dist / 'nested', repo / 'app/src', repo / 'launcher', repo / 'tools'):
         monkeypatch.setattr(build, "build_dir", lambda: path)
         with pytest.raises(RuntimeError, match='Unsafe build root'):
             build._clean()
@@ -126,3 +126,36 @@ def test_cross_device_copy_failure_restores_previous_release(tmp_path, monkeypat
         package._publish(assembly, source, destination)
     assert (destination / 'version').read_text() == 'old'
     assert not (destination / 'partial').exists()
+
+
+def test_clean_external_app_and_unmanaged_existing_directory(tmp_path, monkeypatch):
+    """真实 CLI 对外部应用、源码与未登记目录均保留原文件。"""
+    import build
+    application = tmp_path / "external"
+    source = application / "src"
+    source.mkdir(parents=True)
+    (application / "pyproject.toml").write_text("[project]")
+    unmanaged = tmp_path / "other"
+    unmanaged.mkdir()
+    for root in (application, source, unmanaged):
+        sentinel = root / "keep"
+        sentinel.write_text("source")
+        monkeypatch.setenv("BUILDER_BUILD_ROOT", str(root))
+        assert build.main(["clean", "--app", str(application)]) == 1
+        assert sentinel.read_text() == "source"
+
+
+def test_run_releases_both_locks_and_returns_exit_status(tmp_path, monkeypatch):
+    """用独立 doctor 进程检查交互等待期间两个锁都已释放。"""
+    import build
+    monkeypatch.setenv("BUILDER_BUILD_ROOT", str(tmp_path / "build"))
+    monkeypatch.setattr(build, "_main", lambda args: tmp_path / "bundle")
+
+    def run_app(out, target):
+        result = subprocess.run([sys.executable, "tools/build.py", "doctor"],
+                                cwd=build.ROOT, capture_output=True, text=True)
+        assert "target-python:" in result.stdout, result.stdout
+        return 17
+
+    monkeypatch.setattr(build, "_run_app", run_app)
+    assert build.main(["run"]) == 17

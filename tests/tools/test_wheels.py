@@ -411,7 +411,7 @@ def test_manifest_records_imports_before_distribution_metadata_trim(tmp_path, mo
     wheel = make_wheel(tmp_path / "wheelhouse")
     staging = tmp_path / "staging"
     monkeypatch.setattr(wheels, "build_dir", lambda: tmp_path / "build")
-    monkeypatch.setattr(wheels, "resolve_wheels", lambda target: wheel.parent)
+    monkeypatch.setattr(wheels, "wheel_dir", lambda target: wheel.parent)
     monkeypatch.setattr(wheels, "dependency_specs", lambda: ["demo-pkg==1.0.0"])
     monkeypatch.setattr(wheels, "_manifest_path", lambda target: tmp_path / "manifest.json")
 
@@ -422,11 +422,17 @@ def test_manifest_records_imports_before_distribution_metadata_trim(tmp_path, mo
         return {"removed_files": 0, "removed_dirs": 1}
 
     monkeypatch.setattr(wheels, "optimize_site", trim_entry_metadata)
-    wheels.install_wheels(host_target(), staging)
+    wheels.install_wheels(host_target(), staging, records=_records(wheel))
 
     data = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
     assert data["imports"] == ["demo_pkg"]
     assert not list((staging / "site-packages").glob("*.dist-info"))
+
+
+def _records(*paths):
+    """按测试 wheel 内容生成与锁文件一致的输入记录。"""
+    from builder.fs import sha256
+    return [dict(file=p.name, sha256=sha256(p), size=p.stat().st_size) for p in paths]
 
 
 def test_install_cache_reuses_and_invalidates_wheel_bytes(tmp_path, monkeypatch):
@@ -436,20 +442,21 @@ def test_install_cache_reuses_and_invalidates_wheel_bytes(tmp_path, monkeypatch)
     from builder.fs import copy_tree_contents
     monkeypatch.setattr(wheels, "build_dir", lambda: tmp_path / 'build')
     wheel = make_wheel(tmp_path / 'wheels')
+    monkeypatch.setattr(wheels, 'wheel_dir', lambda _: wheel.parent)
     original = wheels._extract_wheel
     calls = []
     def extract(*args):
         calls.append(args[0])
         return original(*args)
     monkeypatch.setattr(wheels, '_extract_wheel', extract)
-    cached = wheels._installed_wheels(host_target(), [wheel])
+    cached = wheels._installed_wheels(host_target(), _records(wheel))
     copy_tree_contents(cached, tmp_path / 'stage')
     (tmp_path / 'stage/site-packages/demo_pkg/__init__.py').write_text('changed')
-    assert wheels._installed_wheels(host_target(), [wheel]) == cached
+    assert wheels._installed_wheels(host_target(), _records(wheel)) == cached
     assert len(calls) == 1
     assert (cached / 'site-packages/demo_pkg/__init__.py').read_text() == "VALUE='ok'\n"
     make_wheel(tmp_path / 'wheels', payload='new')
-    wheels._installed_wheels(host_target(), [wheel])
+    wheels._installed_wheels(host_target(), _records(wheel))
     assert len(calls) == 2
     assert (cached / 'site-packages/demo_pkg/__init__.py').read_text() == "VALUE='new'\n"
 
@@ -460,12 +467,42 @@ def test_install_cache_preserves_data_and_does_not_publish_failed_extraction(tmp
     from builder.config import host_target
     monkeypatch.setattr(wheels, "build_dir", lambda: tmp_path / 'build')
     wheel = make_wheel(tmp_path / 'wheels')
+    monkeypatch.setattr(wheels, 'wheel_dir', lambda _: wheel.parent)
     with zipfile.ZipFile(wheel, 'a') as archive:
         archive.writestr('demo_pkg-1.0.0.data/data/share/config.json', '{}')
-    cached = wheels._installed_wheels(host_target(), [wheel])
+    cached = wheels._installed_wheels(host_target(), _records(wheel))
     assert (cached / 'runtime-data/share/config.json').read_text() == '{}'
     conflicting = make_wheel(tmp_path / 'conflicting', payload='different')
+    conflicting = conflicting.rename(wheel.parent / ("other-" + conflicting.name))
     with pytest.raises(RuntimeError, match='collision'):
-        wheels._installed_wheels(host_target(), [wheel, conflicting])
+        wheels._installed_wheels(host_target(), _records(wheel, conflicting))
     assert (cached / 'site-packages/demo_pkg/__init__.py').read_text() == "VALUE='ok'\n"
     assert not list(cached.parent.parent.glob('install-*'))
+
+
+def test_locked_install_reuses_verified_hash_for_cache_and_manifest(tmp_path, monkeypatch):
+    """从验锁到安装、写清单，每个 wheel 只计算一次文件摘要。"""
+    import json
+    from builder import input_lock, wheels
+    from builder.config import host_target
+    from builder.fs import sha256
+
+    target = host_target()
+    wheel = make_wheel(tmp_path / "wheels")
+    expected = _records(wheel)
+    monkeypatch.setattr(input_lock, "_locked_target", lambda _: {"wheels": expected})
+    for module in (wheels, input_lock):
+        monkeypatch.setattr(module, "wheel_dir", lambda _: wheel.parent)
+    monkeypatch.setattr(wheels, "build_dir", lambda: tmp_path)
+    calls = []
+
+    def count_hash(path):
+        calls.append(path)
+        return sha256(path)
+
+    monkeypatch.setattr(input_lock, "sha256", count_hash)
+    records = input_lock.verify_locked_wheels(target)
+    wheels.install_wheels(target, tmp_path / "staging", records=records)
+    manifest = json.loads((wheel.parent / "manifest.json").read_text())
+    assert manifest["wheels"] == expected
+    assert calls == [wheel]

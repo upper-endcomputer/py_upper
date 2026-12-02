@@ -659,6 +659,7 @@ def test_pbs_runtime_reuses_the_sdk_install_tree_of_a_full_build(tmp_path, monke
     monkeypatch.setattr(runtime, "target_runtime_dir", lambda _: out)
     monkeypatch.setattr(runtime, "python_version", lambda: "3.8.10")
     monkeypatch.setattr(runtime, "resolve_inputs", lambda _: pbs.PBSInputs("20210506", asset, asset, "metadata-full"))
+    (sdk / pbs.SDK_MARKER).write_text(json.dumps({"sha256": "a" * 64}))
     monkeypatch.setattr(runtime, "ensure_pbs_sdk", lambda _: sdk)
     monkeypatch.setattr(runtime, "download", lambda *_: pytest.fail("must not unpack the full build again"))
 
@@ -668,6 +669,7 @@ def test_pbs_runtime_reuses_the_sdk_install_tree_of_a_full_build(tmp_path, monke
     assert not (out / "build").exists()
     marker = json.loads((out / runtime.RUNTIME_MARKER).read_text(encoding="utf-8"))
     assert marker["asset"] == asset.name
+    assert marker["sha256"] == "a" * 64
 
 
 def test_sdk_include_uses_recorded_directory_when_multiple_headers_exist(tmp_path):

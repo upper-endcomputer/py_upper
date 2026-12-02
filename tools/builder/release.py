@@ -61,7 +61,7 @@ def _cmake_literal(value):
     return '[=[' + value + ']=]'
 
 
-def build_linux_installers(target, formats=('TGZ', 'DEB'), deb_depends=None, *, source=None):
+def build_linux_installers(target, formats=('TGZ', 'DEB'), deb_depends=None, *, source=None, candidate_dir=None):
     """从已验证目录生成请求的 Linux 归档格式；全部成功后替换目标发布目录，工具失败向上传播。"""
     from .package import _publish, write_release_manifest
 
@@ -128,5 +128,8 @@ def build_linux_installers(target, formats=('TGZ', 'DEB'), deb_depends=None, *, 
         for artifact in artifacts:
             shutil.move(str(artifact), release / artifact.name)
         write_release_manifest(target, release)
+        if candidate_dir is not None:
+            release.rename(candidate_dir)
+            return candidate_dir
         # TemporaryDirectory持有work的清理职责；发布器仅清理独立的组装子目录。
         return _publish(payload, release, DIST / 'releases' / target.key)

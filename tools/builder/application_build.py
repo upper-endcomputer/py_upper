@@ -1095,7 +1095,7 @@ def strip_packed_extensions(site: Path, files, target: Target) -> None:
             ad_hoc_sign(path)
 
 
-def build_python_package(target: Target, trim=None, egg=None, signing_identity=None) -> Path:
+def build_python_package(target: Target, trim=None, egg=None, signing_identity=None, *, records=None) -> Path:
     """暂存应用、构建扩展并按配置打包；正式 macOS 扩展在入 egg 前签名。"""
     stage = staging_dir(target)
     if stage.exists():
@@ -1106,7 +1106,7 @@ def build_python_package(target: Target, trim=None, egg=None, signing_identity=N
     # Third-party dependencies are resolved/installed exactly once here. They are
     # not Cythonized; only application source modules are compiled below.
     from .wheels import install_wheels
-    install_wheels(target, stage, trim)
+    install_wheels(target, stage, trim, records=records)
     copy_python_tree(site)
     sources = selected_sources()
     outputs = build_target_extensions(target, sources)

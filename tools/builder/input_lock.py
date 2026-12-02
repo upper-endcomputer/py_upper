@@ -15,7 +15,7 @@ FORMAT = 5
 
 
 
-def _wheel_records(target: Target) -> list[dict]:
+def wheel_records(target: Target) -> list[dict]:
     """按文件名稳定排序记录 wheel 的名称、内容摘要和大小。"""
     return [
         {"file": path.name, "sha256": sha256(path), "size": path.stat().st_size}
@@ -32,7 +32,22 @@ def _marker(root: Path, name: str) -> dict:
     return data if isinstance(data, dict) else {}
 
 
-def write_lock(target: Target) -> Path:
+def _pbs_record(target: Target, label: str, marker: dict) -> dict:
+    """写锁和验锁共用各类 PBS 归档的身份字段。"""
+    windows_embed = label == "runtime" and target.os == "windows"
+    fields = ("asset", "url", "sha256", "python", "target", "source" if windows_embed else "tag")
+    if not isinstance(marker, dict) or any(
+        not isinstance(marker.get(key), str) or not marker[key].strip() for key in fields
+    ):
+        raise RuntimeError(f"Incomplete PBS {label} record for {target.key}")
+    if (not re.fullmatch(r"[0-9a-fA-F]{64}", marker["sha256"])
+            or marker["target"] != target.key or marker["python"] != python_version()
+            or (windows_embed and marker["source"] != "python.org")):
+        raise RuntimeError(f"Invalid PBS {label} record for {target.key}")
+    return {key: marker[key] for key in fields}
+
+
+def write_lock(target: Target, records=None) -> Path:
     """更新当前目标的输入锁记录；只保留与当前项目和运行时契约兼容的其他目标。"""
     spec = runtime_spec(target)
     manifest = read_manifest(spec.root)
@@ -62,13 +77,12 @@ def write_lock(target: Target) -> Path:
     target_data: dict = {
         "runtime_manifest_sha256": manifest_hash(manifest),
         "requirements": dependency_specs(),
-        "wheels": _wheel_records(target),
+        "wheels": wheel_records(target) if records is None else records,
     }
     if runtime_provider() == "pbs":
-        runtime = _marker(spec.root, ".builder-runtime.json")
-        sdk = _marker(spec.sdk_root, ".builder-sdk.json")
-        target_data["runtime"] = {key: runtime.get(key) for key in ("source", "tag", "asset", "url", "sha256", "python", "target") if runtime.get(key) is not None}
-        target_data["sdk"] = {key: sdk.get(key) for key in ("tag", "asset", "url", "sha256", "python", "target") if sdk.get(key) is not None}
+        for label, root in (("runtime", spec.root), ("sdk", spec.sdk_root)):
+            marker = _marker(root, f".builder-{label}.json")
+            target_data[label] = _pbs_record(target, label, marker)
     data["targets"][target.key] = target_data
     lock_path().write_text(json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
     return lock_path()
@@ -91,7 +105,7 @@ def _locked_target(target: Target) -> dict:
     target_data = targets.get(target.key)
     if not isinstance(target_data, dict):
         raise RuntimeError(f"Target {target.key} is not present in {lock_path()}")
-    if target_data.get("requirements", []) != dependency_specs():
+    if target_data.get("requirements") != dependency_specs():
         raise RuntimeError(
             f"Lock dependency requirements do not match {app_config_label()}"
         )
@@ -99,20 +113,16 @@ def _locked_target(target: Target) -> dict:
     return target_data
 
 
-def verify_lock(target: Target) -> None:
+def verify_lock(target: Target) -> list[dict]:
     """在构建前核验 runtime、SDK 和唯一锁记录中的 wheels。"""
     target_data = _locked_target(target)
     spec = runtime_spec(target)
     manifest = read_manifest(spec.root)
     expected_manifest = target_data.get("runtime_manifest_sha256")
-    if expected_manifest and manifest_hash(manifest) != expected_manifest:
+    if manifest_hash(manifest) != expected_manifest:
         raise RuntimeError(f"Runtime manifest checksum mismatch for {target.key}")
 
     if runtime_provider() == "pbs":
-        recorded_runtime = target_data.get("runtime", {})
-        if target.os == "windows" and (not isinstance(recorded_runtime, dict)
-                                       or recorded_runtime.get("source") != "python.org"):
-            raise RuntimeError("Locked Windows PBS build requires an official python.org embeddable runtime; recreate lock")
         for label, root, marker_name in (
             ("runtime", spec.root, ".builder-runtime.json"),
             ("sdk", spec.sdk_root, ".builder-sdk.json"),
@@ -120,19 +130,19 @@ def verify_lock(target: Target) -> None:
             current = _marker(root, marker_name)
             if not current:
                 raise RuntimeError(f"Locked build requires cached PBS {label}: {root}")
-            for key, expected in target_data.get(label, {}).items():
-                if expected and current.get(key) != expected:
-                    raise RuntimeError(f"Locked PBS {label} mismatch for {target.key}: {key}")
+            expected = _pbs_record(target, label, target_data.get(label))
+            if any(current.get(key) != value for key, value in expected.items()):
+                raise RuntimeError(f"Locked PBS {label} mismatch for {target.key}")
 
-    _verify_wheels(target, target_data)
+    return _verify_wheels(target, target_data)
 
 
-def verify_locked_wheels(target: Target) -> None:
+def verify_locked_wheels(target: Target) -> list[dict]:
     """独立依赖解析也使用应用输入锁，绝不将 manifest 当作备用锁。"""
-    _verify_wheels(target, _locked_target(target))
+    return _verify_wheels(target, _locked_target(target))
 
 
-def _verify_wheels(target: Target, target_data: dict) -> None:
+def _verify_wheels(target: Target, target_data: dict) -> list[dict]:
     """锁记录必须含唯一文件名和完整 SHA256；集合及内容均须一致。"""
     records = target_data.get("wheels")
     if not isinstance(records, list):
@@ -147,9 +157,12 @@ def _verify_wheels(target: Target, target_data: dict) -> None:
                 or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", digest)):
             raise RuntimeError("Invalid locked wheel filename or checksum")
         expected[name] = digest.lower()
-    actual = {path.name: path for path in wheel_dir(target).glob("*.whl")}
-    if set(actual) != set(expected):
+    verified = wheel_records(target)
+    actual = {record["file"] for record in verified}
+    if actual != expected.keys():
         raise RuntimeError(f"Locked wheel set mismatch: expected {sorted(expected)}, found {sorted(actual)}")
-    for name, digest in expected.items():
-        if sha256(actual[name]).lower() != digest:
+    for record in verified:
+        name = record["file"]
+        if record["sha256"] != expected[name]:
             raise RuntimeError(f"Locked wheel checksum mismatch: {name}")
+    return verified

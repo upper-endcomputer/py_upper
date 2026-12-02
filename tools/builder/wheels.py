@@ -14,7 +14,8 @@ import tempfile
 import zipfile
 from pathlib import Path, PureWindowsPath
 
-from .fs import sha256, copy_tree_contents
+from .fs import copy_tree_contents
+from .input_lock import wheel_records, verify_locked_wheels
 
 from .config import app_dir, wheel_platforms, build_dir, current_context, ROOT, Target, dependency_config, host_target, dependency_specs, optimize_config, pip_cache_dir, pip_transfer_args, python_version, require_local_python, runtime_executable, wheel_dir
 
@@ -317,7 +318,7 @@ def _direct_imports_from_requirements(site: Path) -> list[str]:
 
 def _write_manifest(
     target: Target,
-    wheels: list[Path],
+    records: list[dict],
     site: Path,
     imports: list[str] | None = None,
 ) -> Path:
@@ -328,10 +329,7 @@ def _write_manifest(
         "target": target.key,
         "target_triple": target.triple,
         "requirements": dependency_specs(),
-        "wheels": [
-            {"file": path.name, "sha256": sha256(path), "size": path.stat().st_size}
-            for path in wheels
-        ],
+        "wheels": records,
         "imports": _direct_imports_from_requirements(site) if imports is None else list(imports),
     }
     path = _manifest_path(target)
@@ -341,11 +339,15 @@ def _write_manifest(
 
 def resolve_wheels(target: Target) -> Path:
     """锁定模式核验现有 wheel 集合与摘要；非锁定模式重新解析目标二进制依赖。"""
+    resolve_wheel_records(target)
+    return wheel_dir(target)
+
+
+def resolve_wheel_records(target: Target) -> list[dict]:
+    """返回本次解析或验锁得到的 wheel 摘要，供安装和清单共用。"""
     out = wheel_dir(target)
     if current_context().locked:
-        from .input_lock import verify_locked_wheels
-        verify_locked_wheels(target)
-        return out
+        return verify_locked_wheels(target)
 
     if out.exists():
         shutil.rmtree(out)
@@ -353,7 +355,7 @@ def resolve_wheels(target: Target) -> Path:
     specs = dependency_specs()
     if not specs:
         _write_manifest(target, [], build_dir() / "staging" / target.key / "site-packages")
-        return out
+        return []
 
     python, tag_args = resolution_python(target)
     # Downloads go through a builder-owned cache so repeated builds and CI runs
@@ -371,8 +373,9 @@ def resolve_wheels(target: Target) -> Path:
     for wheel in wheels:
         _wheel_records(wheel)
     stage_site = build_dir() / "staging" / target.key / "site-packages"
-    _write_manifest(target, wheels, stage_site)
-    return out
+    records = wheel_records(target)
+    _write_manifest(target, records, stage_site)
+    return records
 
 
 def optimize_site(site: Path, target: Target | None = None, trim=None) -> dict[str, int]:
@@ -432,12 +435,12 @@ def optimize_site(site: Path, target: Target | None = None, trim=None) -> dict[s
     return {"removed_files": removed_files, "removed_dirs": removed_dirs}
 
 
-def _installed_wheels(target: Target, wheels: list[Path]) -> Path:
+def _installed_wheels(target: Target, records: list[dict]) -> Path:
     """按 wheel 内容复用未裁剪安装树；完整解包后发布，应用源码和裁剪不进入缓存。"""
     digest = hashlib.sha256(Path(__file__).read_bytes())
-    for wheel in wheels:
-        digest.update(wheel.name.encode())
-        digest.update(sha256(wheel).encode())
+    for record in records:
+        digest.update(record["file"].encode())
+        digest.update(record["sha256"].encode())
     key = digest.hexdigest()
     parent = build_dir() / "cache" / "wheel-install" / target.key
     parent.mkdir(parents=True, exist_ok=True)
@@ -451,8 +454,8 @@ def _installed_wheels(target: Target, wheels: list[Path]) -> Path:
         payload = candidate / "payload"
         site = payload / "site-packages"
         site.mkdir(parents=True)
-        for wheel in wheels:
-            _extract_wheel(wheel, site, payload)
+        for record in records:
+            _extract_wheel(wheel_dir(target) / record["file"], site, payload)
         (candidate / "input.sha256").write_text(key, encoding="utf-8")
         if cached.exists():
             shutil.rmtree(cached)
@@ -460,18 +463,20 @@ def _installed_wheels(target: Target, wheels: list[Path]) -> Path:
     return cached / "payload"
 
 
-def install_wheels(target: Target, staging: Path, trim=None) -> Path:
+def install_wheels(target: Target, staging: Path, trim=None, *, records=None) -> Path:
     """安装目标 wheel 并在裁剪前记录导入名，最后写入完整输入清单。"""
-    out = resolve_wheels(target)
+    if records is None:
+        records = resolve_wheel_records(target)
+    out = wheel_dir(target)
     site = staging / "site-packages"
     site.mkdir(parents=True, exist_ok=True)
-    copy_tree_contents(_installed_wheels(target, _wheel_files(out)), staging, replace=False)
+    copy_tree_contents(_installed_wheels(target, records), staging, replace=False)
     # Record the distributions' import names before any trim runs: the release
     # preset removes ``*.dist-info``/``*.egg-info``, and once the metadata is
     # gone the manifest has nothing left to derive the smoke-test imports from.
     imports = _direct_imports_from_requirements(site)
     optimize = optimize_site(site, target, trim)
-    _write_manifest(target, _wheel_files(out), site, imports)
+    _write_manifest(target, records, site, imports)
     if optimize["removed_files"] or optimize["removed_dirs"]:
         print(f"Third-party optimization: removed {optimize['removed_files']} files and {optimize['removed_dirs']} directories")
     return out

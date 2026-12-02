@@ -8,7 +8,7 @@ python tools/build.py --target linux-arm64 --release
 python tools/build.py --target linux-arm64 --release --linux-format TGZ --linux-format DEB --linux-format RPM
 ```
 
-默认 TGZ + DEB；生成到 `dist/releases/linux-arm64/`，包含本次归档的 SHA256 清单。只有全部格式成功才替换该目标的发布目录，失败保留上一次成功发布。
+默认 TGZ + DEB；生成到 `dist/releases/linux-arm64/`，包含本次归档的 SHA256 清单。安装包、清单和应用目录准备完成后一起发布。如果替换其中一项失败，构建器恢复上一版交付物。Windows 和 macOS 的应用包及外部摘要清单也使用同一回滚流程。多个路径依次替换，断电恢复不在此保证内。
 
 依赖 CPack；DEB 还需要 file、dpkg-shlibdeps（dpkg-dev）；RPM 需要 rpmbuild。Debian 使用 shlibdeps 生成系统库依赖，RPM 使用生成器自动依赖检测。跨发行版可用性仍须在目标发行版安装验证。当前版本只接受数字点分版本及 Linux 包名字符，不自动篡改版本。包安装到 `/opt/<小写应用名>`，提供 `/usr/bin` 链接及 desktop 文件。TGZ 也是安装目录树，可解压后直接运行其中 opt 下的程序。
 

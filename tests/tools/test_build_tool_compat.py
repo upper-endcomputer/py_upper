@@ -2166,7 +2166,7 @@ def test_lock_preserves_existing_target_entries(tmp_path, monkeypatch):
     monkeypatch.setattr(lock, "runtime_spec", lambda target: type("S", (), {"root": tmp_path / target.key, "sdk_root": tmp_path / "sdk" / target.key})())
     monkeypatch.setattr(lock, "read_manifest", lambda root: {"format": 4})
     monkeypatch.setattr(lock, "manifest_hash", lambda data: "hash")
-    monkeypatch.setattr(lock, "_wheel_records", lambda target: [])
+    monkeypatch.setattr(lock, "wheel_dir", lambda target: tmp_path / "wheels")
     monkeypatch.setattr(lock, "load_app_config", lambda: {"project": {"name": "builder"}})
     first = {"format": 5, "project": "builder", "python": "3.13.5", "runtime_provider": "local", "targets": {"linux-x86_64": {"sentinel": True}}}
     lock_path.write_text(json.dumps(first), encoding="utf-8")

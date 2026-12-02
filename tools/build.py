@@ -7,6 +7,7 @@ from builder.diagnostics import redact
 import argparse
 import json
 import time
+import tempfile
 import os
 import shutil
 import subprocess
@@ -26,7 +27,7 @@ from builder.release import sign_release
 from builder.config import validate_build_root, BuildContext, use_context
 from builder.verify import run_launcher_smoke, run_packaged_launcher, run_target_python_smoke
 from builder.toolchain import describe_toolchain
-from builder.wheels import resolve_wheels
+from builder.wheels import resolve_wheel_records
 from builder.trim import PRESETS
 from builder.egg_loader import BACKENDS
 from builder.verify import verify
@@ -45,10 +46,24 @@ def _run_app(out: Path, target) -> int:
     return result.returncode
 
 
+_BUILD_ROOT_MARKER = ".py-upper-build-root"
+
+
+def _prepare_build_root(root: Path) -> None:
+    """仅为空的专用目录写入所有权标记；已有缓存仍可继续用于构建。"""
+    root.mkdir(parents=True, exist_ok=True)
+    if not any(root.iterdir()):
+        (root / _BUILD_ROOT_MARKER).write_text(str(root.resolve()), encoding="utf-8")
+
+
 def _clean() -> int:
     """仅删除解析后的构建根，保留所有 dist 交付物。"""
     root = validate_build_root(build_dir())
     if root.exists():
+        marker = root / _BUILD_ROOT_MARKER
+        if (marker.is_symlink() or not marker.is_file()
+                or marker.read_text(encoding="utf-8") != str(root)):
+            raise RuntimeError(f"Unmanaged build root: {root}. Use a new empty build root or move the old cache aside.")
         shutil.rmtree(root)
     print("Cleaned build root:", root)
     return 0
@@ -101,8 +116,11 @@ def _execute(context, args):
         with use_context(context):
             validate_build_root(build_dir())
             with workspace_lock(ROOT), workspace_lock(build_dir()):
-                return _main(args)
-    except RuntimeError as exc:
+                result = _main(args)
+            if isinstance(result, Path):
+                return _run_app(result, host_target())
+            return result
+    except (RuntimeError, OSError) as exc:
         if os.environ.get("BUILDER_TRACEBACK") == "1":
             raise
         print("ERROR:", redact(exc))
@@ -155,7 +173,7 @@ def _parse_args(argv=None):
     return parser.parse_args(argv)
 
 
-def _main(args) -> int:
+def _main(args) -> int | Path:
     """执行已经解析的动作；配置上下文由调用者持有。"""
 
     action = args.command or "build"
@@ -180,18 +198,18 @@ def _main(args) -> int:
             return _clean()
         if action == "verify":
             return verify(target)
+        _prepare_build_root(build_dir())
         if action == "lock":
             ensure_sdk(target)
             ensure_runtime(target)
-            resolve_wheels(target)
-            print("Lock written:", write_lock(target))
+            records = resolve_wheel_records(target)
+            print("Lock written:", write_lock(target, records))
             return 0
         if action not in {"build", "run", "release"}:
             return 1
         if action == "run" and target != host_target():
             raise RuntimeError(f"--run requires host target; host={host_target().key}, target={target.key}")
-        if args.locked:
-            verify_lock(target)
+        records = verify_lock(target) if args.locked else None
 
         trim = trim_policy(args.trim_preset).merge(
             site_packages=args.trim_site,
@@ -220,7 +238,7 @@ def _main(args) -> int:
             signing_identity = args.identity or os.environ.get("BUILDER_CODESIGN_IDENTITY")
             if not signing_identity:
                 raise RuntimeError("macOS release requires --identity")
-        build_python_package(target, trim, egg, signing_identity=signing_identity)
+        build_python_package(target, trim, egg, signing_identity=signing_identity, records=records)
         phase("dependencies-cython")
         print("[3/6] Target launcher")
         launcher = build_launcher(target, egg)
@@ -247,17 +265,25 @@ def _main(args) -> int:
             sign_release(target, args.identity, args.notary_profile, output=out)
             run_launcher_smoke(target, out / ("Contents/MacOS/" + app_name() if target.os == "macos" else app_name() + ".exe"))
 
-        if action == "release" and target.os == "linux":
-            from builder.release import build_linux_installers
-            print("Linux release:", build_linux_installers(target, args.linux_format or ("TGZ", "DEB"), args.linux_deb_depends, source=out))
-        out = _publish(out.parent, out, DIST / out.name)
-        if action == "run":
-            return _run_app(out, target)
+        companions = []
         if action == "release":
-            if target.os != "linux":
-                print("Release manifest:", write_release_manifest(target))
-        else:
-            print("READY:", out)
+            if target.os == "linux":
+                from builder.release import build_linux_installers
+                # 独立临时子目录避免与自定义应用名冲突。
+                release_dir = Path(tempfile.mkdtemp(dir=out.parent)) / "installers"
+                build_linux_installers(target, args.linux_format or ("TGZ", "DEB"),
+                                       args.linux_deb_depends, source=out, candidate_dir=release_dir)
+                companions.append((release_dir, DIST / "releases" / target.key))
+            else:
+                manifest = out.parent / (out.name + "-release-manifest.json")
+                write_release_manifest(target, out, destination=manifest)
+                companions.append((manifest, DIST / manifest.name))
+        out = _publish(out.parent, out, DIST / out.name, *companions)
+        if action == "run":
+            return out
+        print("READY:", out)
+        for _, delivered in companions:
+            print("Release:", delivered)
         return 0
     except subprocess.CalledProcessError as exc:
         print(redact(f"ERROR: command failed with exit code {exc.returncode}: {' '.join(map(str, exc.cmd)) if isinstance(exc.cmd, (list, tuple)) else exc.cmd}"))
