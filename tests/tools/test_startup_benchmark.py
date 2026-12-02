@@ -9,7 +9,7 @@ import pytest
 @pytest.mark.parametrize('target', ['macos-arm64', 'linux-x86_64', 'windows-x64'])
 def test_bundle_layout_uses_packaged_version_and_product_name(tmp_path, target):
     """不依赖 Upper 或 Python 3.13，重命名 launcher 可显式指定。"""
-    path = Path(__file__).resolve().parents[2] / 'docs/benchmarks/startup.py'
+    path = Path(__file__).resolve().parents[2] / 'tools/startup_probe.py'
     spec = importlib.util.spec_from_file_location('startup_benchmark', path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
