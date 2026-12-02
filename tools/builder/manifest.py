@@ -1,5 +1,14 @@
-# 中文维护说明：生成运行时清单及构建来源信息，验证摘要与路径边界。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :manifest.py
+@时间    :2026/09/30 14:13:39
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :生成运行时清单及构建来源信息，验证摘要与路径边界。
+'''
+
 from __future__ import annotations
 
 import hashlib

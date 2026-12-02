@@ -1,4 +1,14 @@
-"""用隔离工具路径覆盖平台决策，不下载或执行真实编译器。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :test_toolchain_branches.py
+@时间    :2026/11/29 22:03:22
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :用隔离工具路径覆盖平台决策，不下载或执行真实编译器。
+'''
+
 from types import SimpleNamespace
 import pytest
 from builder import toolchain as tc

@@ -1,6 +1,14 @@
-# 中文维护说明：检查清单、架构与依赖并执行目标 import 和 launcher smoke；成功范围以实际运行步骤为准。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""Verification: static package checks plus the target-runtime and launcher smoke tests."""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :verify.py
+@时间    :2026/09/30 14:12:55
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :检查清单、架构与依赖并执行目标 import 和 launcher smoke。成功范围以实际运行步骤为准。
+'''
+
 from __future__ import annotations
 
 import json

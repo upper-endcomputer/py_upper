@@ -1,6 +1,14 @@
-# 中文维护说明：在指定真实 Qt 平台测量窗口 exposed 并保存截图；不得把 offscreen 当成物理显示延迟。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""Run with a Python containing the app's Qt binding; never substitutes offscreen."""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :desktop_probe.py
+@时间    :2026/11/28 15:26:21
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :在指定真实 Qt 平台测量窗口 exposed 并保存截图。不得把 offscreen 当成物理显示延迟。
+'''
+
 from __future__ import annotations
 import argparse
 import json

@@ -1,5 +1,14 @@
-# 中文维护说明：把应用 TOML 转为目标平台、ABI、路径和有效构建选项；路径以选定应用根为准。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :config.py
+@时间    :2026/09/30 14:12:55
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :把应用 TOML 转为目标平台、ABI、路径和有效构建选项。路径以选定应用根为准。
+'''
+
 from __future__ import annotations
 
 import os

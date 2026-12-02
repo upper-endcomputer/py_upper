@@ -1,8 +1,14 @@
-"""帮助查询无需获取构建锁；已有构建不能阻止用户查看参数。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :test_cli_lock_help.py
+@时间    :2026/11/28 22:46:36
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :帮助查询无需获取构建锁；已有构建不能阻止用户查看参数。
+'''
 
-
-# 维护索引：docs/FILE_MAINTENANCE_INDEX.md
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
 import os
 from pathlib import Path
 import subprocess

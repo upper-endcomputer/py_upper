@@ -1,5 +1,14 @@
-# 中文维护说明：验证应用边界及测试归属，保持应用与构建器导入隔离。
-"""Application regressions extracted without changing assertions."""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :test_audit_regressions_app.py
+@时间    :2026/11/29 01:15:46
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :验证订阅者解除绑定、属性替换以及视图销毁时的资源释放。
+'''
+
 import gc
 import weakref
 from types import SimpleNamespace

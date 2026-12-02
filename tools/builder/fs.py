@@ -1,5 +1,14 @@
-# 中文维护说明：复制、散列、退役构建目录和工作区互斥锁。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :fs.py
+@时间    :2026/09/30 17:38:35
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :复制文件、计算摘要、清理退役目录并提供工作区互斥锁。
+'''
+
 from __future__ import annotations
 
 from contextlib import contextmanager
@@ -30,17 +39,12 @@ _BUSY_DELAY = 0.25
 
 
 def _busy(exc: OSError) -> bool:
-    """判断异常是否属于 Windows 文件占用错误；不把普通 POSIX 权限错误当成可重试占用。
-
-Whether Windows refused a filesystem operation because another process holds the tree.
-    """
+    """判断异常是否属于 Windows 文件占用错误；不把普通 POSIX 权限错误当成可重试占用。"""
     return getattr(exc, "winerror", None) in _BUSY_WINERRORS
 
 
 def _housekeeping(step, *, path: Path) -> None:
     """执行文件操作；只对占用错误等待重试，默认不设次数上限；显式限额耗尽时保留详细错误。
-
-Run one filesystem step, waiting out a tree another process still holds.
 
     Failing outright is what a real permission problem deserves, but this
     failure is indistinguishable from it at the call site: Windows answers
@@ -82,10 +86,7 @@ def copy_file_contents(source: Path, destination: Path, *, replace: bool = True)
 
 
 def copy_tree_contents(source: Path, destination: Path, *, replace: bool = True) -> None:
-    """递归复制目录内容、符号链接和执行位；不重放来源元数据，冲突按 replace 策略处理。
-
-Copy bytes, symlinks, and execute bits without replaying filesystem metadata.
-    """
+    """递归复制目录内容、符号链接和执行位；不重放来源元数据，冲突按 replace 策略处理。"""
     source = Path(source)
     destination = Path(destination)
     if not source.is_dir():
@@ -115,18 +116,13 @@ Copy bytes, symlinks, and execute bits without replaying filesystem metadata.
 
 
 def copy_optional_tree(source: Path, destination: Path, *, replace: bool = True) -> None:
-    """可选资源目录存在时复制；缺失时返回，适用于没有资源目录的应用。
-
-Copy a tree when it exists; an absent source means the project ships no such payload.
-    """
+    """可选资源目录存在时复制；缺失时返回，适用于没有资源目录的应用。"""
     if Path(source).is_dir():
         copy_tree_contents(source, destination, replace=replace)
 
 
 def retire_tree(path: Path, *, trash: Path) -> None:
-    """把目录移入退役位置再清理；平台占用错误交给有界重试处理。
-
-Remove a directory tree that other processes may be using right now.
+    """把目录移入退役位置再清理；Windows 文件占用时等待重试。
 
     Recursive deletion of a live tree races with every writer inside it: a
     writer recreates an entry between the directory scan and the final rmdir, so
@@ -156,19 +152,13 @@ Remove a directory tree that other processes may be using right now.
 
 
 def make_executable(path: Path) -> None:
-    """为现有权限添加执行位；不修改其他访问权限。
-
-Add execute bits without replaying source metadata.
-    """
+    """为现有权限添加执行位；不修改其他访问权限。"""
     mode = stat.S_IMODE(path.stat().st_mode)
     path.chmod(mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
 
 
 def sha256(path: Path) -> str:
-    """按 1 MiB 分块计算文件 SHA-256，返回十六进制字符串；文件读取错误原样传播。
-
-Content hash used by runtime/SDK/wheel/release integrity checks.
-    """
+    """按 1 MiB 分块计算文件 SHA-256，返回十六进制字符串；文件读取错误原样传播。"""
     digest = hashlib.sha256()
     with path.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):

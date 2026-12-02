@@ -1,5 +1,14 @@
-# 中文维护说明：补齐原生依赖闭包并重定位加载路径；只操作候选目录，保留平台系统库边界。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :bundle.py
+@时间    :2026/09/30 14:12:55
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :补齐原生依赖闭包并重定位加载路径。只操作候选目录，保留平台系统库边界。
+'''
+
 from __future__ import annotations
 
 from ..diagnostics import redact

@@ -1,11 +1,57 @@
-"""检查中文维护说明和逐文件索引；只读检查，不自动生成注释。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :check_comments.py
+@时间    :2026/11/28 22:46:36
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :检查中文维护说明和逐文件索引；只读检查，不自动生成注释。
+'''
+
 from __future__ import annotations
 
+import ast
+from datetime import datetime
 import io
 from pathlib import Path
 import re
 import subprocess
 import tokenize
+
+
+PYTHON_HEADER = re.compile(
+    r"#!/usr/bin/env python\n# -\*- encoding: utf-8 -\*-\n'''\n"
+    r"@文件    :(?P<filename>[^\n]+)\n"
+    r"@时间    :(?P<date>[0-9]{4}/[0-9]{2}/[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2})\n"
+    r"@作者    :\S[^\n]*\n@版本    :(?P<version>[^\n]+)\n@邮箱    :[^@\s]+@[^@\s]+\n"
+    r"@说明    :(?P<description>[^\n]+)(?:\n\n[\s\S]+)?\n'''\Z",
+)
+
+
+def python_header_error(path, text):
+    """检查模块文件头和中文职责摘要，允许摘要后附有多行文档。"""
+    module = ast.parse(text, filename=str(path))
+    if ast.get_docstring(module, clean=False) is None:
+        return '缺少 Python 文件头'
+    # tokenize 在 Python 3.7 也提供字符串的结束行。
+    token = next(t for t in tokenize.generate_tokens(io.StringIO(text).readline)
+                 if t.type == tokenize.STRING)
+    header = '\n'.join(text.splitlines()[:token.end[0]])
+    match = PYTHON_HEADER.fullmatch(header)
+    if not match:
+        return 'Python 文件头格式不符合规范'
+    if match['filename'] != path.name:
+        return '文件头名称与实际文件名不符'
+    if not match['version'].strip():
+        return '文件头版本为空'
+    try:
+        datetime.strptime(match['date'], '%Y/%m/%d %H:%M:%S')
+    except ValueError:
+        return '文件头时间无效'
+    if not re.search(r'[\u4e00-\u9fff]', match['description']):
+        return '文件头缺少中文职责说明'
+    return None
 
 
 def main():
@@ -26,13 +72,9 @@ def main():
             errors.append(f'{name}: 缺少索引条目')
         text = path.read_text(encoding='utf-8')
         if path.suffix == '.py':
-            # 仅检查注释和模块说明，避免把运行时中文字符串误算为注释。
-            import ast
-            doc = ast.get_docstring(ast.parse(text)) or ''
-            comments = '\n'.join(t.string for t in tokenize.generate_tokens(io.StringIO(text).readline)
-                                 if t.type == tokenize.COMMENT)
-            if not re.search(r'[\u4e00-\u9fff]', doc + comments):
-                errors.append(f'{name}: 缺少中文说明')
+            error = python_header_error(path, text)
+            if error:
+                errors.append(f'{name}: {error}')
         elif path.suffix in {'.c', '.cpp', '.h'}:
             if not re.search(r'/\*\*.*?@brief[^\n]*[\u4e00-\u9fff].*?\*/', text, re.S):
                 errors.append(f'{name}: 缺少中文 Doxygen 文件说明')

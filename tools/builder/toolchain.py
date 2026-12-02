@@ -1,5 +1,14 @@
-# 中文维护说明：选择原生 MSVC、Unix 或 Zig 工具链；编译器架构与目标 Python ABI 必须一致。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :toolchain.py
+@时间    :2026/09/30 14:12:55
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :选择原生 MSVC、Unix 或 Zig 工具链。编译器架构与目标 Python ABI 必须一致。
+'''
+
 from __future__ import annotations
 
 from .diagnostics import redact

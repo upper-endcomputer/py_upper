@@ -1,8 +1,13 @@
-# 中文维护说明：实现属性和命令绑定；双向绑定必须提供明确的读回路径。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""
-View Layer - Pure UI Components with MVVM Data Binding
-"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :base_view.py
+@时间    :2026/10/15 15:53:17
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :实现属性和命令绑定。双向绑定必须提供明确的读回路径。
+'''
 
 from typing import Any, Optional, Callable, List
 from mvvm.core import BaseViewModel, PropertyChangedEvent

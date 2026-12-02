@@ -1,4 +1,14 @@
-"""测试磁盘归属与真实 pytest 收集集合，防止静默漏测或重复收集。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :test_test_layout.py
+@时间    :2026/11/29 08:57:07
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :测试磁盘归属与真实 pytest 收集集合，防止静默漏测或重复收集。
+'''
+
 from pathlib import Path
 import subprocess
 import sys

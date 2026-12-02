@@ -1,5 +1,14 @@
-# 中文维护说明：区分源码开发与打包运行的资源路径；安装目录可能只读，不用于保存用户数据。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :paths.py
+@时间    :2026/09/30 14:13:39
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :区分源码开发与打包运行的资源路径。安装目录可能只读，不用于保存用户数据。
+'''
+
 from __future__ import annotations
 
 import os

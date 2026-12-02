@@ -1,6 +1,12 @@
-# 中文维护说明：延迟选择可用 Qt binding 并统一 Signal、Slot 与事件循环入口；不在导入适配模块时加载全部 Qt。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""Qt binding abstraction: PySide6, PySide2, PyQt6, PyQt5 behind one import.
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :qt_compat.py
+@时间    :2026/10/15 15:53:17
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :延迟选择可用 Qt binding 并统一 Signal、Slot 与事件循环入口。不在导入适配模块时加载全部 Qt。
 
 Applications import Qt classes from here:
 
@@ -23,7 +29,8 @@ pyqtSignal on PyQt), so application code writes one name across all four. The
 blocking event loop is the same kind of difference -- Qt6 binds it as ``exec``,
 the Qt5 bindings only as ``exec_`` -- so ``exec_loop`` is the one place that
 tells them apart.
-"""
+'''
+
 from __future__ import annotations
 
 import importlib

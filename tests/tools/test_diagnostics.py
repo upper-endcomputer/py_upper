@@ -1,4 +1,14 @@
-"""无网络诊断回归：保留可诊断字段和重试行为，禁止回显虚构秘密。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :test_diagnostics.py
+@时间    :2026/11/29 16:09:39
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :无网络诊断回归：保留可诊断字段和重试行为，禁止回显虚构秘密。
+'''
+
 import io
 import urllib.error
 import urllib.request

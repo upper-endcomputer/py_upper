@@ -1,6 +1,14 @@
-# 中文维护说明：生成 Linux 安装包并签署 Windows/macOS 发布产物；扩展签名须先于归档。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""发布产物：Linux 安装包生成，以及 Windows/macOS 签名、公证。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :release.py
+@时间    :2026/11/28 15:26:21
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :发布产物：Linux 安装包生成，以及 Windows/macOS 签名、公证。
+'''
+
 from __future__ import annotations
 
 from .diagnostics import redact

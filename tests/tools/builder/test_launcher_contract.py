@@ -1,4 +1,14 @@
-"""无需编译器的 launcher 配置与生成源码契约。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :test_launcher_contract.py
+@时间    :2026/11/29 08:57:07
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :无需编译器的 launcher 配置与生成源码契约。
+'''
+
 from pathlib import Path
 import re
 

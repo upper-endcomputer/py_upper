@@ -1,6 +1,14 @@
-# 中文维护说明：装配空白应用模板；应用入口负责创建和释放对象图。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""模板装配入口；业务模型、服务和 ViewModel 由具体应用按需添加。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :application.py
+@时间    :2026/10/15 15:53:17
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :模板装配入口；业务模型、服务和 ViewModel 由具体应用按需添加。
+'''
+
 from __future__ import annotations
 
 import os

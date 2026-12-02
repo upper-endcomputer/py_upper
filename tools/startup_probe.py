@@ -1,4 +1,14 @@
-"""无 root 启动基线：区分原生产物总时长与当前源码分阶段 readiness，不冒充物理首帧。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :startup_probe.py
+@时间    :2026/11/29 16:14:55
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :无 root 启动基线：区分原生产物总时长与当前源码分阶段 readiness，不冒充物理首帧。
+'''
+
 from __future__ import annotations
 
 import argparse
@@ -61,7 +71,7 @@ def bundle_layout(bundle, executable=None):
 
 def main():
     """多进程重复测量，保存命令、环境、退出码、散布与文件来源摘要。"""
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="无 root 启动基线：区分原生产物总时长与当前源码分阶段 readiness，不冒充物理首帧。")
     parser.add_argument('--child', type=float)
     parser.add_argument('--bundle', type=Path)
     parser.add_argument('--app', type=Path)

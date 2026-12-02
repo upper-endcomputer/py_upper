@@ -1,4 +1,14 @@
-"""隔离主入口和 CI/桌面探针；只模拟外部运行，不执行构建或打开窗口。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :test_entrypoints.py
+@时间    :2026/11/29 22:03:22
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :隔离主入口和 CI/桌面探针；只模拟外部运行，不执行构建或打开窗口。
+'''
+
 import json
 import runpy
 import sys

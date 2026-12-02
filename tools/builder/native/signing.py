@@ -1,4 +1,14 @@
-"""共享 Mach-O 签名操作；编译和发布阶段使用同一实现。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :signing.py
+@时间    :2026/12/01 14:03:48
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :共享 Mach-O 签名操作；编译和发布阶段使用同一实现。
+'''
+
 from __future__ import annotations
 
 import shutil

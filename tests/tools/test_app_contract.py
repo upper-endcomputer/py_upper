@@ -1,7 +1,14 @@
-# 中文维护说明：验证应用边界及测试归属，保持应用与构建器导入隔离。
-# 维护索引：docs/FILE_MAINTENANCE_INDEX.md
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""Integration between declarative app metadata and the launcher contract."""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :test_app_contract.py
+@时间    :2026/11/29 01:13:11
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :验证应用配置与启动器之间的接口约定。
+'''
+
 import pytest
 
 

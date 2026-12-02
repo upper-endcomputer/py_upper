@@ -1,6 +1,14 @@
-# 中文维护说明：为测试提供统一导入路径和假 Qt fixture；假对象验证装配，不能替代真实平台运行。
-# 维护索引：docs/FILE_MAINTENANCE_INDEX.md
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :qt_fakes.py
+@时间    :2026/09/30 14:13:39
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :为应用测试提供可注入的 Qt 替身，用于验证绑定选择和对象装配。
+'''
+
 from __future__ import annotations
 
 import sys

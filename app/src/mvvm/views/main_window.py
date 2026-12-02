@@ -1,6 +1,14 @@
-# 中文维护说明：构造无业务控件的模板主窗口，负责显示、激活与关闭。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""空白主窗口；具体应用在此添加控件与绑定。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :main_window.py
+@时间    :2026/10/15 15:53:17
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :空白主窗口；具体应用在此添加控件与绑定。
+'''
+
 from __future__ import annotations
 
 from mvvm.core import BaseViewModel

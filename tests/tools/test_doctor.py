@@ -1,9 +1,15 @@
-# 中文维护说明：验证构建环境诊断；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。
-# 维护索引：docs/FILE_MAINTENANCE_INDEX.md
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :test_doctor.py
+@时间    :2026/10/07 19:09:05
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :验证构建环境诊断。
+'''
+
 from __future__ import annotations
-
-
 
 import importlib.util
 import sys

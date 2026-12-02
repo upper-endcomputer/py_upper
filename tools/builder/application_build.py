@@ -1,6 +1,14 @@
-# 中文维护说明：执行 Cython 转换、原生编译和应用暂存；缓存键覆盖内容输入，依赖文件用于跟踪外部声明。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""Application build: Cython generation, target extension compilation and staging."""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :application_build.py
+@时间    :2026/09/30 14:12:55
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :执行 Cython 转换、原生编译和应用暂存。缓存键覆盖内容输入，依赖文件用于跟踪外部声明。
+'''
+
 from __future__ import annotations
 
 from .runtime import resolve_target_python
@@ -58,8 +66,6 @@ def _run(cmd: list[str], *, cwd: Path | None = None, env: dict[str, str] | None 
 def _run_parallel(tasks: list[tuple[list[str], Path | None, dict[str, str] | None]]) -> None:
     """并行执行独立编译任务并等待全部结果；有失败时向上层报告。
 
-Run independent Cython/compiler invocations concurrently.
-
     Every module is translated and compiled by its own process and that process
     is CPU-bound, so a sequential build costs the sum of every file. The
     invocations share no state, so they are dispatched to a thread pool; the
@@ -89,8 +95,6 @@ Run independent Cython/compiler invocations concurrently.
 def module_name(path: Path) -> str:
     """把应用 src 下源码的相对路径转换为 Python 模块名。
 
-The import name of a source file.
-
     A package marker names its package: ``pkg/__init__.py`` is ``pkg``, not
     ``pkg.__init__``. Selection patterns therefore match what application code
     imports, and the compiler still gets the package marker as a source file.
@@ -103,8 +107,6 @@ The import name of a source file.
 
 def extension_name(path: Path) -> str:
     """生成 setuptools 的点分扩展名；包标记保留 __init__，确保生成目录与初始化符号一致。
-
-The setuptools extension name for a source file.
 
     ``pkg/__init__.py`` has to stay ``pkg.__init__`` here: setuptools derives
     the output path from the dotted name, and the package loader looks for
@@ -129,8 +131,6 @@ def selected_sources() -> list[Path]:
 
 def merged_groups(sources: list[Path], mode: str) -> dict[str, list[Path]]:
     """按 all 或 directory 策略划分叶子模块；包标记保留为源码，调用方负责排除 none 模式。
-
-The same native bundle layout for building and static verification.
 
     Package markers are deliberately absent: a built-in module is not a
     package, so ``__init__.py`` has to stay a real file for ``from . import`` to
@@ -258,10 +258,7 @@ def native_output_root(target: Target) -> Path:
 
 # 缓存同时验证已解析依赖的内容和本地声明名称；外部新增同名声明的遮蔽仍是边界。
 def _cython_key(source: Path, cython_version: str, destination: Path | None = None) -> str:
-    """构造转换缓存键，包含源内容、声明清单及 depfile 已解析依赖；外部新增遮蔽仍需清缓存。
-
-Conservative key including application declaration dependencies.
-    """
+    """构造转换缓存键，包含源内容、声明清单及 depfile 已解析依赖；外部新增遮蔽仍需清缓存。"""
     digest = hashlib.sha256()
     digest.update(CYTHON_CACHE_SCHEMA.encode())
     digest.update(b"\0")
@@ -295,10 +292,7 @@ Conservative key including application declaration dependencies.
 
 # 编译命令中的路径不代表内容不变，因此额外散列编译器、显式头文件和库输入。
 def _command_inputs(cmd, input_cache=None):
-    """散列显式编译器、include/library 路径内容；仅命令字符串不能检测同路径文件更新。
-
-Content identity of compiler, include trees and explicit link inputs.
-    """
+    """散列显式编译器、include/library 路径内容；仅命令字符串不能检测同路径文件更新。"""
     digest = hashlib.sha256()
     paths = []
     compiler = shutil.which(str(cmd[0])) if cmd else None
@@ -398,8 +392,6 @@ def _windows_native_key(
 # 生成完成后再按新的 depfile 写入摘要，避免把旧依赖集合标记为当前产物。
 def cythonize_to_c(sources: list[Path], host_python: Path) -> dict[Path, Path]:
     """转换失效模块并复用命中产物；转换后按最新依赖文件写入摘要，失败不标记成功。
-
-Generate the C translation unit for every selected source.
 
     Reuse requires matching source, Cython version, declaration inventory and
     the contents of dependencies emitted by Cython, including external includes.

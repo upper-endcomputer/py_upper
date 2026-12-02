@@ -1,6 +1,12 @@
-# 中文维护说明：生成认证归档及加载器配置；打包内嵌密钥仅增加读取成本，不能承担授权安全。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""Encrypted application egg: packing, key handling and the loader source.
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :egg.py
+@时间    :2026/10/17 14:04:38
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :生成认证归档及加载器配置。打包内嵌密钥仅增加读取成本，不能承担授权安全。
 
 The application's own Python modules and compiled extensions are packed into a
 single ``bundle/builder.dat`` instead of shipping as loose files in
@@ -30,7 +36,8 @@ the binary as a readable hexadecimal string, which stops a casual ``strings``
 grep and nothing more. It also barely changes the bundle size -- the bulk is
 the runtime and third-party wheels; use ``[tool.builder.trim]`` and Qt pruning
 for size.
-"""
+'''
+
 from __future__ import annotations
 
 from .runtime import resolve_target_python
@@ -398,7 +405,7 @@ def _ascii_loader_comments(text: str) -> str:
 
 
 def egg_loader_source() -> str:
-    """读取 loader 并仅转义注释；校验 ASCII、嵌入分隔符及 Python 语法。
+    """将加载器的文件头和注释转为 ASCII，并校验嵌入分隔符及 Python 语法。
 
     The loader text the launcher embeds.
 
@@ -407,6 +414,20 @@ def egg_loader_source() -> str:
     silently producing a broken launcher.
     """
     text = (Path(__file__).resolve().parent / "egg_loader.py").read_text(encoding="utf-8")
+    # 源文件的模块说明保留中文。嵌入时用 ASCII 字面量保存相同的
+    # __doc__，补回原有换行，使启动器报错行号仍与源文件对应。
+    import ast
+    import io
+    import tokenize
+
+    doc = ast.get_docstring(ast.parse(text), clean=False)
+    if doc is not None:
+        token = next(t for t in tokenize.generate_tokens(io.StringIO(text).readline)
+                     if t.type == tokenize.STRING)
+        lines = text.splitlines(keepends=True)
+        start, end = token.start[0] - 1, token.end[0]
+        lines[start:end] = [ascii(doc) + "\n" * (end - start)]
+        text = "".join(lines)
     text = _ascii_loader_comments(text)
     try:
         text.encode("ascii")

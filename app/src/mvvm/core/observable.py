@@ -1,9 +1,13 @@
-# 中文维护说明：维护可观察属性及订阅回调；解除订阅是视图销毁时的必要步骤。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""
-Observable property system for MVVM
-支持属性变化通知和数据绑定
-"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :observable.py
+@时间    :2026/10/15 15:53:17
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :维护可观察属性及订阅回调。解除订阅是视图销毁时的必要步骤。
+'''
 
 from utils.diagnostics import report_exception
 
@@ -67,9 +71,6 @@ class ObservableProperty(Generic[T]):
                 report_exception("Error in property changed listener", e)
     
     def subscribe(self, callback: Callable[[PropertyChangedEvent], None]) -> Callable[[], None]:
-        """
-        订阅属性变化事件
-        返回一个unsubscribe函数
-        """
+        """订阅此属性的值变化，返回退订函数。"""
         self._listeners.append(callback)
         return lambda: self._listeners.remove(callback) if callback in self._listeners else None

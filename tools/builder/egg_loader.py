@@ -1,11 +1,18 @@
-# 中文维护说明：验证并加载应用归档；缓存需校验内容并持有租约，防止运行实例被淘汰。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :egg_loader.py
+@时间    :2026/10/17 14:04:38
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :验证并加载应用归档；缓存需校验内容并持有租约，防止运行实例被淘汰。
+'''
+
 # builder encrypted egg loader.
 #
-# The loader is deliberately plain ASCII and uses only single quoted strings:
-# tools/builder/package.py embeds this file into the launcher as a C++ raw
-# string literal, and the bootstrap wraps that text in a Python triple quoted
-# literal. A triple quote or a non-ASCII character would break that handoff.
+# 构建器将文件头和注释转为 ASCII 后嵌入 C++ 启动器。执行代码中的
+# 字符串还须兼容启动脚本使用的 Python 三双引号分隔符。
 #
 # Egg layout, current format (v2):
 #   MAGIC2 (8 bytes) + SALT (16 bytes) + TAG (32 bytes) + ciphertext

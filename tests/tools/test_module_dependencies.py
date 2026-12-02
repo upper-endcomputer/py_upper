@@ -1,4 +1,14 @@
-"""以真实导入图验证构建模块边界，包含函数内导入，防止用延迟导入隐藏循环。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :test_module_dependencies.py
+@时间    :2026/12/01 14:03:48
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :以真实导入图验证构建模块边界，包含函数内导入，防止用延迟导入隐藏循环。
+'''
+
 import ast
 from importlib.util import resolve_name
 from pathlib import Path

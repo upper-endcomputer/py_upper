@@ -1,6 +1,14 @@
-# 中文维护说明：构建 launcher、组装候选包并生成发布清单；验证与发布替换由上层顺序协调。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""Packaging: build the launcher, assemble the bundle and record the release manifest."""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :package.py
+@时间    :2026/09/30 14:13:39
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :构建 launcher、组装候选包并生成发布清单。验证与发布替换由上层顺序协调。
+'''
+
 from __future__ import annotations
 
 from .runtime import resolve_target_python

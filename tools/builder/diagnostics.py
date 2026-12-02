@@ -1,4 +1,14 @@
-"""统一诊断脱敏：只改变显示文本，不改变请求、命令参数或异常控制流。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :diagnostics.py
+@时间    :2026/11/29 16:09:39
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :统一诊断脱敏：只改变显示文本，不改变请求、命令参数或异常控制流。
+'''
+
 from __future__ import annotations
 
 import re

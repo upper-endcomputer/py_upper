@@ -1,3 +1,10 @@
-# 中文维护说明：定义 tools/builder/_vendor 包的导出边界；保留导出对象身份，避免在包初始化时引入额外运行副作用。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""Vendored third-party dependencies used by the builder build tool."""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :__init__.py
+@时间    :2026/09/30 14:12:55
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :包含随构建器分发的第三方 Python 依赖。
+'''

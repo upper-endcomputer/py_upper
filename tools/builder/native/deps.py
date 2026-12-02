@@ -1,5 +1,14 @@
-# 中文维护说明：解析 PE、ELF、Mach-O 依赖并解析加载路径；缺失非系统库时必须给出可定位错误。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :deps.py
+@时间    :2026/09/30 14:12:55
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :解析 PE、ELF、Mach-O 依赖并解析加载路径。缺失非系统库时必须给出可定位错误。
+'''
+
 from __future__ import annotations
 
 import os

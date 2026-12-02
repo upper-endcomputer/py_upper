@@ -1,2 +1,10 @@
-# 中文维护说明：定义 app/src/utils 包的导出边界；保留导出对象身份，避免在包初始化时引入额外运行副作用。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :__init__.py
+@时间    :2026/09/30 14:12:55
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :提供应用诊断、资源路径和 Qt 适配工具。
+'''

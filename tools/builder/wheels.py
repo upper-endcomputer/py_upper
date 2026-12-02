@@ -1,5 +1,14 @@
-# 中文维护说明：按目标 ABI 获取 wheel 并安装到暂存目录；跨目标宿主 marker 求值存在边界。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :wheels.py
+@时间    :2026/09/30 22:39:28
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :按目标 ABI 解析和安装 wheel，并记录可供冒烟测试导入的模块。
+'''
+
 from __future__ import annotations
 
 from .diagnostics import redact

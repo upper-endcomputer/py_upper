@@ -1,5 +1,14 @@
-# 中文维护说明：记录和检查 runtime、SDK 与 wheel 输入；依赖可重放不等于产物字节级可复现。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :input_lock.py
+@时间    :2026/09/30 14:12:55
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :记录和检查 runtime、SDK 与 wheel 输入。依赖可重放不等于产物字节级可复现。
+'''
+
 from __future__ import annotations
 
 import json

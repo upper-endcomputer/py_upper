@@ -1,4 +1,14 @@
-"""在已构建目标解释器与裁剪后依赖中验证模板 Qt 与可选 qasync 事件循环。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :ci_gui_dependencies.py
+@时间    :2026/11/29 13:32:12
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :在已构建目标解释器与裁剪后依赖中验证模板 Qt 与可选 qasync 事件循环。
+'''
+
 from __future__ import annotations
 
 from builder.diagnostics import redact

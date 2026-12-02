@@ -1,4 +1,14 @@
-"""复制纯应用及其独立测试，拒绝旧布局、基座导入和通过跳过掩盖的依赖。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :check_app_tests.py
+@时间    :2026/11/29 08:40:43
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :复制纯应用及其独立测试，拒绝旧布局、基座导入和通过跳过掩盖的依赖。
+'''
+
 from __future__ import annotations
 
 from builder.config import build_root
@@ -23,7 +33,7 @@ def _string_value(node):
 
 def main():
     """静态检查边界后，在没有 tools/launcher 的副本实跑应用测试。"""
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="复制纯应用及其独立测试，拒绝旧布局、基座导入和通过跳过掩盖的依赖。")
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[1])
     args = parser.parse_args()
     root = args.root.resolve()

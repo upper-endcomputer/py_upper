@@ -1,4 +1,14 @@
-"""核验真实 Linux 发行包；摘要和解包启动证据同时输出到 CI 日志与 annotation。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :ci_release.py
+@时间    :2026/11/29 08:01:29
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :核验真实 Linux 发行包；摘要和解包启动证据同时输出到 CI 日志与 annotation。
+'''
+
 from __future__ import annotations
 
 from builder.diagnostics import redact

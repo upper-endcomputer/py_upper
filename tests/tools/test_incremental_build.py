@@ -1,14 +1,20 @@
-# 中文维护说明：验证Cython 与原生编译的增量命中及失效；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。
-# 维护索引：docs/FILE_MAINTENANCE_INDEX.md
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""Incremental application compilation: only changed modules are rebuilt.
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :test_incremental_build.py
+@时间    :2026/10/08 16:25:25
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :验证 Cython 与原生编译的增量命中及失效。
 
 The build tool used to wipe its intermediate tree and regenerate every
 translation unit and every extension on every build, which made a rebuild cost
 the same as the first build. These tests pin the cache contract: an unchanged
 module reuses its artifact, a changed one does not, and the two layers chain
 (a changed source invalidates the extension built from its C output).
-"""
+'''
+
 from __future__ import annotations
 
 from build_fixtures import isolated_extension_build as isolated_extension_build

@@ -1,10 +1,15 @@
-# 中文维护说明：验证launcher 部署和路径定位；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。
-# 维护索引：docs/FILE_MAINTENANCE_INDEX.md
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""Compile the real launcher helpers and exercise deployment path semantics."""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :test_launcher_deployment.py
+@时间    :2026/11/05 14:55:45
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :验证 launcher 部署和路径定位。
+'''
+
 from __future__ import annotations
-
-
 
 import os
 import shutil

@@ -1,4 +1,14 @@
-"""构建测试共享编译驱动隔离夹具，不执行真实构建。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :build_fixtures.py
+@时间    :2026/11/29 22:03:22
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :构建测试共享编译驱动隔离夹具，不执行真实构建。
+'''
+
 from pathlib import Path
 import pytest
 from builder import application_build

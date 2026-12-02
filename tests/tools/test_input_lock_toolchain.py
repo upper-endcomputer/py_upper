@@ -1,4 +1,14 @@
-"""输入漂移与离线工具链拒绝回归；真实编译测试继续由原有模块执行。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :test_input_lock_toolchain.py
+@时间    :2026/11/29 16:13:45
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :输入漂移与离线工具链拒绝回归；真实编译测试继续由原有模块执行。
+'''
+
 import json
 from types import SimpleNamespace
 

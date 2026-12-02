@@ -1,5 +1,14 @@
-# 中文维护说明：按文件头识别原生格式与架构；不能只凭扩展名判断动态库。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :inspect.py
+@时间    :2026/09/30 14:12:55
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :按文件头识别原生格式与架构。不能只凭扩展名判断动态库。
+'''
+
 from __future__ import annotations
 
 import struct

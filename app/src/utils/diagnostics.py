@@ -1,4 +1,14 @@
-"""应用诊断脱敏：保留异常类型与帧位置，不打印可能携带凭据的源码行和局部变量。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :diagnostics.py
+@时间    :2026/11/29 22:03:22
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :应用诊断脱敏：保留异常类型与帧位置，不打印可能携带凭据的源码行和局部变量。
+'''
+
 from __future__ import annotations
 
 import re

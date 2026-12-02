@@ -1,12 +1,13 @@
-# 中文维护说明：定义 app/src/mvvm 包的导出边界；保留导出对象身份，避免在包初始化时引入额外运行副作用。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""MVVM framework for builder applications.
-
-The core layer (ObservableProperty,
-BaseViewModel, RelayCommand) is binding-agnostic; the views layer resolves Qt
-classes through utils.qt_compat so it works with PySide6, PySide2, PyQt6 and
-PyQt5 without per-binding forks.
-"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :__init__.py
+@时间    :2026/10/15 15:53:17
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :导出 MVVM 应用容器、视图基类以及属性和命令绑定。
+'''
 
 from mvvm.views.base_view import MVVMBinding, CommandBinding, ViewBase
 from mvvm.mvvm_application import MVVMApplication

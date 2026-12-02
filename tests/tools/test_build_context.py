@@ -1,4 +1,14 @@
-"""验证同进程多应用选择、异常恢复及跨线程上下文隔离。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :test_build_context.py
+@时间    :2026/12/01 11:48:00
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :验证同进程多应用选择、异常恢复及跨线程上下文隔离。
+'''
+
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import Context
 import os

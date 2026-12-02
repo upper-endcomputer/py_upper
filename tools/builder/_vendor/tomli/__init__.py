@@ -1,5 +1,14 @@
-# 中文维护说明：定义 tools/builder/_vendor/tomli 包的导出边界；保留导出对象身份，避免在包初始化时引入额外运行副作用。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :__init__.py
+@时间    :2026/09/30 14:31:46
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :导出 tomli 的 TOML 加载函数和解析错误类型。
+'''
+
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2021 Taneli Hukkinen
 # Licensed to PSF under a Contributor Agreement.

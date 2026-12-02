@@ -1,6 +1,14 @@
-# 中文维护说明：管理应用拥有的异步任务与关闭回调；并发关闭共享任务，等待者取消不应中断清理。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""Application-owned asyncio tasks and service shutdown, independent of Qt."""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :async_lifecycle.py
+@时间    :2026/11/28 15:26:21
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :管理应用拥有的异步任务与关闭回调。并发关闭共享任务，等待者取消不应中断清理。
+'''
+
 from __future__ import annotations
 import asyncio
 import inspect

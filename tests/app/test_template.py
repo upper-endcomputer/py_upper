@@ -1,11 +1,18 @@
-# 中文维护说明：验证空白模板的装配、Qt 事件循环与资源清理。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""Application template assembly and lifecycle.
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :test_template.py
+@时间    :2026/10/15 15:53:17
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :验证空白模板的装配、Qt 事件循环与资源清理。
 
 Qt is faked here on purpose: the point of these tests is the wiring, and the
 packaged build runs the same code against the real PySide6 in the launcher
 smoke step and in the CI integration run.
-"""
+'''
+
 from __future__ import annotations
 
 import os

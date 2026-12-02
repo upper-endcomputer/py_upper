@@ -1,6 +1,12 @@
-# 中文维护说明：应用声明式删除与保留规则；keep 优先，预计算祖先集合避免重复扫描子树。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""Declarative payload trimming for the bundled site-packages and runtime.
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :trim.py
+@时间    :2026/10/17 13:37:40
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :应用声明式删除与保留规则。keep 优先，预计算祖先集合避免重复扫描子树。
 
 Qt pruning removes what the application's imports prove is dead. Every project
 also ships payload no import can describe: C++ headers, example trees, type
@@ -15,7 +21,8 @@ Patterns are relative globs rather than host paths:
 * a pattern that matches a directory removes its whole subtree;
 * a ``keep`` pattern wins over a removal pattern, including for a directory
   that would otherwise be removed wholesale.
-"""
+'''
+
 from __future__ import annotations
 
 import os

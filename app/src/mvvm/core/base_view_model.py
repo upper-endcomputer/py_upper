@@ -1,9 +1,13 @@
-# 中文维护说明：提供 ViewModel 属性通知与资源释放基类；界面绑定只依赖通知协议。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""
-Base ViewModel for MVVM
-所有ViewModel都应继承此类
-"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :base_view_model.py
+@时间    :2026/10/15 15:53:17
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :提供 ViewModel 属性通知与资源释放基类。界面绑定只依赖通知协议。
+'''
 
 from typing import Any, Callable, Dict, Optional
 from mvvm.core.observable import ObservableProperty, PropertyChangedEvent
@@ -11,10 +15,7 @@ from utils.diagnostics import report_exception
 
 
 class BaseViewModel:
-    """
-    ViewModel基类
-    提供属性通知、命令管理、数据绑定等功能
-    """
+    """管理可观察属性，并向视图订阅者分发属性变化。"""
     
     def __init__(self):
         """建立属性与退订注册表，再调用子类属性初始化钩子。"""
@@ -24,10 +25,7 @@ class BaseViewModel:
         self._initialize_properties()
     
     def _initialize_properties(self) -> None:
-        """
-        初始化所有属性
-        子类应该重写此方法来初始化自己的属性
-        """
+        """供子类重写，在构造期间注册初始属性。"""
         pass
     
     def _register_property(self, name: str, property_obj: ObservableProperty) -> None:
@@ -40,7 +38,6 @@ class BaseViewModel:
             unsubscribe()
         property_obj.set_property_name(name)
         self._properties[name] = property_obj
-        # 订阅属性变化事件
         self._property_unsubscribers[name] = property_obj.subscribe(self._on_property_changed)
         if previous is not None and previous.get_value() != property_obj.get_value():
             self._on_property_changed(PropertyChangedEvent(name, previous.get_value(), property_obj.get_value()))
@@ -62,32 +59,21 @@ class BaseViewModel:
         return False
     
     def _on_property_changed(self, event: PropertyChangedEvent) -> None:
-        """
-        属性变化回调
-        将在任何属性值改变时被调用
-        """
-        # 通知所有监听器
+        """通知当前订阅者，然后调用子类的属性变化钩子。"""
         for listener in tuple(self._property_changed_listeners):
             try:
                 listener(event)
             except Exception as e:
                 report_exception("Error in property changed listener", e)
         
-        # 调用虚方法，便于子类处理特定的属性变化
         self.on_property_changed(event)
     
     def on_property_changed(self, event: PropertyChangedEvent) -> None:
-        """
-        属性变化虚方法
-        子类可以重写此方法来处理特定的属性变化
-        """
+        """供子类重写，处理已经通知订阅者的属性变化。"""
         pass
     
     def subscribe_property_changed(self, callback: Callable[[PropertyChangedEvent], None]) -> Callable[[], None]:
-        """
-        订阅属性变化事件
-        返回unsubscribe函数
-        """
+        """订阅所有属性变化，返回可重复调用的退订函数。"""
         self._property_changed_listeners.append(callback)
         return lambda: self._property_changed_listeners.remove(callback) if callback in self._property_changed_listeners else None
     

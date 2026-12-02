@@ -1,6 +1,12 @@
-# 中文维护说明：根据应用导入与显式配置裁剪 Qt 负载；动态导入与 QML 插件需显式保留。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""Keep only the Qt payload the application actually imports.
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :qt_prune.py
+@时间    :2026/10/01 07:56:20
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :根据应用导入与显式配置裁剪 Qt 负载。动态导入与 QML 插件需显式保留。
 
 A PySide6 install ships every Qt module, and QtWebEngineCore alone is roughly
 450 MB of Chromium. Other packagers look smaller because they only bundle the Qt
@@ -13,7 +19,8 @@ modules the application imports; builder does the same here:
 
 The result is validated by the build's own Qt smoke test, which imports the
 application and opens a real window in the packaged bundle.
-"""
+'''
+
 from __future__ import annotations
 
 from .fs import unlink_missing

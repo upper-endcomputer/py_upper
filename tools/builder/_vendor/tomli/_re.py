@@ -1,5 +1,14 @@
-# 中文维护说明：解析 TOML 日期、时间和数字的正则匹配；保持时区与浮点解析的上游语义。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :_re.py
+@时间    :2026/09/30 14:31:46
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :解析 TOML 日期、时间和数字的正则匹配；保持时区与浮点解析的上游语义。
+'''
+
 from __future__ import annotations
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2021 Taneli Hukkinen

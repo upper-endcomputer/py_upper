@@ -1,4 +1,14 @@
-"""全仓收集项目测试：以Git文件归属为边界，不维护测试目录白名单。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :conftest.py
+@时间    :2026/09/30 14:13:39
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :全仓收集项目测试：以Git文件归属为边界，不维护测试目录白名单。
+'''
+
 from pathlib import Path
 import subprocess
 

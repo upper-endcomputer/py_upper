@@ -1,4 +1,14 @@
-"""验证应用日志隐藏凭据和用户目录，同时保留错误类型、帧和非敏感信息。"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :test_app_diagnostics.py
+@时间    :2026/11/29 22:03:22
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :验证应用日志隐藏凭据和用户目录，同时保留错误类型、帧和非敏感信息。
+'''
+
 import pytest
 from utils.diagnostics import redact, report_exception
 

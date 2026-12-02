@@ -1,9 +1,15 @@
-"""编译实际内存模块链表函数，验证释放顺序与引用计数；系统加载器使用可观测桩。"""
-# 维护索引：docs/FILE_MAINTENANCE_INDEX.md
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :test_memimporter_lifetime.py
+@时间    :2026/11/28 23:42:49
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :编译实际内存模块链表函数，验证释放顺序与引用计数；系统加载器使用可观测桩。
+'''
+
 from __future__ import annotations
-
-
 
 import os
 from pathlib import Path

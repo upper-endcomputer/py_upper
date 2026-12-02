@@ -1,5 +1,14 @@
-# 中文维护说明：定义 TOML 解析器的内部类型别名；不增加运行时业务依赖。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :_types.py
+@时间    :2026/09/30 14:31:46
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :定义 TOML 解析器的内部类型别名；不增加运行时业务依赖。
+'''
+
 from __future__ import annotations
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2021 Taneli Hukkinen

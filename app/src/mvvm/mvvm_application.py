@@ -1,8 +1,14 @@
-# 中文维护说明：保存视图与 ViewModel 注册关系；停止时逐项尝试清理并汇总失败。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""MVVM Application Container
-管理 View 和 ViewModel 的生命周期
-"""
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :mvvm_application.py
+@时间    :2026/10/15 15:53:17
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :保存视图与 ViewModel 注册关系。停止时逐项尝试清理并汇总失败。
+'''
+
 from __future__ import annotations
 
 from typing import Dict, Optional

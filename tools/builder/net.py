@@ -1,5 +1,14 @@
-# 中文维护说明：下载公开构建输入并处理可重试错误；日志与公开请求不应携带账户凭据。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :net.py
+@时间    :2026/09/30 20:37:41
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :下载公开构建输入并处理可重试错误。日志与公开请求不应携带账户凭据。
+'''
+
 from __future__ import annotations
 
 from .diagnostics import redact

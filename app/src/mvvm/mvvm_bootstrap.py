@@ -1,10 +1,14 @@
-# 中文维护说明：通过统一 Qt 适配层创建应用并运行事件循环；复用现存实例时保持对象归属。
-# 注释规范：docs/COMMENTING_GUIDE.md；修改行为时同步更新边界回归。
-"""Qt application bootstrap using the detected Qt binding.
+#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+'''
+@文件    :mvvm_bootstrap.py
+@时间    :2026/10/15 15:53:17
+@作者    :FCC
+@版本    :1.0
+@邮箱    :fanchcho@gmail.com
+@说明    :通过统一 Qt 适配层创建应用并运行事件循环。复用现存实例时保持对象归属。
+'''
 
-All Qt names resolve through utils.qt_compat, so the same bootstrap runs on
-PySide6/PySide2/PyQt6/PyQt5.
-"""
 from __future__ import annotations
 import sys
 from typing import Optional
