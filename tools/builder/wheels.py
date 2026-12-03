@@ -24,7 +24,7 @@ import tempfile
 import zipfile
 from pathlib import Path, PureWindowsPath
 
-from .fs import copy_tree_contents
+from .fs import EXECUTE_BITS, copy_tree_contents, make_executable
 from .input_lock import wheel_records, verify_locked_wheels
 
 from .config import app_dir, wheel_platforms, build_dir, current_context, ROOT, Target, dependency_config, host_target, dependency_specs, optimize_config, pip_cache_dir, pip_transfer_args, python_version, require_local_python, runtime_executable, wheel_dir
@@ -318,6 +318,10 @@ def _extract_wheel(wheel: Path, site: Path, staging: Path | None = None) -> list
                     raise RuntimeError(f"Wheel file collision with different content: {destination}")
             else:
                 destination.write_bytes(payload)
+            # Wheel helpers must remain runnable; do not replay restrictive
+            # permissions or privileged bits from the archive.
+            if info.create_system == 3 and (info.external_attr >> 16) & EXECUTE_BITS:
+                make_executable(destination)
             installed.append(destination)
     return installed
 

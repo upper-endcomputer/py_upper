@@ -99,6 +99,7 @@ strip_native = true
 `strip_native` 默认关闭。开启后只在发布复制树中处理 native binary，并在 macOS 重写 install name 后重新做 ad-hoc signing；最终 `--release` 再使用正式 identity 签名。
 
 不会根据一次静态 import 就擅自删除第三方模块，因为 Python/Qt 插件机制存在动态 import。
+应用复制阶段只清理 `app/src` 对应的生成 C/C++ 文件和字节码缓存；第三方包的同类文件可能是运行时资源，删除须通过显式 trim 规则指定。
 
 ## 应用自带 native 库
 

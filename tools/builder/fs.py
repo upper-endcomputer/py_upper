@@ -71,9 +71,19 @@ def _housekeeping(step, *, path: Path) -> None:
             time.sleep(_BUSY_DELAY)
 
 
+def _replace_destination_link(destination: Path, replace: bool) -> None:
+    """覆盖目标链接本身而非其指向内容；断链也属于已有条目。"""
+    if not destination.is_symlink():
+        return
+    if not replace:
+        raise RuntimeError(f"File collision: {destination}")
+    destination.unlink()
+
+
 def copy_file_contents(source: Path, destination: Path, *, replace: bool = True) -> None:
     """复制文件内容并补齐可执行位；replace=False 时拒绝覆盖，不复制来源的限制性权限。"""
     destination.parent.mkdir(parents=True, exist_ok=True)
+    _replace_destination_link(destination, replace)
     if destination.exists() and not replace:
         raise RuntimeError(f"File collision: {destination}")
     shutil.copyfile(source, destination)
@@ -85,14 +95,20 @@ def copy_file_contents(source: Path, destination: Path, *, replace: bool = True)
         make_executable(destination)
 
 
-def copy_tree_contents(source: Path, destination: Path, *, replace: bool = True) -> None:
+def copy_tree_contents(source: Path, destination: Path, *, replace: bool = True, ignore=None) -> None:
     """递归复制目录内容、符号链接和执行位；不重放来源元数据，冲突按 replace 策略处理。"""
     source = Path(source)
     destination = Path(destination)
     if not source.is_dir():
         raise RuntimeError(f"Copy source directory does not exist: {source}")
+    _replace_destination_link(destination, replace)
     destination.mkdir(parents=True, exist_ok=True)
-    for entry in os.scandir(source):
+    with os.scandir(source) as scan:
+        entries = list(scan)
+    ignored = set(ignore(source, [entry.name for entry in entries])) if ignore else set()
+    for entry in entries:
+        if entry.name in ignored:
+            continue
         src = Path(entry.path)
         dst = destination / entry.name
         if entry.is_symlink():
@@ -110,7 +126,7 @@ def copy_tree_contents(source: Path, destination: Path, *, replace: bool = True)
                     raise RuntimeError(f"File collision: {dst}")
                 dst.unlink()
                 dst.mkdir(parents=True, exist_ok=True)
-            copy_tree_contents(src, dst, replace=replace)
+            copy_tree_contents(src, dst, replace=replace, ignore=ignore)
         elif entry.is_file(follow_symlinks=False):
             copy_file_contents(src, dst, replace=replace)
 

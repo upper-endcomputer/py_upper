@@ -134,3 +134,41 @@ def test_network_environment_has_no_policy_upper_bound(monkeypatch):
     assert net._env_int('AUDIT_RETRIES', 4) == 1000
     assert net._env_float('AUDIT_TIMEOUT', 45) == 36000
     assert net.DEFAULT_TIMEOUT is None and net.DEFAULT_RETRIES is None
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='symlink creation needs Windows developer mode')
+@pytest.mark.parametrize('kind', ['file', 'directory', 'dangling', 'root'])
+@pytest.mark.parametrize('replace', [False, True])
+def test_copy_never_writes_through_destination_symlinks(tmp_path, kind, replace):
+    """目标链接应按覆盖策略拒绝或替换，链接指向的外部内容始终保持不变。"""
+    from builder.fs import copy_tree_contents
+
+    source = tmp_path / 'source'
+    destination = tmp_path / 'destination'
+    outside = tmp_path / 'outside'
+    source.mkdir()
+    outside.mkdir()
+    if kind in {'directory', 'root'}:
+        (source / 'nested').mkdir()
+        (source / 'nested' / 'new').write_text('new')
+        (outside / 'data').write_text('old')
+        if kind == 'root':
+            destination.symlink_to(outside, target_is_directory=True)
+        else:
+            destination.mkdir()
+            (destination / 'nested').symlink_to(outside, target_is_directory=True)
+    else:
+        destination.mkdir()
+        (source / 'data').write_text('new')
+        if kind == 'file':
+            (outside / 'data').write_text('old')
+        (destination / 'data').symlink_to(outside / 'data')
+    before = {p.relative_to(outside): p.read_bytes() for p in outside.rglob('*') if p.is_file()}
+    if replace:
+        copy_tree_contents(source, destination, replace=True)
+        result = destination / ('nested/new' if kind in {'directory', 'root'} else 'data')
+        assert result.read_text() == 'new'
+    else:
+        with pytest.raises(RuntimeError, match='File collision'):
+            copy_tree_contents(source, destination, replace=False)
+    assert {p.relative_to(outside): p.read_bytes() for p in outside.rglob('*') if p.is_file()} == before

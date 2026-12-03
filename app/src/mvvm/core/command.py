@@ -10,6 +10,7 @@
 '''
 
 from utils.diagnostics import report_exception
+from mvvm.core.subscriptions import subscribe
 
 from typing import Callable, Any, Optional, Coroutine
 from inspect import signature
@@ -64,8 +65,7 @@ class RelayCommand:
     
     def subscribe_can_execute_changed(self, callback: Callable) -> Callable[[], None]:
         """订阅命令的可执行状态变化，返回退订函数。"""
-        self._can_execute_changed_listeners.append(callback)
-        return lambda: self._can_execute_changed_listeners.remove(callback) if callback in self._can_execute_changed_listeners else None
+        return subscribe(self._can_execute_changed_listeners, callback)
     
     def notify_can_execute_changed(self) -> None:
         """通知命令执行状态已变化"""
@@ -150,8 +150,7 @@ class AsyncRelayCommand:
     
     def subscribe_can_execute_changed(self, callback: Callable) -> Callable[[], None]:
         """订阅命令状态变化"""
-        self._can_execute_changed_listeners.append(callback)
-        return lambda: self._can_execute_changed_listeners.remove(callback) if callback in self._can_execute_changed_listeners else None
+        return subscribe(self._can_execute_changed_listeners, callback)
     
     def notify_can_execute_changed(self) -> None:
         """通知命令状态已变化"""

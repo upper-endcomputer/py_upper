@@ -12,6 +12,8 @@
 from __future__ import annotations
 
 import hashlib
+import os
+import stat
 import subprocess
 import sys
 import sysconfig
@@ -106,6 +108,26 @@ def test_wheel_data_buckets_are_mapped_into_the_bundle(tmp_path):
     assert not (site / "demo_pkg-1.0.0.data").exists()
     assert not (staging / "runtime-data" / "demo.h").exists()
     assert len(installed) == 10  # regular wheel files plus mapped payloads, not headers
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX executable permissions")
+@pytest.mark.parametrize("member", ["demo_pkg/helper", "demo_pkg-1.0.0.data/scripts/helper"])
+def test_wheel_helpers_remain_executable_without_privileged_modes(tmp_path, member):
+    """解包保留辅助程序执行能力，不继承 setuid 等权限或把数据变成程序。"""
+    from builder.wheels import _extract_wheel
+
+    wheel = make_wheel(tmp_path)
+    with zipfile.ZipFile(wheel, "a") as archive:
+        info = zipfile.ZipInfo(member)
+        info.create_system = 3
+        info.external_attr = (stat.S_IFREG | stat.S_ISUID | 0o755) << 16
+        archive.writestr(info, b"#!/bin/sh\nprintf 'helper-ok'\n")
+    site, stage = tmp_path / "site", tmp_path / "stage"
+    _extract_wheel(wheel, site, stage)
+    helper = stage / "runtime-data/bin/helper" if ".data/" in member else site / member
+    assert subprocess.run([str(helper)], capture_output=True, text=True, check=True, timeout=5).stdout == "helper-ok"
+    assert not helper.stat().st_mode & (stat.S_ISUID | stat.S_ISGID | stat.S_ISVTX)
+    assert not (site / "demo_pkg/__init__.py").stat().st_mode & 0o111
 
 
 @pytest.mark.parametrize("member", [
