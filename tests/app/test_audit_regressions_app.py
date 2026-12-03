@@ -148,3 +148,35 @@ def test_application_stop_disposes_registered_views():
     app.stop()
     assert view.events == ['close', 'dispose']
 
+
+
+@pytest.mark.parametrize('kind', ['property', 'viewmodel', 'command', 'async_command'])
+@pytest.mark.parametrize('resubscribe', [False, True])
+def test_unsubscribe_only_removes_its_own_registration(kind, resubscribe):
+    """重复退订旧句柄不能移除同一回调的其他订阅或后续新订阅。"""
+    calls = []
+    callback = lambda *args: calls.append('called')
+    if kind == 'property':
+        obj = ObservableProperty(0)
+        subscribe = obj.subscribe
+        notify = lambda: obj.set_value(1)
+    elif kind == 'viewmodel':
+        obj = BaseViewModel()
+        obj._register_property('value', ObservableProperty(0))
+        subscribe = obj.subscribe_property_changed
+        notify = lambda: obj.set_property_value('value', 1)
+    else:
+        obj = (RelayCommand if kind == 'command' else AsyncRelayCommand)(lambda _: None)
+        subscribe = obj.subscribe_can_execute_changed
+        notify = obj.notify_can_execute_changed
+
+    first = subscribe(callback)
+    if resubscribe:
+        first()
+    second = subscribe(callback)
+    first()
+    first()
+    notify()
+    assert calls == ['called']
+    second()
+    second()

@@ -33,6 +33,31 @@ def _target():
     return TARGETS["macos-arm64"]
 
 
+@pytest.mark.parametrize("release", ["", "20250723", "20250801"])
+def test_sdk_cache_honors_explicit_release(tmp_path, monkeypatch, release):
+    """自动或匹配 release 复用 SDK，固定 release 改变时必须重新解析。"""
+    from builder import pbs
+
+    target = _target()
+    (tmp_path / pbs.SDK_MARKER).write_text(json.dumps({
+        "format": 2, "target": target.key, "python": "3.13.5", "tag": "20250723",
+    }), encoding="utf-8")
+    monkeypatch.setattr(pbs, "pbs_sdk_dir", lambda _: tmp_path)
+    monkeypatch.setattr(pbs, "python_version", lambda: "3.13.5")
+    monkeypatch.setattr(pbs, "pbs_release", lambda: release)
+
+    def resolve_again(_):
+        """停止于缓存失效后的解析边界，避免测试发起下载。"""
+        raise RuntimeError("SDK inputs re-resolved")
+
+    monkeypatch.setattr(pbs, "resolve_inputs", resolve_again)
+    if release == "20250801":
+        with pytest.raises(RuntimeError, match="SDK inputs re-resolved"):
+            pbs.ensure_pbs_sdk(target)
+    else:
+        assert pbs.ensure_pbs_sdk(target) == tmp_path
+
+
 @pytest.mark.parametrize("token", [None, "unused-stale-token"])
 @pytest.mark.parametrize("target_name", [
     "windows-x86", "windows-x86_64", "windows-arm64", "linux-x86_64", "linux-arm64",

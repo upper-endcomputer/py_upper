@@ -1036,14 +1036,15 @@ def _compile_windows_extensions_msvc(
     return list(outputs.values())
 
 
+def _ignored_application_entries(directory, names):
+    """在复制前过滤应用生成物，避免污染或清理已安装的第三方目录。"""
+    return [name for name in names
+            if name == "__pycache__" or Path(name).suffix.lower() in {".pyc", ".pyo", ".c", ".cpp"}]
+
+
 def copy_python_tree(site: Path) -> None:
-    """复制应用源码到 staging，拒绝覆盖冲突，并去除缓存及生成 C/C++ 文件。"""
-    copy_tree_contents(app_dir() / "src", site, replace=False)
-    for cache in list(site.rglob("__pycache__")):
-        if cache.is_dir():
-            shutil.rmtree(cache)
-    for path in list(site.rglob("*.pyc")) + list(site.rglob("*.pyo")) + list(site.rglob("*.c")) + list(site.rglob("*.cpp")):
-        unlink_missing(path)
+    """复制应用源码并仅清理应用自己的生成物；第三方裁剪由 trim 策略负责。"""
+    copy_tree_contents(app_dir() / "src", site, replace=False, ignore=_ignored_application_entries)
 
 
 def remove_compiled_source_py(site: Path, sources: list[Path]) -> None:

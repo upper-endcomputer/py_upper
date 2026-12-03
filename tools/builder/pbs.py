@@ -488,6 +488,7 @@ def ensure_pbs_sdk(target: Target) -> Path:
                 marker.get("format") == 2
                 and marker.get("target") == target.key
                 and marker.get("python") == python_version()
+                and (not pbs_release() or marker.get("tag") == pbs_release())
                 and out.exists()
             ):
                 return out

@@ -26,3 +26,33 @@ def test_release_manifest_is_deterministic_and_hashed(tmp_path):
     assert data["target"] == "linux-x86_64"
     assert data["files"][0]["path"] == "DemoApp/DemoApp"
     assert len(data["files"][0]["sha256"]) == 64
+
+
+def test_application_copy_preserves_dependency_payloads(tmp_path, monkeypatch):
+    """应用清理不得删除第三方源码资源或无源码的字节码模块。"""
+    from builder import application_build as build
+
+    app = tmp_path / 'app'
+    source = app / 'src'
+    source.mkdir(parents=True)
+    (source / 'main.py').write_text('value = 1\n')
+    (source / 'generated.c').write_text('generated')
+    (source / 'dependency').mkdir()
+    (source / 'dependency' / 'kernel.c').write_text('application generated')
+    (source / '__pycache__').mkdir()
+    (source / '__pycache__' / 'main.pyc').write_bytes(b'cache')
+    site = tmp_path / 'site'
+    dependency = site / 'dependency'
+    dependency.mkdir(parents=True)
+    payloads = {'kernel.c': b'C source', 'kernel.cpp': b'C++ source', 'module.pyc': b'bytecode'}
+    for name, contents in payloads.items():
+        (dependency / name).write_bytes(contents)
+    monkeypatch.setattr(build, 'app_dir', lambda: app)
+
+    build.copy_python_tree(site)
+
+    assert (site / 'main.py').is_file()
+    assert not (site / 'generated.c').exists()
+    assert not (site / '__pycache__').exists()
+    for name, contents in payloads.items():
+        assert (dependency / name).read_bytes() == contents

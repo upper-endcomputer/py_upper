@@ -10,6 +10,7 @@
 '''
 
 from utils.diagnostics import report_exception
+from mvvm.core.subscriptions import subscribe
 
 from typing import Any, Callable, Optional, List, TypeVar, Generic
 
@@ -72,5 +73,4 @@ class ObservableProperty(Generic[T]):
     
     def subscribe(self, callback: Callable[[PropertyChangedEvent], None]) -> Callable[[], None]:
         """订阅此属性的值变化，返回退订函数。"""
-        self._listeners.append(callback)
-        return lambda: self._listeners.remove(callback) if callback in self._listeners else None
+        return subscribe(self._listeners, callback)

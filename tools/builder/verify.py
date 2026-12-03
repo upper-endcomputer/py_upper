@@ -307,9 +307,6 @@ def _checks_for_stage(target: Target) -> list[tuple[bool, str]]:
 
     checks.extend(_checks_for_application(site, sources, target, egg_input=egg_input))
 
-    leftovers = [path for path in site.rglob("*") if path.is_file() and path.suffix.lower() in {".c", ".cpp", ".pyc", ".pyo"}]
-    checks.append((not leftovers, "no generated source/cache files in site-packages"))
-
     if dependency_specs():
         manifest_path = wheel_dir(target) / WHEEL_MANIFEST
         checks.append((manifest_path.is_file(), "third-party wheel manifest"))

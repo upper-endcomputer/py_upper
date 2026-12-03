@@ -21,6 +21,7 @@
 | [app/src/mvvm/core/base_view_model.py](../app/src/mvvm/core/base_view_model.py) | 提供 ViewModel 属性通知与资源释放基类；界面绑定只依赖通知协议。 | 文件内中文说明 |
 | [app/src/mvvm/core/command.py](../app/src/mvvm/core/command.py) | 封装同步与异步命令及可执行状态；异步任务的取消与异常需由调用方观察。 | 文件内中文说明 |
 | [app/src/mvvm/core/observable.py](../app/src/mvvm/core/observable.py) | 维护可观察属性及订阅回调；解除订阅是视图销毁时的必要步骤。 | 文件内中文说明 |
+| [app/src/mvvm/core/subscriptions.py](../app/src/mvvm/core/subscriptions.py) | 为每次订阅提供独立身份与幂等退订句柄，避免旧句柄取消新订阅。 | 文件内中文说明 |
 | [app/src/mvvm/mvvm_application.py](../app/src/mvvm/mvvm_application.py) | 保存视图与 ViewModel 注册关系；停止时逐项尝试清理并汇总失败。 | 文件内中文说明 |
 | [app/src/mvvm/mvvm_bootstrap.py](../app/src/mvvm/mvvm_bootstrap.py) | 通过统一 Qt 适配层创建应用并运行事件循环；复用现存实例时保持对象归属。 | 文件内中文说明 |
 | [app/src/mvvm/views/__init__.py](../app/src/mvvm/views/__init__.py) | 定义 app/src/mvvm/views 包的导出边界；保留导出对象身份，避免在包初始化时引入额外运行副作用。 | 文件内中文说明 |

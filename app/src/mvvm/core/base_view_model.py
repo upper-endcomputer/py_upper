@@ -12,6 +12,7 @@
 from typing import Any, Callable, Dict, Optional
 from mvvm.core.observable import ObservableProperty, PropertyChangedEvent
 from utils.diagnostics import report_exception
+from mvvm.core.subscriptions import subscribe
 
 
 class BaseViewModel:
@@ -74,8 +75,7 @@ class BaseViewModel:
     
     def subscribe_property_changed(self, callback: Callable[[PropertyChangedEvent], None]) -> Callable[[], None]:
         """订阅所有属性变化，返回可重复调用的退订函数。"""
-        self._property_changed_listeners.append(callback)
-        return lambda: self._property_changed_listeners.remove(callback) if callback in self._property_changed_listeners else None
+        return subscribe(self._property_changed_listeners, callback)
     
     def dispose(self) -> None:
         """清理资源"""
