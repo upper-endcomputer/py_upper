@@ -514,7 +514,7 @@ def test_an_unknown_preset_is_rejected():
 
 def test_template_declares_the_trim_interface():
     """验证配置模板列出完整裁剪接口并使用安全默认值。"""
-    from builder.compat import tomllib
+    import tomllib
     from builder.config import app_template_path
     from builder.trim import GLOBAL_RUNTIME, GLOBAL_SITE_PACKAGES
 

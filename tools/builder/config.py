@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import os
+import hashlib
 import platform
 import shutil
 import subprocess
@@ -23,7 +24,7 @@ from copy import deepcopy
 from pathlib import Path
 
 from .appdir import selected_app_dir
-from .compat import tomllib
+import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -240,14 +241,6 @@ TARGETS = {
 }
 
 
-def _env_int(name: str, default: int) -> int:
-    """读取整数环境变量；缺失或格式错误时采用默认值。"""
-    try:
-        return int(os.environ.get(name, str(default)))
-    except (TypeError, ValueError):
-        return default
-
-
 def manylinux_baselines() -> list[str]:
     """读取并校验 manylinux 基线列表；保留配置顺序供 pip 选择目标 wheel。
 
@@ -306,6 +299,67 @@ def app_config_label() -> str:
     return _readable_path(app_config_path())
 
 
+# TOML 类型在输入边界统一检查，后续访问器不负责容忍或修复非法数据。
+_CONFIG_FIELDS = {
+    "app": {"name": str, "identifier": str},
+    "runtime": {"provider": str, "python": str, "runtime": str, "sdk": str},
+    "pbs": {"release": str},
+    "cython": {"include": list, "exclude": list, "merge": str},
+    "build": {"jobs": int, "incremental": bool},
+    "native": {"exclude": list},
+    "dependencies": {"manylinux": (str, list), "find_links": list, "index_url": str,
+                     "extra_index_urls": list, "no_index": bool, "timeout": int, "retries": int},
+    "egg": {"enabled": bool, "key_hex": str, "backend": str, "compression": str},
+    "optimize": {"profile": str, "qt": (str, list), "qt_software_opengl": bool,
+                 "qt_locales": (str, list), "qt_image_formats": (str, list), "qt_platforms": (str, list),
+                 "remove_python_caches": bool, "remove_runtime_pip": bool,
+                 "remove_tests": bool, "remove_docs": bool, "strip_native": bool},
+    "trim": {"preset": str, "site_packages": list, "site_packages_keep": list,
+             "runtime": list, "runtime_keep": list},
+    "windows": {"architectures": list}, "macos": {"architectures": list}, "linux": {"architectures": list},
+}
+
+
+def _validate_fields(table, fields, label):
+    """拒绝未知字段、隐式转换及非字符串数组成员。"""
+    if not isinstance(table, dict):
+        raise RuntimeError(f"[{label}] must be a table")
+    for key, value in table.items():
+        if key not in fields:
+            raise RuntimeError(f"Unknown configuration field: [{label}].{key}")
+        expected = fields[key]
+        types = expected if isinstance(expected, tuple) else (expected,)
+        if type(value) not in types:
+            raise RuntimeError(f"[{label}.{key}] must be a table" if expected is dict else f"[{label}].{key} has invalid type; expected " + "/".join(t.__name__ for t in types))
+        if isinstance(value, list) and any(not isinstance(item, str) or not item.strip() for item in value):
+            raise RuntimeError(f"[{label}].{key} must contain nonempty strings")
+
+
+def validate_configuration(data):
+    """在首次配置快照建立时校验构建器拥有的全部字段。"""
+    tool = data.get("tool", {})
+    builder = tool.get("builder") if isinstance(tool, dict) else None
+    if not isinstance(builder, dict):
+        raise RuntimeError("[tool.builder] must be a table")
+    _validate_fields(builder, {"entry": str, **dict.fromkeys(_CONFIG_FIELDS, dict)}, "tool.builder")
+    for section, fields in _CONFIG_FIELDS.items():
+        _validate_fields(builder.get(section, {}), fields, "tool.builder." + section)
+    project = data.get("project", {})
+    if not isinstance(project, dict):
+        raise RuntimeError("[project] must be a table")
+    _validate_fields({k: v for k, v in project.items() if k in {"name", "version", "dependencies"}},
+                     {"name": str, "version": str, "dependencies": list}, "project")
+    for section, fields in builder.items():
+        if not isinstance(fields, dict):
+            continue
+        for key, value in fields.items():
+            if isinstance(value, str) and not value.strip() and (section, key) != ("pbs", "release"):
+                raise RuntimeError(f"[tool.builder.{section}].{key} must not be empty")
+            if type(value) is int and value < 0:
+                raise RuntimeError(f"[tool.builder.{section}].{key} must not be negative")
+    return data
+
+
 def _read_app_config(config_path, template_path) -> tuple[dict, bytes]:
     """读取当前应用 TOML；缺失时给出模板复制或应用选择提示。"""
     if not config_path.is_file():
@@ -326,7 +380,7 @@ def _read_app_config(config_path, template_path) -> tuple[dict, bytes]:
         )
     raw = config_path.read_bytes()
     data = tomllib.loads(raw.decode("utf-8"))
-    return data, raw
+    return validate_configuration(data), raw
 
 
 def load_app_config() -> dict:
@@ -351,7 +405,9 @@ def builder_config() -> dict:
 def project_config() -> dict:
     """读取项目元信息表；不存在时返回空字典。"""
     value = load_app_config().get("project", {})
-    return value if isinstance(value, dict) else {}
+    if not isinstance(value, dict):
+        raise RuntimeError("Configuration section must be a table")
+    return value
 
 
 def project_version() -> str:
@@ -381,7 +437,10 @@ def app_name() -> str:
 
 def app_identifier() -> str:
     """返回应用缓存与平台标识；显式空值报错。"""
-    value = str(app_config().get("identifier") or "com.example.pyupper").strip()
+    value = app_config().get("identifier", "com.example.pyupper")
+    if not isinstance(value, str):
+        raise RuntimeError("[tool.builder.app].identifier must be a string")
+    value = value.strip()
     if not value:
         raise RuntimeError("[tool.builder.app].identifier must not be empty")
     return value
@@ -463,7 +522,9 @@ def validate_target(name: str | None) -> Target:
 def runtime_config() -> dict:
     """读取目标运行时配置表。"""
     value = builder_config().get("runtime", {})
-    return value if isinstance(value, dict) else {}
+    if not isinstance(value, dict):
+        raise RuntimeError("Configuration section must be a table")
+    return value
 
 
 def python_version() -> str:
@@ -472,6 +533,8 @@ def python_version() -> str:
     parts = value.split(".")
     if len(parts) != 3 or not all(part.isdigit() for part in parts):
         raise RuntimeError("[tool.builder.runtime].python must be an exact X.Y.Z Python version")
+    if tuple(map(int, parts[:2])) < (3, 11):
+        raise RuntimeError("Target Python 3.11 or newer is required")
     return value
 
 
@@ -532,7 +595,9 @@ def pbs_release() -> str:
 def cython_config() -> dict:
     """读取 Cython 源码选择和模块合并配置。"""
     value = builder_config().get("cython", {})
-    return value if isinstance(value, dict) else {}
+    if not isinstance(value, dict):
+        raise RuntimeError("Configuration section must be a table")
+    return value
 
 
 MERGE_MODES = ("none", "directory", "all")
@@ -563,7 +628,9 @@ def cython_merge_mode() -> str:
 def optimize_config() -> dict:
     """读取 runtime 和第三方依赖的裁剪选项。"""
     value = builder_config().get("optimize", {})
-    return value if isinstance(value, dict) else {}
+    if not isinstance(value, dict):
+        raise RuntimeError("Configuration section must be a table")
+    return value
 
 
 def trim_config() -> dict:
@@ -571,7 +638,9 @@ def trim_config() -> dict:
 
     ``[tool.builder.trim]``: declarative payload removal patterns."""
     value = builder_config().get("trim", {})
-    return value if isinstance(value, dict) else {}
+    if not isinstance(value, dict):
+        raise RuntimeError("Configuration section must be a table")
+    return value
 
 
 def trim_policy(preset=None):
@@ -590,7 +659,9 @@ def trim_policy(preset=None):
 def native_config() -> dict:
     """读取原生库排除与部署配置。"""
     value = builder_config().get("native", {})
-    return value if isinstance(value, dict) else {}
+    if not isinstance(value, dict):
+        raise RuntimeError("Configuration section must be a table")
+    return value
 
 
 def native_exclude_patterns() -> list[str]:
@@ -623,7 +694,9 @@ def dependency_specs() -> list[str]:
 def dependency_config() -> dict:
     """读取 wheel 解析、manylinux 及下载选项。"""
     value = builder_config().get("dependencies", {})
-    return value if isinstance(value, dict) else {}
+    if not isinstance(value, dict):
+        raise RuntimeError("Configuration section must be a table")
+    return value
 
 
 def _positive_int(value, fallback: int, name: str) -> int:
@@ -665,9 +738,15 @@ def target_runtime_dir(target: Target) -> Path:
     return runtime_spec(target).root
 
 
+def work_dir() -> Path:
+    """按应用绝对路径和目标 Python 隔离工作状态；下载缓存仍共享。"""
+    identity = hashlib.sha256(str(app_dir().resolve()).encode()).hexdigest()[:20]
+    return build_dir() / "apps" / identity / python_version()
+
+
 def staging_dir(target: Target) -> Path:
     """返回按目标隔离的构建暂存目录。"""
-    return build_dir() / "staging" / target.key
+    return work_dir() / "staging" / target.key
 
 
 def publish_dir(target: Target) -> Path:
@@ -680,12 +759,12 @@ def publish_dir(target: Target) -> Path:
     never be assembled in the published path. The per-build name also keeps a
     path the editor has already resolved from pointing at a later build's tree.
     """
-    return build_dir() / "publish" / f"{target.key}.{os.getpid()}"
+    return work_dir() / "publish" / f"{target.key}.{os.getpid()}"
 
 
 def wheel_dir(target: Target) -> Path:
     """返回目标依赖 wheel 的存放目录。"""
-    return build_dir() / "wheels" / target.key
+    return work_dir() / "wheels" / target.key
 
 
 def pbs_sdk_dir(target: Target) -> Path:
@@ -704,10 +783,10 @@ def target_extension_suffix(target: Target, python_major_minor: str, abi_tag: st
 
 
 def validate_build_python_version(version_info=None) -> None:
-    """只验证解释器版本可识别；依赖兼容由安装器的 Requires-Python 判定。"""
+    """构建宿主最低 Python 3.11；目标 ABI 由 runtime 独立决定。"""
     info = version_info or sys.version_info
-    int(info.major)
-    int(info.minor)
+    if (int(info.major), int(info.minor)) < (3, 11):
+        raise RuntimeError("Build Python 3.11 or newer is required")
 
 
 def python_executable() -> Path:
@@ -800,7 +879,9 @@ def _find_target_include(sdk_root: Path) -> Path:
 def build_config() -> dict:
     """读取构建并发及增量缓存配置。"""
     value = builder_config().get("build", {})
-    return value if isinstance(value, dict) else {}
+    if not isinstance(value, dict):
+        raise RuntimeError("Configuration section must be a table")
+    return value
 
 
 def build_jobs() -> int:
@@ -815,10 +896,9 @@ def build_jobs() -> int:
     value = build_config().get("jobs")
     if value is None or value == "":
         return max(1, os.cpu_count() or 1)
-    try:
-        jobs = int(value)
-    except (TypeError, ValueError) as exc:
-        raise RuntimeError("[tool.builder.build].jobs must be an integer") from exc
+    if type(value) is not int:
+        raise RuntimeError("[tool.builder.build].jobs must be an integer")
+    jobs = value
     if jobs == 0:
         return max(1, os.cpu_count() or 1)
     if jobs < 0:

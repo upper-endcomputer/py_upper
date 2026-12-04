@@ -48,7 +48,7 @@ def test_proxy_attributes_resolve_against_the_detected_binding(pyside):
     assert pyside.qt_binding() == "PySide6"
     assert pyside.qt_major() == 6
     assert pyside.QtCore.Qt is sys.modules["PySide6.QtCore"].Qt
-    assert repr(pyside.QtCore) == "<qt_compat QtCore via PySide6>"
+    assert pyside.QtCore is sys.modules["PySide6.QtCore"]
 
 
 def test_signal_and_slot_follow_the_binding_spelling(pyside):
@@ -57,24 +57,6 @@ def test_signal_and_slot_follow_the_binding_spelling(pyside):
     assert pyside.Slot() == ("Slot", (), {})
 
 
-def test_pyqt_factory_spelling_is_resolved_at_call_time(monkeypatch):
-    """验证 PyQt 的信号和槽工厂在调用时映射到其专用名称。
-
-    PyQt ships pyqtSignal/pyqtSlot and no Signal/Slot at all."""
-    qtcompat = install_fake_binding(
-        monkeypatch,
-        {
-            "PyQt6": {
-                "QtCore": {
-                    "pyqtSignal": lambda *a, **k: ("pyqtSignal", a, k),
-                    "pyqtSlot": lambda *a, **k: ("pyqtSlot", a, k),
-                }
-            }
-        },
-    )
-    assert qtcompat.qt_binding() == "PyQt6"
-    assert qtcompat.Signal(1) == ("pyqtSignal", (1,), {})
-    assert qtcompat.Slot() == ("pyqtSlot", (), {})
 
 
 def test_a_mistyped_module_fails_at_the_import_that_names_it(pyside):
@@ -85,7 +67,7 @@ def test_a_mistyped_module_fails_at_the_import_that_names_it(pyside):
 
 def test_a_missing_attribute_is_an_import_error_not_a_none(pyside):
     """验证 Qt 模块缺失成员时明确失败，不返回空值。"""
-    with pytest.raises(ImportError, match="NoSuchThing"):
+    with pytest.raises(AttributeError, match="NoSuchThing"):
         pyside.QtCore.NoSuchThing
 
 
@@ -96,7 +78,7 @@ def test_non_qt_names_are_still_attribute_errors(pyside):
 
 
 def test_exec_loop_uses_the_spelling_the_binding_ships(pyside):
-    """验证循环适配器分别调用 Qt5 和 Qt6 的实际入口。
+    """验证循环适配器仅接受 Qt6 入口，旧接口明确失败。
 
     Qt6 names the blocking loop ``exec``; the Qt5 wrappers only have ``exec_``."""
 
@@ -111,7 +93,8 @@ def test_exec_loop_uses_the_spelling_the_binding_ships(pyside):
             return "qt5"
 
     assert pyside.exec_loop(Qt6Application()) == "qt6"
-    assert pyside.exec_loop(Qt5Application()) == "qt5"
+    with pytest.raises(AttributeError):
+        pyside.exec_loop(Qt5Application())
 
 
 def test_exec_loop_forwards_arguments_and_returns_the_exit_code(pyside):
@@ -126,7 +109,7 @@ def test_exec_loop_forwards_arguments_and_returns_the_exit_code(pyside):
 
 def test_exec_loop_reports_an_object_with_no_loop_entry(pyside):
     """验证对象没有循环入口时给出明确属性错误。"""
-    with pytest.raises(AttributeError, match="neither exec nor exec_"):
+    with pytest.raises(AttributeError, match="exec"):
         pyside.exec_loop(object())
 
 
@@ -194,3 +177,19 @@ def test_only_the_shim_names_the_event_loop_entry():
                 offenders.append(f"{path.relative_to(src)}:{node.lineno}")
 
     assert not offenders, f"call the loop through {SHIM}.exec_loop: {offenders}"
+
+
+
+def test_broken_pyside_import_preserves_original_error(monkeypatch):
+    """安装损坏时原始异常传播，不选择另一 binding。"""
+    from utils import qt_compat
+    failure = ImportError('native library could not load')
+    calls = []
+    def broken(name):
+        calls.append(name)
+        raise failure
+    monkeypatch.setattr(qt_compat.importlib, 'import_module', broken)
+    with pytest.raises(ImportError) as caught:
+        qt_compat.QtWidgets
+    assert caught.value is failure
+    assert calls == ['PySide6.QtWidgets']

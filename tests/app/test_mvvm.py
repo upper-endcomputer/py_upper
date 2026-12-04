@@ -306,3 +306,20 @@ def test_binding_errors_fail_during_assembly_without_retaining_subscription():
     with pytest.raises(AttributeError):
         view.bind_command('action', object())
     assert not view._command_bindings
+
+
+
+def test_container_rejects_replacement_and_aliases():
+    """容器拒绝覆盖和同对象别名，保证每个拥有的对象只释放一次。"""
+    import pytest
+    from mvvm.mvvm_application import MVVMApplication
+    from mvvm.core.base_view_model import BaseViewModel
+    container = MVVMApplication()
+    first, second = BaseViewModel(), BaseViewModel()
+    container.register_viewmodel('main', first)
+    with pytest.raises(ValueError, match='Duplicate'):
+        container.register_viewmodel('main', second)
+    with pytest.raises(ValueError, match='Duplicate'):
+        container.register_viewmodel('alias', first)
+    assert container.get_viewmodel('main') is first
+    container.stop()

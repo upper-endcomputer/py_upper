@@ -10,6 +10,8 @@
   Cython → native closure → 静态校验 → import smoke → launcher smoke。
 - 唯一公共构建入口：`tools/build.py`；构建实现：`tools/builder/`。
 - 应用源码：`app/src/`；应用配置模板：`app/pyproject.toml.example`。
+- 构建宿主和应用目标最低 Python 3.11；模板只使用 PySide6，egg 默认 extract。
+- CLI 只接受动作选项（如 `--run`），无动作表示构建，不保留位置命令别名。
 - 应用装配入口：`app/src/application.py`；原生启动器入口：`launcher/src/launcher.h`
   的 `launcher::run`。应用可以独立复制运行，不导入 `tools` 或 `builder`。
 - 本地配置 `app/pyproject.toml` **不入库**；克隆后先复制模板。
@@ -69,10 +71,12 @@ BUILDER_TRACEBACK=1 python tools/build.py
 
 - 应用路径、构建根和 locked 模式归 `BuildContext`；独立调用构建模块需进入
   `use_context`，不要新增依赖导入时环境的应用路径全局常量。
-- 中间产物由 `BUILDER_BUILD_ROOT` 决定。共享构建根必须互斥；并行工作区使用不同根。
+- 中间产物由 `BUILDER_BUILD_ROOT` 决定，工作树按应用路径摘要、Python 版本和 target 隔离。
+  共享构建根必须互斥；并行工作区使用不同根。
   `--clean` 要求有效所有权标记，不通过删除标记或放宽目录校验绕过限制。
 - 缓存命中必须覆盖影响结果的输入；固定 PBS release 改变时 runtime 与 SDK 都需失效。
   输入锁以应用根 `builder.lock.json` 为准，wheel manifest 不是备用锁。
+  锁定构建恢复缺失的下载输入并校验摘要；跨目标依赖必须使用目标原生锁，不回退宿主解析。
 
 ## 改代码前先看哪里
 

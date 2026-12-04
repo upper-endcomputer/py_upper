@@ -34,7 +34,7 @@
 #             existing one is reused without extracting again. This is the
 #             portable fallback for Linux and macOS, where no stable in-memory
 #             dlopen API exists. BUILDER_EGG_CACHE overrides the cache root.
-#   auto    - memory on Windows when _memimporter imports, extract otherwise.
+# 默认 extract；memory 需要显式配置，不做自动后端回退。
 #
 # The extracted cache is plaintext on disk, so every reuse is checked against
 # the per-member digests recorded in the archive manifest. The check reads the
@@ -62,7 +62,7 @@ MAGIC2 = b'WBEGG02!'
 SALT_SIZE = 16
 TAG_SIZE = 32
 MANIFEST_NAME = 'builder_manifest.json'
-BACKENDS = ('auto', 'memory', 'extract')
+BACKENDS = ('extract', 'memory')
 CACHE_PREFIX = 'egg-'
 # Merged bundles are consumed by the launcher before this loader runs.
 BUNDLE_PREFIX = 'builder_bundles/'
@@ -318,10 +318,10 @@ def _install_builtin_submodule_finder():
 
 class EncryptedEggImporter:
     # 验证归档清单并选择加载后端；可接收 launcher 已认证的 payload 以避免重复解密。
-    def __init__(self, egg_path, key, backend='auto', *, _opened_egg=None):
+    def __init__(self, egg_path, key, backend='extract', *, _opened_egg=None):
         # 旧版 zipfile 也会导入 importlib.util；初始化归档时才加载。
         import zipfile
-        backend = str(backend or 'auto').strip().lower()
+        backend = str(backend or 'extract').strip().lower()
         if backend not in BACKENDS:
             raise ValueError('egg backend must be one of: ' + ', '.join(BACKENDS))
         self.egg_path = os.path.abspath(egg_path)
@@ -347,8 +347,6 @@ class EncryptedEggImporter:
             self.memimporter = _memimporter_module()
             if self.memimporter is None:
                 raise RuntimeError('egg backend memory requires _memimporter in the bundle')
-        elif backend == 'auto':
-            self.memimporter = _memimporter_module() if os.name == 'nt' else None
         if self.memimporter is None:
             self.backend = 'extract'
             self._extract()
@@ -614,7 +612,7 @@ def _install(importer):
 
 
 # 解析外部密钥并安装独立验证的归档导入器。
-def install(egg_path, key_hex=None, backend='auto'):
+def install(egg_path, key_hex=None, backend='extract'):
     key = _key_bytes(key_hex)
     return _install(EncryptedEggImporter(egg_path, key, backend))
 

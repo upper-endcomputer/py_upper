@@ -13,11 +13,12 @@ from __future__ import annotations
 
 import json
 import re
+from urllib.parse import urlsplit
 from pathlib import Path
 
 from .fs import sha256
 
-from .config import lock_path, dependency_specs, Target, app_config_label, load_app_config, python_version, runtime_provider, runtime_spec, wheel_dir
+from .config import pbs_release, current_context, lock_path, dependency_specs, Target, app_config_label, load_app_config, python_version, runtime_provider, runtime_spec, wheel_dir
 from .manifest import manifest_hash, read_manifest
 
 FORMAT = 5
@@ -53,6 +54,10 @@ def _pbs_record(target: Target, label: str, marker: dict) -> dict:
             or marker["target"] != target.key or marker["python"] != python_version()
             or (windows_embed and marker["source"] != "python.org")):
         raise RuntimeError(f"Invalid PBS {label} record for {target.key}")
+    if (Path(marker["asset"]).name != marker["asset"] or "\\" in marker["asset"]
+            or marker["asset"] in {".", ".."} or urlsplit(marker["url"]).scheme not in {"https", "http"}
+            or (not windows_embed and not re.fullmatch(r"[A-Za-z0-9_.-]+", marker["tag"]))):
+        raise RuntimeError(f"Invalid PBS {label} archive location")
     return {key: marker[key] for key in fields}
 
 
@@ -93,7 +98,9 @@ def write_lock(target: Target, records=None) -> Path:
             marker = _marker(root, f".builder-{label}.json")
             target_data[label] = _pbs_record(target, label, marker)
     data["targets"][target.key] = target_data
-    lock_path().write_text(json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+    temporary = lock_path().with_suffix(".json.tmp")
+    temporary.write_text(json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+    temporary.replace(lock_path())
     return lock_path()
 
 
@@ -119,7 +126,20 @@ def _locked_target(target: Target) -> dict:
             f"Lock dependency requirements do not match {app_config_label()}"
         )
 
+    locked_wheel_records(target_data)
+    if runtime_provider() == "pbs":
+        for label in ("sdk", "runtime"):
+            record = _pbs_record(target, label, target_data.get(label))
+            if "tag" in record and pbs_release() and record["tag"] != pbs_release():
+                raise RuntimeError("Lock PBS release does not match app configuration")
     return target_data
+
+
+def locked_input(target: Target, label: str) -> dict | None:
+    """锁定模式直接提供已验证归档身份，供现有下载流程消费。"""
+    if not current_context().locked:
+        return None
+    return _pbs_record(target, label, _locked_target(target).get(label))
 
 
 def verify_lock(target: Target) -> list[dict]:
@@ -151,8 +171,8 @@ def verify_locked_wheels(target: Target) -> list[dict]:
     return _verify_wheels(target, _locked_target(target))
 
 
-def _verify_wheels(target: Target, target_data: dict) -> list[dict]:
-    """锁记录必须含唯一文件名和完整 SHA256；集合及内容均须一致。"""
+def locked_wheel_records(target_data: dict) -> list[dict]:
+    """下载和验锁共用唯一 wheel 记录校验边界。"""
     records = target_data.get("wheels")
     if not isinstance(records, list):
         raise RuntimeError("Locked wheels must be an array")
@@ -166,6 +186,12 @@ def _verify_wheels(target: Target, target_data: dict) -> list[dict]:
                 or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", digest)):
             raise RuntimeError("Invalid locked wheel filename or checksum")
         expected[name] = digest.lower()
+    return records
+
+
+def _verify_wheels(target: Target, target_data: dict) -> list[dict]:
+    """锁记录必须含唯一文件名和完整 SHA256；集合及内容均须一致。"""
+    expected = {record["file"]: record["sha256"].lower() for record in locked_wheel_records(target_data)}
     verified = wheel_records(target)
     actual = {record["file"] for record in verified}
     if actual != expected.keys():

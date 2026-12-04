@@ -438,7 +438,7 @@ def test_manifest_records_imports_before_distribution_metadata_trim(tmp_path, mo
 
     wheel = make_wheel(tmp_path / "wheelhouse")
     staging = tmp_path / "staging"
-    monkeypatch.setattr(wheels, "build_dir", lambda: tmp_path / "build")
+    monkeypatch.setattr(wheels, "work_dir", lambda: tmp_path / "build")
     monkeypatch.setattr(wheels, "wheel_dir", lambda target: wheel.parent)
     monkeypatch.setattr(wheels, "dependency_specs", lambda: ["demo-pkg==1.0.0"])
     monkeypatch.setattr(wheels, "_manifest_path", lambda target: tmp_path / "manifest.json")
@@ -468,7 +468,7 @@ def test_install_cache_reuses_and_invalidates_wheel_bytes(tmp_path, monkeypatch)
     from builder import wheels
     from builder.config import host_target
     from builder.fs import copy_tree_contents
-    monkeypatch.setattr(wheels, "build_dir", lambda: tmp_path / 'build')
+    monkeypatch.setattr(wheels, "work_dir", lambda: tmp_path / 'build')
     wheel = make_wheel(tmp_path / 'wheels')
     monkeypatch.setattr(wheels, 'wheel_dir', lambda _: wheel.parent)
     original = wheels._extract_wheel
@@ -493,7 +493,7 @@ def test_install_cache_preserves_data_and_does_not_publish_failed_extraction(tmp
     """数据桶随缓存保留，冲突失败不能覆盖最后一次完整安装树。"""
     from builder import wheels
     from builder.config import host_target
-    monkeypatch.setattr(wheels, "build_dir", lambda: tmp_path / 'build')
+    monkeypatch.setattr(wheels, "work_dir", lambda: tmp_path / 'build')
     wheel = make_wheel(tmp_path / 'wheels')
     monkeypatch.setattr(wheels, 'wheel_dir', lambda _: wheel.parent)
     with zipfile.ZipFile(wheel, 'a') as archive:
@@ -522,7 +522,7 @@ def test_locked_install_reuses_verified_hash_for_cache_and_manifest(tmp_path, mo
     monkeypatch.setattr(input_lock, "_locked_target", lambda _: {"wheels": expected})
     for module in (wheels, input_lock):
         monkeypatch.setattr(module, "wheel_dir", lambda _: wheel.parent)
-    monkeypatch.setattr(wheels, "build_dir", lambda: tmp_path)
+    monkeypatch.setattr(wheels, "work_dir", lambda: tmp_path)
     calls = []
 
     def count_hash(path):

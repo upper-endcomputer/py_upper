@@ -1,0 +1,26 @@
+# 中文维护说明：定时探索上游 Python，独立于固定交付矩阵，失败保留为失败。
+name: upstream exploration
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 3 * * 1'
+permissions:
+  contents: read
+jobs:
+  explore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5043d30437de73e5e7500b5c41676e0c30aa54f2
+        with:
+          python-version: '3.x'
+          allow-prereleases: true
+      - name: Install validation tools
+        run: python -m pip install -r tools/requirements.txt
+      - name: Prepare template configuration
+        run: python -c "import shutil; shutil.copyfile('app/pyproject.toml.example', 'app/pyproject.toml')"
+      - name: Test upstream interpreter
+        run: python tools/test.py tests -q

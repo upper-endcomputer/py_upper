@@ -55,7 +55,7 @@ def test_service_failure_does_not_skip_other_services():
             """注入服务关闭异常，覆盖异常后继续清理的路径。"""
             raise ValueError('device failed')
         owner.register_close(fail)
-        with pytest.raises(RuntimeError, match='Service shutdown'):
+        with pytest.raises(BaseExceptionGroup, match='Service shutdown'):
             await owner.aclose()
         assert events == ['closed']
     asyncio.run(scenario())
@@ -91,9 +91,9 @@ def test_cancelled_service_does_not_abort_remaining_cleanup():
         async def cancel():
             raise asyncio.CancelledError('service cancelled')
         owner.register_close(cancel)
-        with pytest.raises(RuntimeError, match='Service shutdown') as error:
+        with pytest.raises(BaseExceptionGroup, match='Service shutdown') as error:
             await owner.aclose()
-        assert isinstance(error.value.__cause__, asyncio.CancelledError)
+        assert isinstance(error.value.exceptions[0], asyncio.CancelledError)
         assert events == ['closed']
         await owner.aclose()
         assert events == ['closed']

@@ -29,6 +29,8 @@ class MVVMApplication:
     # --- ViewModel 注册表 -------------------------------------------------
     def register_viewmodel(self, name: str, viewmodel: BaseViewModel) -> None:
         """按名字注册 ViewModel"""
+        if name in self.viewmodels or any(item is viewmodel for item in self.viewmodels.values()):
+            raise ValueError("Duplicate viewmodel registration: " + name)
         self.viewmodels[name] = viewmodel
 
     def get_viewmodel(self, name: str) -> Optional[BaseViewModel]:
@@ -38,6 +40,8 @@ class MVVMApplication:
     # --- View 注册表 ------------------------------------------------------
     def register_view(self, name: str, view: ViewBase) -> None:
         """按名字注册 View"""
+        if name in self.views or any(item is view for item in self.views.values()):
+            raise ValueError("Duplicate view registration: " + name)
         self.views[name] = view
 
     def get_view(self, name: str) -> Optional[ViewBase]:
@@ -70,7 +74,7 @@ class MVVMApplication:
             except Exception as exc:
                 errors.append(exc)
         if errors:
-            raise RuntimeError("Application cleanup failed") from errors[0]
+            raise ExceptionGroup("Application cleanup failed", errors)
 
     @property
     def is_running(self) -> bool:

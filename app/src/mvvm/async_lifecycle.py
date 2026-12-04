@@ -73,4 +73,4 @@ class AsyncLifecycle:
         self._closers.clear()
         self._closed = True
         if errors:
-            raise RuntimeError('Service shutdown failed') from errors[0]
+            raise BaseExceptionGroup('Service shutdown failed', errors)

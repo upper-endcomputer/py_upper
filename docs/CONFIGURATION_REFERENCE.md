@@ -14,7 +14,7 @@
 | tool.builder.runtime | provider=pbs 使用下载输入；provider=local 时必须指定 runtime 与 sdk 目录 |
 
 all 合并所有选中叶模块，directory 按顶层包合并，none 每模块一个扩展；合并模式保留包标记，只接受这三个字符串；不接受布尔值或别名。第三方 wheel 不编译。改变应用名、目标或输入后重新构建，不能直接混用旧产物。
-输入锁通过 `python tools/build.py --lock` 生成，再用 `python tools/build.py --locked` 构建；锁文件与下载缓存需要一并保留。
+输入锁通过 `python tools/build.py --lock` 生成，再用 `python tools/build.py --locked` 构建；锁文件需要保留；缺失的下载缓存可按锁定版本、URL 和摘要恢复。
 
 ## Target Python / PBS
 
@@ -35,7 +35,7 @@ python = "3.13.5"
 release = "<对应精确版本的 PBS release>"
 ```
 
-实际解析的 Runtime/SDK、wheel 集合和校验值可写入应用根的 `builder.lock.json`。`--locked` 只使用锁文件与本地缓存，不进行新的依赖解析。
+实际解析的 Runtime/SDK、wheel 集合和校验值可写入应用根的 `builder.lock.json`。`--locked` 优先核验本地缓存，缺失时恢复锁定输入，不进行新的依赖解析。
 
 PBS 对临时 HTTP 408/425/429/5xx 重试，默认不限制次数和超时；可设置 BUILDER_HTTP_RETRIES/BUILDER_HTTP_TIMEOUT。下载使用 .part 中间文件，完成后才发布缓存。
 
@@ -215,7 +215,7 @@ runtime_keep = []
 [tool.builder.egg]
 enabled = true
 key_hex = "047636cf3ddbaae2346f597256416e858ee0b7c8b7448221e5babfbb4f74c20d"
-backend = "auto"          # auto / memory / extract
+backend = "extract"       # extract / memory
 compression = "deflated"  # deflated / stored / lzma
 ```
 
@@ -229,7 +229,7 @@ compression = "deflated"  # deflated / stored / lzma
 后端有三档：
 
 - `memory`：仅 Windows。扩展模块通过 vendored `_memimporter` 直接从内存映射，
-  需要 Zig 工具链；编译产物缓存在 `$BUILDER_BUILD_ROOT/cache/memimporter/<target>/`。
+  需要 Zig 工具链；编译产物缓存在 `$BUILDER_BUILD_ROOT/apps/<应用路径摘要>/<Python版本>/cache/memimporter/<target>/`。
 - `extract`：所有平台。启动时解密到按内容寻址的缓存目录（目录名由认证 TAG
   派生，缓存根下另按应用标识分区）并插入 `sys.path`；首次启动解压一次，之后直接复用，重新构建的 egg 会
   自然切换到新目录。缓存是明文，所以复用前会按归档清单逐个核对 SHA-256，被改
@@ -241,9 +241,7 @@ compression = "deflated"  # deflated / stored / lzma
   Linux 没有稳定的内存 dlopen 接口；macOS 开启 hardened runtime 时，缓存目录
   里未签名的 `.so` 可能被 dyld 拒绝，需要
   `com.apple.security.cs.disable-library-validation`，或改用签名后的独立原生库。
-- `auto`：Windows 且 `_memimporter` 可用时走 memory，否则 extract。Windows 上
-  编译失败只打印 warning 并回退；显式 `memory` 则直接报错，不会静默产出跑不
-  起来的包。
+默认后端为 `extract`。`memory` 必须显式选择，构建和导入失败直接报错，不支持自动回退。
 
 单次构建可以覆盖配置，不写回文件：
 
@@ -298,3 +296,5 @@ Windows 默认是 GUI 子系统（双击不弹控制台），从 cmd/CI 启动�
 `--verify` 是静态检查，`--run` 之前的最后一道门是**用目标 Python 真 import**：先由 bundled runtime 导入第三方依赖（合并模式下入口由 launcher 注册后导入），再由打包好的 launcher 验证入口与依赖。这一步能抓住静态检查看不到的问题（扩展链接方式、stdlib 扩展目录、第三方依赖缺失、Qt 裁剪过度）。
 
 CI 配置为每个原生平台执行构建链路（不代表本轮已触发）：单元测试 → 本地端到端构建（第三方 wheel、应用自带 native 库、lock/`--locked` 往返）→ doctor → 完整目标构建 → 按矩阵选择 GUI 运行。Windows x86 不运行 GUI；Linux ARM64 在独立 release 检查中解包 TGZ/DEB 后运行 offscreen GUI。本地 E2E 默认跳过，设置 `BUILDER_E2E=1` 打开。push/PR 不设分支、路径或 tag 过滤，每次均运行完整矩阵；也可用 workflow_dispatch 手动运行。
+
+构建配置在首次读取时统一验证表与字段类型，未知的 builder 字段、错误布尔值和非整数 jobs 均明确报错。配置中其他工具的表不受影响。

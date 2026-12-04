@@ -29,7 +29,7 @@ from pathlib import Path
 from .fs import sha256, _is_current, _mark_current
 
 from .config import (
-    app_dir, build_dir, BUNDLE_DIR, Target, build_jobs, cython_config,
+    app_dir, work_dir, BUNDLE_DIR, Target, build_jobs, cython_config,
     cython_merge_mode, incremental_build_enabled, pip_transfer_args,
     require_local_python, staging_dir,
 )
@@ -172,7 +172,7 @@ def _cython_cache_dir(host_python: Path) -> Path:
     """探测开发解释器主次版本并返回隔离的 Cython 工具缓存目录。"""
     probe = subprocess.run([str(host_python), "-c", "import sys; print(f'{sys.version_info[0]}.{sys.version_info[1]}')"], capture_output=True, text=True, check=True)
     version = probe.stdout.strip().replace('.', '_')
-    return build_dir() / "host-tools" / f"cython-py{version}"
+    return work_dir() / "host-tools" / f"cython-py{version}"
 
 
 # 探测必须正常退出：宿主没有 Cython 是预期状态。用裸 import 表达会抛
@@ -246,14 +246,14 @@ def cython_output_root() -> Path:
     """返回跨目标共享的 Cython 翻译单元缓存目录。
 
     Where generated translation units live between builds."""
-    return build_dir() / "cache" / "cython"
+    return work_dir() / "cache" / "cython"
 
 
 def native_output_root(target: Target) -> Path:
     """返回目标专属的原生扩展缓存目录。
 
     Where compiled target extensions live between builds."""
-    return build_dir() / "cache" / "native" / target.key
+    return work_dir() / "cache" / "native" / target.key
 
 
 # 缓存同时验证已解析依赖的内容和本地声明名称；外部新增同名声明的遮蔽仍是边界。
@@ -528,7 +528,7 @@ def merged_register_source(sources: list[Path]) -> str:
 
 def _merged_source_dir(target: Target, group: str) -> Path:
     """返回目标及分组专属的改写后 C 源码目录。"""
-    return build_dir() / "merged" / target.key / group
+    return work_dir() / "merged" / target.key / group
 
 
 # 合并多个翻译单元前改写初始化符号，避免相同 basename 的模块在链接时冲突。
@@ -680,33 +680,8 @@ def windows_merged_setup_script(
     the same ``TargetBuildExt`` override the per-module path uses is needed
     here. Each extension carries all translation units of one directory group.
     """
-    extension_repr = repr([(f"builder_{group}", [str(path) for path in files]) for group, files in groups.items()])
-    return (
-        "import os\n"
-        "from setuptools import setup, Extension\n"
-        "from setuptools.command.build_ext import build_ext as _build_ext\n"
-        f"TARGET_INCLUDE={str(include)!r}\n"
-        f"TARGET_LIBDIR={str(libdir)!r}\n"
-        f"TARGET_LIBRARIES={libraries!r}\n"
-        f"TARGET_SUFFIX={suffix!r}\n"
-        f"EXTENSIONS={extension_repr}\n"
-        "class TargetBuildExt(_build_ext):\n"
-        "    def finalize_options(self):\n"
-        "        super().finalize_options()\n"
-        "        self.include_dirs=[TARGET_INCLUDE]\n"
-        "        self.library_dirs=[TARGET_LIBDIR]\n"
-        "    def get_ext_fullpath(self, ext_name):\n"
-        "        fullname = self.get_ext_fullname(ext_name)\n"
-        "        return os.path.join(self.build_lib, *fullname.split('.')) + TARGET_SUFFIX\n"
-        "    def get_export_symbols(self, ext):\n"
-        "        # A bundle has no PyInit_<bundle> entry point: every translation\n"
-        "        # unit was renamed individually and register.c exports the single\n"
-        "        # symbol the launcher resolves. MSVC would otherwise add\n"
-        "        # /EXPORT:PyInit_<bundle> and fail with LNK2001.\n"
-        "        return ['builder_register_modules']\n"
-        "extensions=[Extension(n,s,include_dirs=[TARGET_INCLUDE],library_dirs=[TARGET_LIBDIR],libraries=TARGET_LIBRARIES) for n,s in EXTENSIONS]\n"
-        "setup(name='py-upper-target-merged',ext_modules=extensions,cmdclass={'build_ext':TargetBuildExt})\n"
-    )
+    extensions = [(f"builder_{group}", [str(path) for path in files]) for group, files in groups.items()]
+    return _windows_driver(include, libdir, libraries, extensions, suffix, merged=True)
 
 
 def compile_merged_windows_extensions_with_zig(
@@ -763,7 +738,7 @@ def _compile_merged_windows_extensions_msvc(
     root = native_output_root(target)
     bundle_root = root / BUNDLE_DIR
     bundle_root.mkdir(parents=True, exist_ok=True)
-    build_root = build_dir() / "native-merged" / target.key
+    build_root = work_dir() / "native-merged" / target.key
     env = dict(os.environ)
     env.update(tc.env)
     env["BUILDER_TARGET"] = target.key
@@ -793,7 +768,7 @@ def _compile_merged_windows_extensions_msvc(
     if build_root.exists():
         shutil.rmtree(build_root)
     build_root.mkdir(parents=True)
-    setup = build_dir() / "target-setup" / target.key / "merged_setup.py"
+    setup = work_dir() / "target-setup" / target.key / "merged_setup.py"
     setup.parent.mkdir(parents=True, exist_ok=True)
     setup.write_text(
         windows_merged_setup_script(include, libdir, [python_lib], stale, suffix),
@@ -846,28 +821,27 @@ def windows_setup_script(
     build_target_extensions rejects. TargetBuildExt answers with the target's
     own suffix instead, the same value that names the Unix outputs.
     """
-    source_repr = ", ".join(repr(str(generated[p])) for p in sources)
-    name_repr = ", ".join(repr(extension_name(p)) for p in sources)
+    extensions = [(extension_name(source), [str(generated[source])]) for source in sources]
+    return _windows_driver(include, libdir, libraries, extensions, suffix, merged=False)
+
+
+def _windows_driver(include, libdir, libraries, extensions, suffix, *, merged):
+    """统一目标 SDK、ABI 后缀与 setuptools 驱动，合并模式仅调整导出符号。"""
+    exports = "    def get_export_symbols(self, ext):\n        return ['builder_register_modules']\n" if merged else ""
     return (
-        "import os\n"
-        "from setuptools import setup, Extension\n"
+        "import os\nfrom setuptools import setup, Extension\n"
         "from setuptools.command.build_ext import build_ext as _build_ext\n"
-        f"TARGET_INCLUDE={str(include)!r}\n"
-        f"TARGET_LIBDIR={str(libdir)!r}\n"
-        f"TARGET_LIBRARIES={libraries!r}\n"
-        f"TARGET_SUFFIX={suffix!r}\n"
-        f"SOURCES=[{source_repr}]\n"
-        f"NAMES=[{name_repr}]\n"
+        f"TARGET_INCLUDE={str(include)!r}\nTARGET_LIBDIR={str(libdir)!r}\n"
+        f"TARGET_LIBRARIES={libraries!r}\nTARGET_SUFFIX={suffix!r}\nEXTENSIONS={extensions!r}\n"
         "class TargetBuildExt(_build_ext):\n"
-        "    def finalize_options(self):\n"
-        "        super().finalize_options()\n"
-        "        self.include_dirs=[TARGET_INCLUDE]\n"
-        "        self.library_dirs=[TARGET_LIBDIR]\n"
+        "    def finalize_options(self):\n        super().finalize_options()\n"
+        "        self.include_dirs=[TARGET_INCLUDE]\n        self.library_dirs=[TARGET_LIBDIR]\n"
         "    def get_ext_fullpath(self, ext_name):\n"
         "        fullname = self.get_ext_fullname(ext_name)\n"
         "        return os.path.join(self.build_lib, *fullname.split('.')) + TARGET_SUFFIX\n"
-        "extensions=[Extension(n,[s],include_dirs=[TARGET_INCLUDE],library_dirs=[TARGET_LIBDIR],libraries=TARGET_LIBRARIES) for n,s in zip(NAMES,SOURCES)]\n"
-        "setup(name='py-upper-target-native',ext_modules=extensions,cmdclass={'build_ext':TargetBuildExt})\n"
+        + exports
+        + "extensions=[Extension(n,s,include_dirs=[TARGET_INCLUDE],library_dirs=[TARGET_LIBDIR],libraries=TARGET_LIBRARIES) for n,s in EXTENSIONS]\n"
+        "setup(name='py-upper-target',ext_modules=extensions,cmdclass={'build_ext':TargetBuildExt})\n"
     )
 
 
@@ -987,7 +961,7 @@ def _compile_windows_extensions_msvc(
 
     root = native_output_root(target)
     root.mkdir(parents=True, exist_ok=True)
-    build_root = build_dir() / "native" / target.key
+    build_root = work_dir() / "native" / target.key
     env = dict(os.environ)
     env.update(tc.env)
     env["BUILDER_TARGET"] = target.key
@@ -1017,7 +991,7 @@ def _compile_windows_extensions_msvc(
         shutil.rmtree(build_root)
     build_root.mkdir(parents=True)
     stale_sources = [source for source, _, _ in stale]
-    setup = build_dir() / "target-setup" / target.key / "setup.py"
+    setup = work_dir() / "target-setup" / target.key / "setup.py"
     setup.parent.mkdir(parents=True, exist_ok=True)
     setup.write_text(
         windows_setup_script(include, libdir, [python_lib], {source: generated[source] for source in stale_sources}, stale_sources, suffix),
@@ -1141,13 +1115,8 @@ def build_python_package(target: Target, trim=None, egg=None, signing_identity=N
         pack_egg(site, stage / EGG_DIR / EGG_NAME, files, egg)
         remove_packed_files(site, files)
         write_egg_meta(stage, egg)
-        if target.os == "windows" and egg.backend in ("auto", "memory"):
-            try:
-                build_memimporter(target, site)
-            except Exception as exc:
-                if egg.backend == "memory":
-                    raise
-                print(redact(f"warning: _memimporter unavailable ({exc}); egg falls back to extract"))
+        if egg.backend == "memory":
+            build_memimporter(target, site)
         print(f"Encrypted egg: {len(files)} application file(s), backend={egg.backend}")
     print(f"Python stage ready: {site}")
     return stage

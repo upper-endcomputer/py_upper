@@ -712,3 +712,53 @@ def test_sdk_include_uses_recorded_directory_when_multiple_headers_exist(tmp_pat
     (tmp_path / 'other').mkdir()
     (tmp_path / 'other/Python.h').touch()
     assert _sdk_include(tmp_path, {'python_paths': {'include': 'install/include/python3.13'}}) == include
+
+
+def test_locked_resolution_uses_archive_records_without_metadata(monkeypatch):
+    """冷缓存锁定解析直接使用归档 URL 和摘要，不能重新询问上游版本。"""
+    from builder import pbs
+    target = _target()
+    records = {
+        'runtime': dict(tag='20250723', asset='runtime.tar.gz', url='https://example.invalid/runtime', sha256='a' * 64),
+        'sdk': dict(tag='20250723', asset='sdk.tar.zst', url='https://example.invalid/sdk', sha256='b' * 64),
+    }
+    monkeypatch.setattr(pbs, 'locked_input', lambda target, label: records[label])
+    monkeypatch.setattr(pbs, 'resolve_pbs_inputs', lambda *a, **k: pytest.fail('must not resolve locked input'))
+    inputs = pbs.resolve_inputs(target)
+    assert inputs.runtime.url == records['runtime']['url']
+    assert inputs.sdk.sha256 == records['sdk']['sha256']
+    assert inputs.tag == '20250723'
+
+
+def test_locked_runtime_cold_cache_verifies_archive_before_extracting(tmp_path, monkeypatch):
+    """冷缓存按锁 URL 获取真实 tar 并校验摘要，篡改输入不得进入 runtime。"""
+    import hashlib
+    import tarfile
+    from builder import runtime, pbs
+    target = _target()
+    archive = tmp_path / 'source.tar.gz'
+    with tarfile.open(archive, 'w:gz') as stream:
+        member = tarfile.TarInfo('python/bin/python3.13')
+        member.size = 7
+        stream.addfile(member, io.BytesIO(b'runtime'))
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    record = dict(asset='runtime.tar.gz', url='https://example.invalid/locked-runtime', sha256=digest,
+                  tag='20250723', python='3.13.5', target=target.key)
+    output = tmp_path / 'runtime'
+    monkeypatch.setattr(runtime, 'CACHE', tmp_path / 'cache')
+    monkeypatch.setattr(runtime, 'target_runtime_dir', lambda _: output)
+    monkeypatch.setattr(runtime, 'python_version', lambda: '3.13.5')
+    monkeypatch.setattr(runtime, 'pbs_release', lambda: '')
+    monkeypatch.setattr(runtime, 'locked_input', lambda target, label: record)
+    monkeypatch.setattr(runtime, 'resolve_inputs', lambda _: pbs.PBSInputs(record['tag'], pbs.PBSAsset(record['asset'], record['url'], digest), None, 'lock'))
+    downloads = []
+    def download(url, destination):
+        downloads.append(url)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(archive.read_bytes())
+    monkeypatch.setattr(runtime, 'download', download)
+    assert runtime.ensure_pbs_runtime(target) == output
+    assert (output / 'bin/python3.13').read_bytes() == b'runtime'
+    assert downloads == [record['url']]
+    marker = json.loads((output / runtime.RUNTIME_MARKER).read_text())
+    assert marker['sha256'] == digest

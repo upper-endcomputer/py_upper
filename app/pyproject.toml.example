@@ -19,21 +19,17 @@ requires = [
 build-backend = "setuptools.build_meta"
 
 [project]
+requires-python = ">=3.11"
 name = "py_upper"
 version = "0.17.37"
 description = "py_upper standalone Python application"
-# No project-level version bound: tested versions and dependency constraints
-# are documented separately; omission does not promise arbitrary Python support.
+# Python 3.11+ is the application and build-tool contract.
 # Runtime dependencies of your application, as requirement strings, e.g.
 # "PySide6" for the template window; "qasync" for optional async lifecycle.
 # The template ships none: a fork must not inherit the pins of whoever cloned
 # first. Declare yours in the working copy; builder resolves the matching
 # wheels for every target and installs them into the bundle.
 dependencies = []
-
-[project.optional-dependencies]
-# Standard TOML parsing for source execution on Python before 3.11.
-source = ["tomli; python_version < '3.11'"]
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -58,7 +54,7 @@ provider = "pbs"
 # and the matching PBS full SDK only for compiling. This exact version is
 # available as all three Windows embeddable ZIPs and across all seven PBS SDKs.
 # Python 3.11.13 is PBS-only: python.org has no 3.11.13 embeddable ZIP.
-python = "3.15.2"
+python = "3.13.5"
 
 [tool.builder.dependencies]
 # PySide6 ships manylinux_2_34 (x86_64) and manylinux_2_39 (aarch64) wheels, so
@@ -67,18 +63,18 @@ python = "3.15.2"
 manylinux = ["manylinux_2_39", "manylinux_2_34"]
 
 [tool.builder.native]
-# PySide2/PySide6 payload the bundle cannot honour, dropped instead of failing
+# PySide6 payload the bundle cannot honour, dropped instead of failing
 # the closure:
 #   - the macOS wheel links the ODBC/Mimer/PostgreSQL Qt SQL drivers against
 #     build-machine absolute paths and references a QtQuickShapesDesignHelpers
 #     framework it does not ship;
-#   - the Windows wheels ship an ARM32 vccorlib140.dll, in the PySide2/PySide6
-#     and the shiboken2/shiboken6 wheel alike. Windows on ARM cannot map an
+#   - the Windows wheels ship an ARM32 vccorlib140.dll, in the PySide6
+#     and the shiboken6 wheel alike. Windows on ARM cannot map an
 #     ARM32 image at all, no image in either wheel imports it (it is the C++/CX
 #     runtime, which Qt does not use), and leaving it in makes the payload arch
 #     guard reject the whole windows-arm64 bundle;
 #   - the win_amd64 wheels also ship a 32-bit ucrtbase.dll, again in the
-#     PySide2/PySide6 and the shiboken2/shiboken6 wheel alike. The UCRT belongs
+#     PySide6 and the shiboken6 wheel alike. The UCRT belongs
 #     to Windows: it is on the closure's host-library list (native/deps.py), so
 #     it is never resolved and copied, the loader takes it from System32, and
 #     no bundled image can map this copy. Leaving it in makes the arch guard
@@ -100,22 +96,6 @@ exclude = [
     "PySide6/vccorlib140.dll",
     "shiboken6/ucrtbase.dll",
     "shiboken6/vccorlib140.dll",
-    # The same wheel defects exist under the PySide2 prefix. Listing both
-    # bindings keeps the template usable with either Qt major.
-    "PySide2/plugins/sqldrivers/*qsqlibase*",
-    "PySide2/plugins/sqldrivers/*qsqlmimer*",
-    "PySide2/plugins/sqldrivers/*qsqlodbc*",
-    "PySide2/plugins/sqldrivers/*qsqloci*",
-    "PySide2/plugins/sqldrivers/*qsqlpsql*",
-    "PySide2/qml/QtQuick/Shapes/DesignHelpers/*",
-    "PySide2/Qt/plugins/sqldrivers/*qsqlmimer*",
-    "PySide2/Qt/plugins/sqldrivers/*qsqlodbc*",
-    "PySide2/Qt/plugins/sqldrivers/*qsqlpsql*",
-    "PySide2/Qt/qml/QtQuick/Shapes/DesignHelpers/*",
-    "PySide2/ucrtbase.dll",
-    "PySide2/vccorlib140.dll",
-    "shiboken2/ucrtbase.dll",
-    "shiboken2/vccorlib140.dll",
 ]
 
 [tool.builder.egg]
@@ -137,11 +117,9 @@ enabled = true
 # string, which stops `strings` from finding it; a debugger still can.
 # Changing it requires rebuilding everything that reads the archive.
 key_hex = "047636cf3ddbaae2346f597256416e858ee0b7c8b7448221e5babfbb4f74c20d"
-# auto: map extensions from memory on Windows when _memimporter is available,
-#       otherwise decrypt into a persistent content-addressed cache.
 # memory: force the Windows in-memory path (needs the Zig toolchain).
 # extract: decrypt into a persistent cache; temporary fallback when unwritable.
-backend = "auto"
+backend = "extract"
 # deflated | stored | lzma
 compression = "deflated"
 
@@ -210,7 +188,6 @@ preset = "safe"
 # 打包后从 site-packages / runtime 里删除的路径。glob 相对各自的根目录：
 # `*`、`?`、`[]` 不跨目录，`**` 可以跨目录；匹配到目录时整棵子树都会删除。
 # 单次构建也可以临时追加，例如：
-#   python tools/build.py --trim-site "PySide2/translations/*.qm"
 site_packages = []
 site_packages_keep = []
 

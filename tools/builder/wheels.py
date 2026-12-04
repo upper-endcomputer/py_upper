@@ -24,10 +24,10 @@ import tempfile
 import zipfile
 from pathlib import Path, PureWindowsPath
 
-from .fs import EXECUTE_BITS, copy_tree_contents, make_executable
-from .input_lock import wheel_records, verify_locked_wheels
+from .fs import sha256, EXECUTE_BITS, copy_tree_contents, make_executable
+from .input_lock import wheel_records, verify_locked_wheels, _locked_target, locked_wheel_records
 
-from .config import app_dir, wheel_platforms, build_dir, current_context, ROOT, Target, dependency_config, host_target, dependency_specs, optimize_config, pip_cache_dir, pip_transfer_args, python_version, require_local_python, runtime_executable, wheel_dir
+from .config import app_dir, wheel_platforms, work_dir, current_context, ROOT, Target, dependency_config, host_target, dependency_specs, optimize_config, pip_cache_dir, pip_transfer_args, python_version, require_local_python, runtime_executable, wheel_dir
 
 WHEEL_MANIFEST = "manifest.json"
 MANIFEST_FORMAT = 4
@@ -112,38 +112,17 @@ def _has_pip(python: Path) -> bool:
 
 
 def resolution_python(target: Target) -> tuple[Path, list[str]]:
-    """本机目标优先用目标解释器求值依赖 marker；跨目标回退宿主并明确限制。
-
-    Pick the interpreter that resolves target wheels, plus extra pip arguments.
-
-    pip evaluates environment markers (``sys_platform``, ``python_full_version``,
-    ...) against the interpreter running it; ``--platform`` and
-    ``--python-version`` only override wheel compatibility tags and the
-    Requires-Python check. Resolving with the host interpreter therefore pulls
-    the wrong dependency set whenever the target platform or Python version
-    differs from the host, so native builds use the target runtime itself.
-    Cross targets cannot execute the target interpreter and keep the host
-    interpreter with explicit tag overrides.
-    """
-    if target == host_target():
-        # The official Windows embed ZIP has no pip. The matching PBS full SDK
-        # contains a runnable interpreter with pip for correct marker evaluation;
-        # it is a build input and is never copied into the final bundle.
-        if target.os == "windows":
-            from .runtime import sdk_info
-
-            sdk_python = Path(sdk_info(target)["python_executable"])
-            if not _has_pip(sdk_python):
-                raise RuntimeError(f"Target SDK Python has no pip: {sdk_python}")
-            return sdk_python, _resolver_args()
-        try:
-            runtime = runtime_executable(target)
-        except RuntimeError:
-            runtime = None
-        if runtime is not None and _has_pip(runtime):
-            return runtime, _resolver_args()
-    print("Dependency resolution: host fallback; target environment markers are not guaranteed. Prefer a target-native lock and wheelhouse.")
-    return require_local_python(), _pip_args(target)
+    """仅使用可执行的目标解释器求值 marker；交叉目标必须使用输入锁。"""
+    if target != host_target():
+        raise RuntimeError("Cross-target dependency resolution requires a target-native input lock; use --locked")
+    if target.os == "windows":
+        from .runtime import sdk_info
+        python = Path(sdk_info(target)["python_executable"])
+    else:
+        python = runtime_executable(target)
+    if not _has_pip(python):
+        raise RuntimeError(f"Target Python has no pip: {python}")
+    return python, _resolver_args()
 
 
 def _run(cmd: list[str], cwd: Path | None = None) -> None:
@@ -357,6 +336,42 @@ def _write_manifest(
     return path
 
 
+def acquire_locked_wheels(target: Target) -> list[dict]:
+    """按锁中的精确版本和哈希恢复 wheel，不解析传递依赖或宿主 marker。"""
+    records = locked_wheel_records(_locked_target(target))
+    requirements = []
+    names = set()
+    for record in records:
+        name, digest = record["file"], record["sha256"]
+        parts = name.split("-")
+        if len(parts) < 5 or not re.fullmatch(r"[A-Za-z0-9_.]+", parts[0]) or not re.fullmatch(r"[A-Za-z0-9_.+!]+", parts[1]):
+            raise RuntimeError("Invalid locked wheel name/version")
+        names.add(name)
+        requirements.append(f"{parts[0]}=={parts[1]} --hash=sha256:{digest}")
+    out = wheel_dir(target)
+    if out.is_dir() and names == {p.name for p in out.glob("*.whl")}:
+        return verify_locked_wheels(target)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=out.parent, prefix="locked-") as temporary:
+        candidate = Path(temporary) / "wheels"
+        candidate.mkdir()
+        requirements_path = Path(temporary) / "requirements.txt"
+        requirements_path.write_text("\n".join(requirements), encoding="utf-8")
+        if records:
+            _run([str(require_local_python()), "-m", "pip", "download", "--no-deps", "--require-hashes",
+                  "--only-binary=:all:", "--dest", str(candidate), "-r", str(requirements_path)]
+                 + pip_transfer_args() + _pip_args(target), cwd=app_dir())
+        if {p.name for p in candidate.glob("*.whl")} != names:
+            raise RuntimeError("Downloaded wheel set differs from input lock")
+        for record in records:
+            if sha256(candidate / record["file"]) != record["sha256"].lower():
+                raise RuntimeError("Downloaded wheel checksum differs from input lock")
+        if out.exists():
+            shutil.rmtree(out)
+        candidate.rename(out)
+    return verify_locked_wheels(target)
+
+
 def resolve_wheels(target: Target) -> Path:
     """锁定模式核验现有 wheel 集合与摘要；非锁定模式重新解析目标二进制依赖。"""
     resolve_wheel_records(target)
@@ -367,14 +382,14 @@ def resolve_wheel_records(target: Target) -> list[dict]:
     """返回本次解析或验锁得到的 wheel 摘要，供安装和清单共用。"""
     out = wheel_dir(target)
     if current_context().locked:
-        return verify_locked_wheels(target)
+        return acquire_locked_wheels(target)
 
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
     specs = dependency_specs()
     if not specs:
-        _write_manifest(target, [], build_dir() / "staging" / target.key / "site-packages")
+        _write_manifest(target, [], work_dir() / "staging" / target.key / "site-packages")
         return []
 
     python, tag_args = resolution_python(target)
@@ -392,7 +407,7 @@ def resolve_wheel_records(target: Target) -> list[dict]:
         raise RuntimeError(f"No compatible binary wheel resolved for {target.key} / Python {python_version()}")
     for wheel in wheels:
         _wheel_records(wheel)
-    stage_site = build_dir() / "staging" / target.key / "site-packages"
+    stage_site = work_dir() / "staging" / target.key / "site-packages"
     records = wheel_records(target)
     _write_manifest(target, records, stage_site)
     return records
@@ -462,7 +477,7 @@ def _installed_wheels(target: Target, records: list[dict]) -> Path:
         digest.update(record["file"].encode())
         digest.update(record["sha256"].encode())
     key = digest.hexdigest()
-    parent = build_dir() / "cache" / "wheel-install" / target.key
+    parent = work_dir() / "cache" / "wheel-install" / target.key
     parent.mkdir(parents=True, exist_ok=True)
     cached = parent / "current"
     marker = cached / "input.sha256"

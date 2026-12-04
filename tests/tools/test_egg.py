@@ -551,11 +551,11 @@ def test_memory_backend_requires_the_helper(tmp_path, monkeypatch):
         EncryptedEggImporter(egg, bytes.fromhex(KEY), "memory")
 
 
-def test_auto_without_helper_falls_back_to_extract(tmp_path):
-    """验证自动模式在内存助手不可用时可选择解包后端。"""
+def test_default_backend_extracts_without_memory_helper(tmp_path):
+    """验证默认解包后端无需内存助手。"""
     egg = make_egg(tmp_path, {"mod.py": "VALUE = 1\n"})
-    importer = EncryptedEggImporter(egg, bytes.fromhex(KEY), "auto")
-    assert importer.backend in {"memory", "extract"}
+    importer = EncryptedEggImporter(egg, bytes.fromhex(KEY))
+    assert importer.backend == "extract"
     if importer.backend == "extract":
         assert importer.extract_root is not None
 
@@ -625,7 +625,7 @@ def test_egg_config_defaults_to_enabled_without_a_section(monkeypatch):
     config = egg_config()
     assert config.enabled is True
     assert config.key_hex == KEY
-    assert config.backend == "auto"
+    assert config.backend == "extract"
 
 
 def test_egg_config_honours_an_explicit_false(monkeypatch):

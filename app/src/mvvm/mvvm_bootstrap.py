@@ -17,7 +17,7 @@ from mvvm.mvvm_application import MVVMApplication
 
 
 def create_application(argv: list[str] | None = None):
-    """通过统一 binding 创建或复用 QApplication；Qt5 DPI 属性在新实例创建前设置。
+    """通过统一 PySide6 入口创建或复用 QApplication。
 
     Create or reuse the QApplication for the detected binding.
 
@@ -25,16 +25,9 @@ def create_application(argv: list[str] | None = None):
     module must not require a binding, or every importer of the application
     entry point (tests, lint, Cython) needs Qt installed.
     """
-    from utils.qt_compat import QtCore, QtWidgets, qt_major
+    from utils.qt_compat import QtWidgets
 
     QApplication = QtWidgets.QApplication
-    Qt = QtCore.Qt
-    # High-DPI attributes are Qt5-era; Qt6 enables them by default. Qt5 reads
-    # them while the application is constructed, so setting one on an existing
-    # instance is a no-op: Qt logs "Attribute Qt::AA_EnableHighDpiScaling must be
-    # set before QCoreApplication is created" and the scaling never applies.
-    if qt_major() < 6:
-        QApplication.setAttribute(Qt.AA_EnableHighDpiScaling)
     app = QApplication.instance() or QApplication(argv if argv is not None else sys.argv)
     return app
 

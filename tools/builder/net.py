@@ -30,22 +30,32 @@ DEFAULT_TIMEOUT = None
 DEFAULT_RETRIES = None
 
 
-def _env_int(name: str, default: int, minimum: int = 0, maximum: int | None = None) -> int:
-    """读取非负整数环境选项，不设数值上限；解析失败使用默认值。"""
-    try:
-        value = int(os.environ.get(name, str(default)))
-    except (TypeError, ValueError):
+def _env_int(name: str, default: int | None, minimum: int = 0, maximum: int | None = None) -> int | None:
+    """读取整数环境选项；非法值明确失败，不改变操作者声明的范围。"""
+    raw = os.environ.get(name)
+    if raw is None:
         return default
-    return max(minimum, value) if maximum is None else max(minimum, min(maximum, value))
+    try:
+        value = int(raw)
+    except ValueError as exc:
+        raise RuntimeError(f"{name} must be an integer") from exc
+    if value < minimum or (maximum is not None and value > maximum):
+        raise RuntimeError(f"{name} is outside the supported range")
+    return value
 
 
-def _env_float(name: str, default: float, minimum: float = 0.0, maximum: float | None = None) -> float:
-    """读取正数环境选项，不设数值上限；解析失败使用默认值。"""
-    try:
-        value = float(os.environ.get(name, str(default)))
-    except (TypeError, ValueError):
+def _env_float(name: str, default: float | None, minimum: float = 0.0, maximum: float | None = None) -> float | None:
+    """读取有限数值环境选项；非法、无穷和越界输入明确失败。"""
+    raw = os.environ.get(name)
+    if raw is None:
         return default
-    return max(minimum, value) if maximum is None else max(minimum, min(maximum, value))
+    try:
+        value = float(raw)
+    except ValueError as exc:
+        raise RuntimeError(f"{name} must be a number") from exc
+    if not math.isfinite(value) or value < minimum or (maximum is not None and value > maximum):
+        raise RuntimeError(f"{name} is outside the supported range")
+    return value
 
 
 def _retry_delay(error: urllib.error.HTTPError, attempt: int) -> float:
