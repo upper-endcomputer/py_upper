@@ -20,11 +20,13 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_disk_modules_match_real_collection():
     """以 Git 未忽略的工作树文件为范围，包含新增未跟踪测试，不扫描构建缓存。"""
     paths = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard'], cwd=ROOT, text=True).splitlines()
-    disk = {p for p in paths if Path(p).name.startswith('test_') and p.endswith('.py') and (ROOT / p).exists()}
+    disk = {p for p in paths if (Path(p).match('test_*.py') or Path(p).match('*_test.py')) and (ROOT / p).exists()}
     assert disk
+    misplaced = sorted(p for p in disk if not p.startswith('tests/'))
+    assert not misplaced, f'Project tests must live under tests/: {misplaced}'
     assert not (ROOT / 'app/tests').exists()
     assert not (ROOT / 'app/pytest.ini').exists()
-    result = subprocess.run([sys.executable, '-m', 'pytest', '--collect-only', '-q'], cwd=ROOT, capture_output=True, text=True)
+    result = subprocess.run([sys.executable, '-m', 'pytest', 'tests', '--rootdir=' + str(ROOT), '--collect-only', '-q'], cwd=ROOT, capture_output=True, text=True, timeout=60)
     assert result.returncode == 0, result.stdout + result.stderr
     nodes = [line.strip() for line in result.stdout.splitlines() if '::test_' in line]
     assert len(nodes) == len(set(nodes)), 'duplicate node ids'

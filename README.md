@@ -45,7 +45,7 @@ CI 的构建与 headless 检查不代替正式签名、公证、真实桌面或�
 ## 开发与验证
 
 ```bash
-python -m pytest -q
+python -m pytest tests -q
 python tools/check_comments.py
 python tools/build.py --verify
 # 需要本机编译器，显式启用真实构建 E2E

@@ -1,6 +1,6 @@
 # 测试与 CI
 
-根 pytest.ini 是唯一测试配置。根 conftest.py 按 Git 项目文件归属发现测试，包含未跟踪新增文件，不按目录白名单过滤；忽略的缓存和产物不参与收集。
+本仓库维护的自动化测试统一放在根 `tests/` 下，运行时显式指定该目录：`python -m pytest tests -q`。不保留根 `pytest.ini` 或根 `conftest.py`，不自定义测试收集钩子。无参数运行 pytest 会使用其默认目录扫描，不作为项目约定入口。
 应用测试位于 tests/app，基座测试位于 tests/tools，构建器与原生启动器的集成回归集中在 tests/tools/builder，涵盖启动器部署、缓存租约、内存导入器和标准库字节码。tests/conftest.py 提供路径，tests/app/qt_fakes.py 提供 fake Qt，tests/tools/conftest.py 为每个构建测试建立独立 BuildContext；fake 不能替代真实 Qt。
 
 ## 本地命令
@@ -8,22 +8,22 @@
 使用安装了 pytest、setuptools、wheel、Cython、PyYAML 的开发解释器；coverage 和 Ruff 是额外质量工具。虚拟环境及临时产物放仓库外，不创建仓库内 .tmp。
 
 ```bash
-python -m pytest -q
+python -m pytest tests -q
 python -m pytest tests/app -q
 python -m pytest tests/tools -q
 python tools/check_app_tests.py
 python tools/check_comments.py
-ruff check --isolated --select E9,F app/src tools tests conftest.py
+ruff check --isolated --select E9,F app/src tools tests
 BUILDER_E2E=1 python -m pytest tests/tools/test_e2e_local.py -q
 ```
 
 Windows PowerShell 启用 E2E 使用 `$env:BUILDER_E2E="1"`，再运行相同 pytest 命令。E2E 需要本机编译器及目标工具；Linux 原生重定位测试另需 patchelf。Windows 专属测试在其他平台跳过，Qt 未安装时 GUI 用例跳过。
-独立应用门禁只复制 app 与 tests/app，不携带 tools/launcher；禁止用缺基座 skip 掩盖耦合。收集回归核对磁盘模块与 collect-only 结果、重复 node id 和应用/工具集合。
+独立应用门禁只复制 app 与 tests/app，不携带 tools/launcher；禁止用缺基座 skip 掩盖耦合。布局回归检查 Git 未忽略的项目测试（含未跟踪新增文件）是否全部位于 `tests/`，并核对实际收集集合及重复 node id；Git 只用于布局校验，不参与 pytest 收集。
 
 覆盖采集前必须将 COVERAGE_FILE 设置为仓库外的绝对文件路径，不依赖仓库配置文件。然后执行：
 
 ```bash
-python -m coverage run --branch --source=app/src,tools -m pytest -q
+python -m coverage run --branch --source=app/src,tools -m pytest tests -q
 python -m coverage report
 ```
 

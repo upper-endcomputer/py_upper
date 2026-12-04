@@ -36,7 +36,7 @@ jobs:
       - name: Minimal syntax and undefined-name lint
         run: |
           python -m pip install ruff==0.17.6
-          ruff check --isolated --select E9,F app/src tools tests conftest.py
+          ruff check --isolated --select E9,F app/src tools tests
       - id: scope
         shell: python
         env:
@@ -111,7 +111,7 @@ jobs:
           # to be installed explicitly.
           python -m pip install -U pip setuptools pytest wheel Cython PyYAML tomli importlib-metadata
           python -m pip list --format=json > resolved-dependencies.json
-          python -m pytest -q -rs --junitxml=python-results.xml | tee python-tests.log
+          python -m pytest tests -q -rs --junitxml=python-results.xml | tee python-tests.log
       - name: Test copied app for this Python version
         shell: bash
         run: python tools/check_app_tests.py | tee app-tests.log
@@ -288,7 +288,7 @@ jobs:
 
       # 每个平台与目标配置都执行完整测试；专项继续保留。
       - name: Unit tests
-        run: python -m pytest -q --junitxml=unit-results.xml
+        run: python -m pytest tests -q --junitxml=unit-results.xml
 
       - name: Test copied app without the base
         shell: bash

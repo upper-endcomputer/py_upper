@@ -38,7 +38,7 @@ def main():
     args = parser.parse_args()
     root = args.root.resolve()
     if (root / 'app/tests').exists() or (root / 'app/pytest.ini').exists() or not (root / 'tests/app').is_dir():
-        print('FAIL: obsolete layout; require tests/app and root pytest.ini')
+        print('FAIL: obsolete layout; require tests/app; app/tests and app/pytest.ini are obsolete')
         return 1
     for path in (root / 'tests/app').rglob('*.py'):
         tree = ast.parse(path.read_text(encoding='utf-8'))
@@ -64,9 +64,8 @@ def main():
         for name in ('app', 'tests/app'):
             shutil.copytree(root / name, copy / name, ignore=shutil.ignore_patterns('__pycache__', '.pytest_cache'))
         shutil.copyfile(root / 'tests/conftest.py', copy / 'tests/conftest.py')
-        (copy / 'pytest.ini').write_text('[pytest]\ntestpaths = tests/app\n', encoding='utf-8')
         report = copy / 'results.xml'
-        result = subprocess.run([sys.executable, '-m', 'pytest', '-q', '-rs', '--basetemp=' + str(copy / 'pytest-temp'), '--junitxml=' + str(report)], cwd=copy)
+        result = subprocess.run([sys.executable, '-m', 'pytest', 'tests/app', '-q', '-rs', '--basetemp=' + str(copy / 'pytest-temp'), '--junitxml=' + str(report)], cwd=copy, timeout=60)
         if result.returncode:
             return result.returncode
         cases = list(ET.parse(report).iter('testcase'))
