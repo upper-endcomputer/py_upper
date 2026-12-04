@@ -33,7 +33,7 @@ python tools/build.py --verify
 python -m pytest tests -q
 python tools/check_app_tests.py
 python tools/check_comments.py
-ruff check --isolated --select E9,F app/src tools tests conftest.py
+ruff check --isolated --select E9,F app/src tools tests
 BUILDER_E2E=1 python -m pytest tests/tools/test_e2e_local.py -q
 
 # 构建失败时看完整 traceback
@@ -87,6 +87,8 @@ BUILDER_TRACEBACK=1 python tools/build.py
 
 - 改构建逻辑前，先读对应 guide 小节和现有测试；不要只看单个函数。
 - 修 bug 先复现：`--doctor`、`--verify`、目标测试，必要时 `BUILDER_TRACEBACK=1`。
+- 本仓库维护的自动化测试统一放在 `tests/`；运行时显式指定目录（`python -m pytest tests -q`），
+  不使用根 pytest 配置或自定义收集钩子。
 - 测试归属：`tests/app` 验证独立应用，`tests/tools` 验证构建器，
   `tests/tools/builder` 验证构建器与原生启动器交界。回归测试优先放入现有对应文件。
 - 验证顺序：目标回归 → 全量测试及 lint/注释检查 → 受影响目标构建 → 最小运行 smoke。

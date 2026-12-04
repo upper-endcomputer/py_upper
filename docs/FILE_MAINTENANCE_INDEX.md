@@ -49,7 +49,6 @@
 | [launcher/src/egg_bundles.h](../launcher/src/egg_bundles.h) | 在 CPython 初始化前认证并提取合并 bundle；校验成员范围和归档结构后才交给加载器。 | 文件内中文说明 |
 | [launcher/src/main.cpp](../launcher/src/main.cpp) | 适配操作系统进程入口；Windows 宽字符参数转换后再进入公共 launcher。 | 文件内中文说明 |
 | [launcher/src/sha3.h](../launcher/src/sha3.h) | 实现与 Python SHAKE-256 对齐的 Keccak 运算；当前目标为小端平台，修改时必须对照协议测试向量。 | 文件内中文说明 |
-| [pytest.ini](../pytest.ini) | 统一收集构建器与示例测试；需要真实构建的 E2E 由环境变量显式启用。 | 文件内中文说明 |
 | [tests/tools/test_build_tool_compat.py](../tests/tools/test_build_tool_compat.py) | 验证宿主版本、平台工具链和 CLI 配置契约；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [tests/tools/builder/test_cache_leases.py](../tests/tools/builder/test_cache_leases.py) | 验证真实 C++ 缓存租约和淘汰行为；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [tests/tools/test_cython_dependencies.py](../tests/tools/test_cython_dependencies.py) | 验证外部声明变更与增量输出一致性；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
@@ -128,7 +127,6 @@
 | [tests/tools/test_test_layout.py](../tests/tools/test_test_layout.py) | 磁盘测试模块归属、真实收集集合与重复节点门禁。 | 文件内中文说明 |
 | [tests/tools/builder/test_launcher_contract.py](../tests/tools/builder/test_launcher_contract.py) | 无需编译器的 CMake、编译定义与嵌入入口/smoke 生成契约。 | 文件内中文说明 |
 | [tools/ci_gui_dependencies.py](../tools/ci_gui_dependencies.py) | 使用目标解释器验证裁剪后 Qt/qasync 事件循环；只依赖通用模板能力。 | 文件内中文说明 |
-| [conftest.py](../conftest.py) | 全仓项目文件测试收集，不设置测试目录白名单。 | 文件内中文说明 |
 | [tools/builder/diagnostics.py](../tools/builder/diagnostics.py) | 诊断 URL 与命令凭据脱敏。 | 文件内中文说明 |
 | [tests/tools/test_diagnostics.py](../tests/tools/test_diagnostics.py) | 无网络重试及脱敏回归。 | 文件内中文说明 |
 | [tests/tools/test_input_lock_toolchain.py](../tests/tools/test_input_lock_toolchain.py) | 输入漂移、工作区互斥、占用等待与离线工具链回归。 | 文件内中文说明 |
