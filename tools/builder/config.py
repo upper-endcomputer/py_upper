@@ -712,19 +712,20 @@ def validate_build_python_version(version_info=None) -> None:
 
 def python_executable() -> Path:
     """依次查找显式 BUILDER_PYTHON、应用 venv、当前解释器及 PATH。"""
+    # 保留 venv 的符号链接入口；解析到基础解释器会丢失虚拟环境依赖。
     explicit = os.environ.get("BUILDER_PYTHON")
     if explicit:
-        return Path(explicit).expanduser().resolve()
+        return Path(explicit).expanduser().absolute()
     local = app_dir() / (".venv/Scripts/python.exe" if os.name == "nt" else ".venv/bin/python")
     if local.exists():
-        return local.resolve()
-    current = Path(sys.executable).resolve()
+        return local.absolute()
+    current = Path(sys.executable).absolute()
     if current.exists():
         return current
     for name in ("python", "python3"):
         found = shutil.which(name)
         if found:
-            return Path(found).resolve()
+            return Path(found).absolute()
     raise RuntimeError("No development Python found. Set BUILDER_PYTHON or install Python.")
 
 

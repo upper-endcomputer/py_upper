@@ -314,8 +314,10 @@ def _checks_for_stage(target: Target) -> list[tuple[bool, str]]:
             try:
                 data = json.loads(manifest_path.read_text(encoding="utf-8"))
                 checks.append((data.get("requirements") == dependency_specs(), "third-party requirements match"))
-                imports = data.get("imports", [])
-                checks.append((bool(imports), "third-party direct imports recorded"))
+                # 元包可能只有依赖元数据，没有自己的可导入模块。
+                imports = data.get("imports")
+                checks.append((isinstance(imports, list) and all(isinstance(name, str) and name for name in imports),
+                               "third-party direct imports recorded"))
             except Exception as exc:
                 checks.append((False, f"third-party manifest: {exc}"))
     return checks
