@@ -775,7 +775,8 @@ def _compile_merged_windows_extensions_msvc(
         encoding="utf-8",
     )
     try:
-        _run([str(host_python), str(setup), "build_ext", "--build-lib", str(build_root)], cwd=app_dir(), env=env)
+        _run([str(host_python), str(setup), "build_ext", "--build-lib", str(build_root),
+              "--build-temp", str(build_root / "obj")], cwd=work_dir(), env=env)
     finally:
         unlink_missing(setup)
     for group, inputs in stale.items():
@@ -827,6 +828,9 @@ def windows_setup_script(
 
 def _windows_driver(include, libdir, libraries, extensions, suffix, *, merged):
     """统一目标 SDK、ABI 后缀与 setuptools 驱动，合并模式仅调整导出符号。"""
+    # setuptools 把源路径拼入对象路径；相对工作目录避免重复绝对路径触发 MSVC 长路径限制。
+    extensions = [(name, [os.path.relpath(path, work_dir()) for path in paths])
+                  for name, paths in extensions]
     exports = "    def get_export_symbols(self, ext):\n        return ['builder_register_modules']\n" if merged else ""
     return (
         "import os\nfrom setuptools import setup, Extension\n"
@@ -998,7 +1002,8 @@ def _compile_windows_extensions_msvc(
         encoding="utf-8",
     )
     try:
-        _run([str(host_python), str(setup), "build_ext", "--build-lib", str(build_root)], cwd=app_dir(), env=env)
+        _run([str(host_python), str(setup), "build_ext", "--build-lib", str(build_root),
+              "--build-temp", str(build_root / "obj")], cwd=work_dir(), env=env)
     finally:
         unlink_missing(setup)
     for source, artifact, key in stale:

@@ -116,12 +116,13 @@ def test_registration_table_names_every_module(tmp_path, monkeypatch):
     assert "builder_register_modules" in text
 
 
-def test_windows_merged_setup_exports_the_registration_entry_point(tmp_path):
+def test_windows_merged_setup_exports_the_registration_entry_point(tmp_path, monkeypatch):
     # MSVC's build_ext appends /EXPORT:PyInit_<extension name> unless the command
     # overrides get_export_symbols. A merged bundle has no such entry point: its
     # translation units were renamed and register.c exports the launcher symbol.
     # Without the override the Windows link fails with LNK2001.
     """验证 Windows 合并扩展只导出统一注册入口。"""
+    monkeypatch.setattr(application_build, "work_dir", lambda: tmp_path)
     script = application_build.windows_merged_setup_script(
         tmp_path / "include",
         tmp_path / "libs",
