@@ -216,6 +216,8 @@ def test_windows_unchanged_extension_skips_the_setuptools_driver(tmp_path, monke
 
     def fake_run(cmd, **kwargs):
         """记录 setuptools 调用并写出目标扩展。"""
+        assert kwargs["cwd"] == build
+        assert cmd[cmd.index("--build-temp") + 1] == str(build / "native" / target.key / "obj")
         invocations.append(cmd)
         output = build / "native" / target.key / "pkg" / "demo.cp313-win_amd64.pyd"
         output.parent.mkdir(parents=True, exist_ok=True)

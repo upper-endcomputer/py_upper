@@ -404,7 +404,7 @@ def test_extension_suffixes_follow_target_import_conventions():
     assert target_extension_suffix(TARGETS["linux-x86_64"], "3.13", "cp313") == ".cpython-313-x86_64-linux-gnu.so"
 
 
-def test_windows_extensions_are_named_for_the_target_not_the_build_host(tmp_path):
+def test_windows_extensions_are_named_for_the_target_not_the_build_host(tmp_path, monkeypatch):
     """验证交叉构建的 Windows 扩展后缀不受主机解释器影响。
 
     setuptools names an extension after the interpreter that runs it.
@@ -421,8 +421,10 @@ def test_windows_extensions_are_named_for_the_target_not_the_build_host(tmp_path
     from setuptools.dist import Distribution
 
     from builder.config import app_dir
+    from builder import application_build
     from builder.application_build import module_name, windows_setup_script
 
+    monkeypatch.setattr(application_build, "work_dir", lambda: tmp_path)
     source = app_dir() / "src" / "utils" / "paths.py"
     module = module_name(source)
     script = windows_setup_script(
@@ -448,6 +450,31 @@ def test_windows_extensions_are_named_for_the_target_not_the_build_host(tmp_path
     command.ext_map = {}
     built = Path(*module.split(".")).with_suffix(".cp311-win_amd64.pyd")
     assert command.get_ext_fullpath(module) == str(tmp_path / "out" / built)
+
+
+@pytest.mark.parametrize("merged", [False, True])
+def test_windows_driver_avoids_absolute_source_paths(tmp_path, monkeypatch, merged):
+    """嵌套工作目录中的同名 C 文件保持相对路径，避免对象路径重复绝对前缀。"""
+    import setuptools
+    from setuptools._distutils._msvccompiler import MSVCCompiler
+    from builder import application_build
+
+    work = tmp_path / "apps" / ("a" * 20) / "3.13.5"
+    sources = [work / "generated" / package / "module.c" for package in ("one", "two")]
+    monkeypatch.setattr(application_build, "work_dir", lambda: work)
+    captured = {}
+    monkeypatch.setattr(setuptools, "setup", lambda **kwargs: captured.update(kwargs))
+    script = application_build._windows_driver(
+        work / "include", work / "libs", ["python313"],
+        [("module", [str(path) for path in sources])], ".cp313-win_amd64.pyd", merged=merged,
+    )
+    exec(compile(script, "setup.py", "exec"), {})
+    relative = captured["ext_modules"][0].sources
+    assert all(not Path(path).is_absolute() for path in relative)
+    assert [work / path for path in relative] == sources
+    objects = MSVCCompiler().object_filenames(relative, output_dir=str(work / "obj"))
+    assert len(set(objects)) == len(sources)
+    assert all(Path(path).is_relative_to(work / "obj" / "generated") for path in objects)
 
 
 def test_source_selection_is_layout_agnostic(tmp_path, monkeypatch):

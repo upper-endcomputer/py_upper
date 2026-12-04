@@ -235,8 +235,18 @@ jobs:
           ninja --version
 
       # 每个平台与目标配置都执行完整测试；专项继续保留。
-      - name: Unit tests
-        run: python tools/test.py tests -q --junitxml=unit-results.xml
+      # 按现有责任目录分进程，每个进程保持 60 秒硬超时并保留完整日志。
+      - name: App unit tests
+        shell: bash
+        run: python tools/test.py tests/app -q --junitxml=unit-app-results.xml | tee unit-app.log
+
+      - name: Launcher unit tests
+        shell: bash
+        run: python tools/test.py tests/tools/builder -q --junitxml=unit-launcher-results.xml | tee unit-launcher.log
+
+      - name: Builder unit tests
+        shell: bash
+        run: python tools/test.py tests/tools --ignore=tests/tools/builder -q --junitxml=unit-builder-results.xml | tee unit-builder.log
 
       - name: Test copied app without the base
         shell: bash
@@ -254,8 +264,7 @@ jobs:
           import xml.etree.ElementTree as ET
           import sys
           sys.stdout.reconfigure(encoding="utf-8")
-          report = Path("unit-results.xml")
-          if report.exists():
+          for report in sorted(Path.cwd().glob("unit-*-results.xml")):
               for case in ET.parse(report).iter("testcase"):
                   for kind in ("failure", "error"):
                       for failure in case.findall(kind):
@@ -383,7 +392,8 @@ jobs:
           name: native-tests-${{ matrix.artifact || matrix.target }}
           path: |
             translator.json
-            unit-results.xml
+            unit-*-results.xml
+            unit-*.log
             target-results.xml
             e2e-results.xml
             app-tests.log

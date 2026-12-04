@@ -20,6 +20,7 @@ import subprocess
 import sys
 import sysconfig
 import tempfile
+from importlib.util import find_spec
 from pathlib import Path
 
 import pytest
@@ -220,6 +221,10 @@ def _make_local_runtime(repo: Path) -> str:
         if target.os == "linux":
             _complete_linux_runtime(runtime, target)
         executable_name = f"python{major_minor}"
+
+    # 解析 marker 必须运行目标 Python；夹具自带 pip，保持离线且不借用宿主 site-packages。
+    site = runtime / ("Lib/site-packages" if target.os == "windows" else f"lib/python{major_minor}/site-packages")
+    shutil.copytree(Path(find_spec("pip").origin).parent, site / "pip", ignore=ignore)
 
     shutil.copyfile(runtime / ("python.exe" if target.os == "windows" else f"bin/{executable_name}"), sdk / "bin" / executable_name)
     shutil.copytree(Path(sysconfig.get_path("include")), sdk / "include" / f"python{major_minor}", symlinks=True, ignore=ignore)
