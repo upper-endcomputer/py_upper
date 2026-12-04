@@ -40,6 +40,4 @@ def install_fake_binding(monkeypatch, bindings: dict[str, dict[str, dict[str, ob
             for member, value in members.items():
                 setattr(module, member, value)
             monkeypatch.setitem(sys.modules, f"{name}.{submodule}", module)
-    monkeypatch.setattr(qt_compat, "_binding", None)
-    monkeypatch.setattr(qt_compat, "_modules", {})
     return qt_compat

@@ -56,7 +56,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .config import (
-    app_dir, build_dir, BUNDLE_DIR, Target, builder_config,
+    app_dir, work_dir, BUNDLE_DIR, Target, builder_config,
 )
 from .egg_loader import (
     BACKENDS, MAGIC2, MANIFEST_NAME, SALT_SIZE, egg_tag,
@@ -98,7 +98,7 @@ class EggConfig:
 
     enabled: bool = True
     key_hex: str = DEFAULT_KEY_HEX
-    backend: str = "auto"
+    backend: str = "extract"
     compression: str = "deflated"
 
     def __post_init__(self) -> None:
@@ -108,7 +108,7 @@ class EggConfig:
             raise RuntimeError("[tool.builder.egg].key_hex must be a hexadecimal string")
         if len(bytes.fromhex(text)) < 16:
             raise RuntimeError("[tool.builder.egg].key_hex must contain at least 16 bytes")
-        backend = str(self.backend or "auto").strip().lower()
+        backend = str(self.backend or "extract").strip().lower()
         if backend not in BACKENDS:
             raise RuntimeError("[tool.builder.egg].backend must be one of: " + ", ".join(BACKENDS))
         compression = str(self.compression or "deflated").strip().lower()
@@ -140,7 +140,7 @@ def egg_config(enabled=None, key_hex=None, backend=None, compression=None) -> Eg
     resolved = EggConfig(
         enabled=bool(value.get("enabled", True)),
         key_hex=str(value.get("key_hex") or DEFAULT_KEY_HEX),
-        backend=str(value.get("backend") or "auto"),
+        backend=str(value.get("backend") or "extract"),
         compression=str(value.get("compression") or "deflated"),
     )
     if enabled is not None:
@@ -201,7 +201,7 @@ def read_egg_meta(stage: Path):
         return EggConfig(
             enabled=True,
             key_hex=str(data.get("key_hex") or DEFAULT_KEY_HEX),
-            backend=str(data.get("backend") or "auto"),
+            backend=str(data.get("backend") or "extract"),
             compression=str(data.get("compression") or "deflated"),
         )
     except RuntimeError:
@@ -443,7 +443,7 @@ def egg_loader_source() -> str:
 
 def _memimporter_cache(target: Target) -> Path:
     """返回按目标架构隔离的内存加载器编译缓存路径。"""
-    return build_dir() / "cache" / "memimporter" / target.key
+    return work_dir() / "cache" / "memimporter" / target.key
 
 
 def build_memimporter(target: Target, site: Path) -> Path:

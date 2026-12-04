@@ -50,3 +50,13 @@ def test_retry_diagnostics_preserve_behavior(monkeypatch, capsys, http, success)
     assert 'AUDIT_' not in output
     assert 'example.invalid/input?token=***&api_key=***&page=2' in output
     assert 'retrying' in output
+
+
+
+@pytest.mark.parametrize('value', ['bad', '-1', 'nan', 'inf'])
+def test_invalid_http_options_fail_explicitly(monkeypatch, value):
+    """错误超时不会静默变为无限等待。"""
+    from builder.net import _env_float
+    monkeypatch.setenv('BUILDER_HTTP_TIMEOUT', value)
+    with pytest.raises(RuntimeError, match='BUILDER_HTTP_TIMEOUT'):
+        _env_float('BUILDER_HTTP_TIMEOUT', None)

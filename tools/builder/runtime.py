@@ -27,7 +27,8 @@ from .config import (
 from .fs import copy_tree_contents, sha256
 from .manifest import build_manifest, read_manifest, validate_manifest, write_manifest
 from .net import download
-from .pbs import SDK_MARKER, ensure_pbs_sdk, resolve_inputs, sdk_info as pbs_sdk_info, windows_embed_asset
+from .input_lock import locked_input
+from .pbs import PBSAsset, SDK_MARKER, ensure_pbs_sdk, resolve_inputs, sdk_info as pbs_sdk_info, windows_embed_asset
 
 
 RUNTIME_MARKER = ".builder-runtime.json"
@@ -52,6 +53,7 @@ def safe_extract(tar_path: Path, dest: Path) -> None:
 def ensure_pbs_runtime(target: Target) -> Path:
     """复用匹配标记的 PBS runtime，或校验下载后重新解压；旧 full-build 复用 SDK 的 install 树。"""
     out = target_runtime_dir(target)
+    expected = locked_input(target, "runtime")
     marker = out / RUNTIME_MARKER
     if marker.exists():
         try:
@@ -61,6 +63,7 @@ def ensure_pbs_runtime(target: Target) -> Path:
                 data.get("format") == 1
                 and data.get("target") == target.key
                 and data.get("python") == python_version()
+                and (expected is None or all(data.get(k) == v for k, v in expected.items()))
                 and data.get("sha256")
                 and (not pbs_release() or expected_tag == pbs_release())
                 and out.exists()
@@ -125,13 +128,17 @@ def ensure_windows_embed_runtime(target: Target) -> Path:
         raise ValueError(f"No Windows embeddable runtime for {target.key}")
     out = target_runtime_dir(target)
     asset = windows_embed_asset(target, python_version())
+    expected = locked_input(target, "runtime")
+    if expected is not None:
+        asset = PBSAsset(expected["asset"], expected["url"], expected["sha256"])
     marker = out / RUNTIME_MARKER
     if marker.is_file():
         try:
             data = json.loads(marker.read_text(encoding="utf-8"))
             if (data.get("format") == 2 and data.get("source") == "python.org"
                     and data.get("asset") == asset.name and data.get("target") == target.key
-                    and data.get("python") == python_version()):
+                    and data.get("python") == python_version()
+                and (expected is None or all(data.get(k) == v for k, v in expected.items()))):
                 return out
         except (OSError, ValueError):
             pass
@@ -149,6 +156,8 @@ def ensure_windows_embed_runtime(target: Target) -> Path:
             ) from exc
         raise
     actual = sha256(archive)
+    if expected is not None and actual != expected["sha256"]:
+        raise RuntimeError("Locked Windows runtime SHA256 mismatch")
     required = {"python.exe", "python3.dll", "LICENSE.txt"}
     digits = "".join(python_version().split(".")[:2])
     required.update({f"python{digits}.dll", f"python{digits}.zip", f"python{digits}._pth"})

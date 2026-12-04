@@ -23,7 +23,7 @@ import subprocess
 from pathlib import Path
 
 from builder.config import (
-    app_dir, ROOT, build_dir, DIST, TARGETS, app_name, host_description, host_target, pbs_release,
+    app_dir, ROOT, build_dir, work_dir, DIST, TARGETS, app_name, host_description, host_target, pbs_release,
     pbs_sdk_dir, python_version, runtime_provider, target_runtime_dir,
     trim_policy, validate_build_python_version, validate_target, require_local_python,
 )
@@ -140,7 +140,6 @@ def _parse_args(argv=None):
     """参数解析不依赖应用配置，帮助始终可用。"""
     validate_build_python_version()
     parser = argparse.ArgumentParser(description="builder - standalone Python application builder")
-    parser.add_argument("command", nargs="?", choices=["doctor", "build", "run", "verify", "lock", "release", "clean"])
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument("--doctor", action="store_true")
     actions.add_argument("--run", dest="run_app", action="store_true")
@@ -176,7 +175,7 @@ def _parse_args(argv=None):
     parser.add_argument("--egg-key", metavar="HEX",
                         help="override [tool.builder.egg].key_hex (at least 16 hex bytes)")
     parser.add_argument("--egg-backend", choices=BACKENDS, metavar="NAME",
-                        help="egg extension loader: auto, memory or extract")
+                        help="egg extension loader: extract or memory")
     parser.add_argument("--egg-compression", choices=COMPRESSIONS, metavar="NAME",
                         help="egg archive compression: " + ", ".join(COMPRESSIONS))
     return parser.parse_args(argv)
@@ -185,7 +184,7 @@ def _parse_args(argv=None):
 def _main(args) -> int | Path:
     """执行已经解析的动作；配置上下文由调用者持有。"""
 
-    action = args.command or "build"
+    action = "build"
     if args.doctor:
         action = "doctor"
     elif args.run_app:
@@ -218,7 +217,7 @@ def _main(args) -> int | Path:
             return 1
         if action == "run" and target != host_target():
             raise RuntimeError(f"--run requires host target; host={host_target().key}, target={target.key}")
-        records = verify_lock(target) if args.locked else None
+        records = None
 
         trim = trim_policy(args.trim_preset).merge(
             site_packages=args.trim_site,
@@ -240,6 +239,10 @@ def _main(args) -> int | Path:
         print("[1/6] Runtime + SDK")
         ensure_sdk(target)
         ensure_runtime(target)
+        if args.locked:
+            from builder.wheels import acquire_locked_wheels
+            acquire_locked_wheels(target)
+            records = verify_lock(target)
         phase("runtime-sdk")
         print("[2/6] Third-party dependencies")
         signing_identity = None
@@ -267,7 +270,7 @@ def _main(args) -> int | Path:
         from builder.manifest import write_build_info
         write_build_info(out, target, {"egg": egg.enabled, "backend": egg.backend,
                                       "compression": egg.compression, "trim": vars(trim)})
-        timing_path = build_dir() / "timings" / (target.key + ".json")
+        timing_path = work_dir() / "timings" / (target.key + ".json")
         timing_path.parent.mkdir(parents=True, exist_ok=True)
         timing_path.write_text(json.dumps(timings, indent=2) + "\n", encoding="utf-8")
         if action == "release" and target.os != "linux":

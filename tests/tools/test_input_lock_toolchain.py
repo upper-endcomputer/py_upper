@@ -25,7 +25,7 @@ def locked_inputs(tmp_path, monkeypatch):
     wheels = tmp_path / 'wheels'
     for p in (runtime, sdk, wheels):
         p.mkdir()
-    (wheels / 'demo.whl').write_bytes(b'original')
+    (wheels / 'demo-1.0-py3-none-any.whl').write_bytes(b'original')
     marker = dict(tag='v1', asset='python.tar.gz', sha256='a' * 64,
                   url='https://example.invalid/python', python='3.13.5', target=target.key)
     (runtime / '.builder-runtime.json').write_text(json.dumps(marker))
@@ -34,6 +34,7 @@ def locked_inputs(tmp_path, monkeypatch):
     monkeypatch.setattr(lock, 'runtime_spec', lambda t: SimpleNamespace(root=runtime, sdk_root=sdk))
     monkeypatch.setattr(lock, 'python_version', lambda: '3.13.5')
     monkeypatch.setattr(lock, 'runtime_provider', lambda: 'pbs')
+    monkeypatch.setattr(lock, 'pbs_release', lambda: '')
     monkeypatch.setattr(lock, 'load_app_config', lambda: {'project': {'name': 'test'}})
     monkeypatch.setattr(lock, 'read_manifest', lambda p: {'format': 1})
     monkeypatch.setattr(lock, 'dependency_specs', lambda: ['demo'])
@@ -68,8 +69,8 @@ def test_lock_rejects_contract_drift(locked_inputs, field, value, message):
 @pytest.mark.parametrize('change,message', [('wheel', 'checksum'), ('set', 'wheel set'), ('runtime', 'runtime mismatch'), ('sdk', 'cached PBS sdk'), ('requirements', 'requirements'), ('manifest', 'manifest checksum')])
 def test_lock_rejects_input_drift(locked_inputs, monkeypatch, change, message):
     target, runtime, sdk, wheels = locked_inputs
-    if change == 'wheel': (wheels / 'demo.whl').write_bytes(b'changed')
-    elif change == 'set': (wheels / 'demo.whl').unlink()
+    if change == 'wheel': (wheels / 'demo-1.0-py3-none-any.whl').write_bytes(b'changed')
+    elif change == 'set': (wheels / 'demo-1.0-py3-none-any.whl').unlink()
     elif change == 'runtime': (runtime / '.builder-runtime.json').write_text('{"tag":"v2"}')
     elif change == 'sdk': (sdk / '.builder-sdk.json').unlink()
     elif change == 'requirements': monkeypatch.setattr(lock, 'dependency_specs', lambda: ['other'])
@@ -134,8 +135,8 @@ def test_locked_resolution_ignores_conflicting_manifest(locked_inputs, monkeypat
     from builder import wheels as resolver
     from builder.config import BuildContext, use_context
     target, runtime, _, wheelhouse = locked_inputs
-    (wheelhouse / 'demo.whl').write_bytes(b'tampered')
-    (wheelhouse / 'manifest.json').write_text(json.dumps({'wheels': [{'file': 'demo.whl', 'sha256': fs.sha256(wheelhouse / 'demo.whl')}]}))
+    (wheelhouse / 'demo-1.0-py3-none-any.whl').write_bytes(b'tampered')
+    (wheelhouse / 'manifest.json').write_text(json.dumps({'wheels': [{'file': 'demo-1.0-py3-none-any.whl', 'sha256': fs.sha256(wheelhouse / 'demo-1.0-py3-none-any.whl')}]}))
     monkeypatch.setattr(resolver, 'wheel_dir', lambda target: wheelhouse)
     with use_context(BuildContext(runtime.parent, runtime.parent / 'build', locked=True)):
         with pytest.raises(RuntimeError, match='checksum'):

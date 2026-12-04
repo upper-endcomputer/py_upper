@@ -1,5 +1,5 @@
 # 中文维护说明：验证 develop 的宿主兼容与原生目标；headless 检查不代替签名公证和真实桌面验收。
-# 版本门禁纳入官方可安装预发布；失败不得转为允许失败。
+# 主验证矩阵固定受支持宿主与 runtime；预发布探索由独立工作流执行。
 # Qt6 GUI依赖由PyPI解析，版本与平台边界由上游元数据决定。
 name: builder validation
 
@@ -28,7 +28,7 @@ jobs:
       host: ${{ steps.scope.outputs.host }}
       runtime: ${{ steps.scope.outputs.runtime }}
     steps:
-      - uses: actions/checkout@main
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -45,31 +45,11 @@ jobs:
         run: |
           import json
           import os
-          import re
-          import urllib.request
-          from pip._vendor.packaging.version import Version
-          from pip._vendor.packaging.specifiers import SpecifierSet
-
-          with urllib.request.urlopen('https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json') as response:
-              manifest = json.load(response)
-          available = {}
-          for item in manifest:
-              version = Version(item['version'])
-              if any(f['platform'] == 'linux' and f['arch'] == 'x64' and f.get('platform_version') == '22.04' for f in item['files']):
-                  minor = version.release[:2]
-                  if minor not in available or version > Version(available[minor]):
-                      available[minor] = item['version']
-          versions = [available[k] for k in sorted(available)]
-          assert versions, 'official runner installation manifest is empty'
-          with urllib.request.urlopen('https://pypi.org/pypi/PySide6/json') as response:
-              qt = json.load(response)
-          compatible = SpecifierSet(qt['info']['requires_python'])
-          runtime = next(v for v in reversed(versions) if compatible.contains(Version(v), prereleases=True))
-          values = dict(full='true', versions=json.dumps(versions), host=versions[-1], runtime=runtime)
+          values = dict(full='true', versions=json.dumps(['3.11', '3.12', '3.13']), host='3.13', runtime='3.13.5')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               for key, value in values.items():
                   output.write(key + '=' + value + '\n')
-          print(json.dumps(dict(values, qt=qt['info']['version'], requires_python=str(compatible)), indent=2))
+          print(json.dumps(values, indent=2))
 
   build-tool-compat:
     needs: scope
@@ -81,14 +61,13 @@ jobs:
         python-version: ${{ fromJSON(needs.scope.outputs.versions) }}
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@main
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-python@main
+      - uses: actions/setup-python@5043d30437de73e5e7500b5c41676e0c30aa54f2
         with:
           python-version: ${{ matrix.python-version }}
-          allow-prereleases: true
       # app/pyproject.toml is the Git-ignored working copy; the repository ships
       # app/pyproject.toml.example.
       - name: Create the local configuration from the template
@@ -99,7 +78,7 @@ jobs:
         shell: bash
         run: |
           python -m compileall -q tools/builder 2>&1 | tee imports.log
-          python -c "import sys; sys.path.insert(0, 'tools'); import builder.config; import builder.compat; print(sys.version)" 2>&1 | tee -a imports.log
+          python -c "import sys; sys.path.insert(0, 'tools'); import builder.config; print(sys.version)" 2>&1 | tee -a imports.log
       - name: Run full Python version tests
         shell: bash
         run: |
@@ -109,15 +88,15 @@ jobs:
           # and test_build_tool_compat exercises that driver directly. CPython
           # >= 3.12 no longer ships setuptools with the interpreter, so it has
           # to be installed explicitly.
-          python -m pip install -U pip setuptools pytest wheel Cython PyYAML tomli importlib-metadata
+          python -m pip install -U pip setuptools pytest wheel Cython PyYAML
           python -m pip list --format=json > resolved-dependencies.json
-          python -m pytest tests -q -rs --junitxml=python-results.xml | tee python-tests.log
+          python tools/test.py tests -q -rs --junitxml=python-results.xml | tee python-tests.log
       - name: Test copied app for this Python version
         shell: bash
         run: python tools/check_app_tests.py | tee app-tests.log
       - name: Upload Python test evidence
         if: always()
-        uses: actions/upload-artifact@main
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: python-tests-${{ matrix.python-version }}
           path: |
@@ -150,20 +129,6 @@ jobs:
           - os: windows-2025
             target: windows-x86_64
             run: true
-          # Python 3.8-3.12 embeddable runtimes ship _msi.pyd, which imports
-          # msi.dll and Cabinet.dll from System32; Python 3.13 does not. Build
-          # the historical Windows runtime so the packaging path that
-          # exposed the native-closure regression stays covered in CI.
-          - os: windows-2025
-            target: windows-x86_64
-            runtime-python: '3.8.10'
-            run: true
-            # PySide6 6.12 has no cp38 wheel, and this job needs a real GUI
-            # payload; PySide2 still publishes a cp38 win_amd64 wheel.
-            dependencies: '["PySide2"]'
-            # Keep this compatibility build out of the seven-target release
-            # manifest: it duplicates windows-x86_64 and is not a release artifact.
-            artifact: py38-compat-windows-x86_64
           - os: windows-11-arm
             target: windows-arm64
             run: true
@@ -175,30 +140,14 @@ jobs:
             run: true
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@main
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
           persist-credentials: false
           fetch-depth: 0
 
-      # Cython的目标C ABI能力由其Requires-Python决定；旧目标翻译器单独安装，宿主仍用最新版本。
-      - uses: actions/setup-python@main
-        if: matrix.runtime-python
-        id: cython-python
-        with:
-          python-version: ${{ matrix.runtime-python }}
-      - name: Install target-compatible Cython translator
-        if: matrix.runtime-python
-        shell: python
-        run: |
-          import json, subprocess, sys
-          subprocess.run([sys.executable, '-m', 'pip', 'install', '--upgrade', 'Cython'], check=True)
-          from importlib.metadata import metadata, version
-          from pathlib import Path
-          Path('translator.json').write_text(json.dumps(dict(python=sys.version, cython=version('Cython'), requires_python=metadata('Cython')['Requires-Python'])), encoding='utf-8')
-      - uses: actions/setup-python@main
+      - uses: actions/setup-python@5043d30437de73e5e7500b5c41676e0c30aa54f2
         with:
           python-version: ${{ needs.scope.outputs.host }}
-          allow-prereleases: true
 
       # app/pyproject.toml is the Git-ignored working copy; the repository ships
       # app/pyproject.toml.example, which pins no dependencies on purpose so a
@@ -215,9 +164,8 @@ jobs:
           # The application's own dependency set, unless the matrix entry
           # overrides it because no wheel of it exists for that target.
           BUILDER_CI_DEPENDENCIES: ${{ matrix.dependencies || '["PySide6", "qasync"]' }}
-          # The default target follows the latest Qt-compatible interpreter. Windows 3.8
-          # compatibility entry overrides it to exercise the older runtime line.
-          BUILDER_CI_RUNTIME_PYTHON: ${{ matrix.runtime-python || needs.scope.outputs.runtime }}
+          # 与主验证契约一致的目标 runtime。
+          BUILDER_CI_RUNTIME_PYTHON: ${{ needs.scope.outputs.runtime }}
         run: |
           python - <<'PY'
           import os
@@ -256,7 +204,7 @@ jobs:
               output.write(f'BUILDER_BUILD_ROOT={build_root()}\n')
 
       - name: Cache builder build inputs
-        uses: actions/cache@main
+        uses: actions/cache@3edfce9056124e459a23f683a21433670d47daca
         with:
           path: |
             .cache/pbs
@@ -266,7 +214,7 @@ jobs:
           key: py-upper-v0.17.9-${{ runner.os }}-${{ runner.arch }}-${{ matrix.target }}-${{ hashFiles('app/pyproject.toml', 'app/pyproject.toml.example') }}
 
       - name: Install Python build tools
-        run: python -m pip install -U pip setuptools wheel Cython pytest PyYAML tomli
+        run: python -m pip install -U pip setuptools wheel Cython pytest PyYAML
 
       - name: Install Linux build tools
         if: runner.os == 'Linux'
@@ -288,15 +236,15 @@ jobs:
 
       # 每个平台与目标配置都执行完整测试；专项继续保留。
       - name: Unit tests
-        run: python -m pytest tests -q --junitxml=unit-results.xml
+        run: python tools/test.py tests -q --junitxml=unit-results.xml
 
       - name: Test copied app without the base
         shell: bash
         run: python tools/check_app_tests.py | tee app-tests.log
 
       - name: Test Windows target configuration differences
-        if: matrix.os == 'windows-2025' && (matrix.target == 'windows-x86' || matrix.runtime-python)
-        run: python -m pytest tests/tools/test_config.py tests/tools/test_native_deployment.py tests/tools/test_qt_prune.py -q --junitxml=target-results.xml
+        if: matrix.os == 'windows-2025' && matrix.target == 'windows-x86'
+        run: python tools/test.py tests/tools/test_config.py tests/tools/test_native_deployment.py tests/tools/test_qt_prune.py -q --junitxml=target-results.xml
 
       - name: Report failing tests
         if: failure()
@@ -331,7 +279,6 @@ jobs:
         # drive letters in native CPython's archive arguments as remote hosts.
         shell: python
         env:
-          BUILDER_CYTHON_PYTHON: ${{ steps.cython-python.outputs.python-path }}
           BUILDER_CI_TARGET: ${{ matrix.target }}
           BUILDER_CI_APP_RUN: ${{ matrix.run }}
           BUILDER_HEADLESS: '1'
@@ -392,7 +339,7 @@ jobs:
 
       - name: Upload TGZ release
         if: matrix.target == 'linux-arm64'
-        uses: actions/upload-artifact@main
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           # 发行包已压缩，外层 artifact 无需再次压缩。
           compression-level: 0
@@ -403,7 +350,7 @@ jobs:
 
       - name: Upload DEB release
         if: matrix.target == 'linux-arm64'
-        uses: actions/upload-artifact@main
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           # 发行包已压缩，外层 artifact 无需再次压缩。
           compression-level: 0
@@ -413,7 +360,7 @@ jobs:
           retention-days: 90
 
       - name: Upload packaged artifact
-        uses: actions/upload-artifact@main
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: ${{ matrix.artifact || format('py-upper-{0}', matrix.target) }}
           # 保留发行摘要，安装包单独上传；汇总下载后还原相同相对路径。
@@ -426,12 +373,12 @@ jobs:
 
       # Qt升级验证必须先完成目标构建与原生闭包；未知DLL仍由门禁拒绝。
       - name: Verify resolved Qt and async dependency compatibility
-        if: matrix.target != 'windows-x86' && !matrix.runtime-python
+        if: matrix.target != 'windows-x86'
         run: python tools/ci_gui_dependencies.py ${{ matrix.target }}
 
       - name: Upload native test evidence
         if: always()
-        uses: actions/upload-artifact@main
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: native-tests-${{ matrix.artifact || matrix.target }}
           path: |
@@ -450,15 +397,14 @@ jobs:
     needs: [scope, native-integration]
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@main
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
           persist-credentials: false
           fetch-depth: 0
 
-      - uses: actions/setup-python@main
+      - uses: actions/setup-python@5043d30437de73e5e7500b5c41676e0c30aa54f2
         with:
           python-version: ${{ needs.scope.outputs.host }}
-          allow-prereleases: true
 
       # app/pyproject.toml is the Git-ignored working copy; the repository ships
       # app/pyproject.toml.example.
@@ -466,20 +412,20 @@ jobs:
         run: python -c "import shutil; shutil.copyfile('app/pyproject.toml.example', 'app/pyproject.toml')"
 
       - name: Download all native artifacts
-        uses: actions/download-artifact@main
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           pattern: py-upper-*
           path: collected
           merge-multiple: false
 
       - name: Download Linux ARM64 TGZ release
-        uses: actions/download-artifact@main
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: release-tgz-linux-arm64
           path: collected/py-upper-linux-arm64/releases/linux-arm64
 
       - name: Download Linux ARM64 DEB release
-        uses: actions/download-artifact@main
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: release-deb-linux-arm64
           path: collected/py-upper-linux-arm64/releases/linux-arm64
@@ -492,7 +438,7 @@ jobs:
           from pathlib import Path
           import sys
           sys.path.insert(0, str(Path('tools').resolve()))
-          from builder.compat import tomllib
+          import tomllib
 
           root = Path('collected')
           project = tomllib.loads(Path('app/pyproject.toml').read_text(encoding='utf-8'))['project']
@@ -537,7 +483,7 @@ jobs:
           PY
 
       - name: Upload aggregate validation artifact
-        uses: actions/upload-artifact@main
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: py-upper-release-manifest
           path: collected/release-manifest.json

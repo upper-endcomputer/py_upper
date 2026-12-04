@@ -21,7 +21,7 @@ from pathlib import Path
 
 from .config import (
     dependency_specs,
-    app_dir, build_dir, DIST, Target, app_name, cython_merge_mode, entry_module,
+    app_dir, work_dir, DIST, Target, app_name, cython_merge_mode, entry_module,
     entry_source, host_target, optimize_config, runtime_executable, runtime_spec,
     staging_dir, target_extension_suffix, target_runtime_dir,
 )
@@ -530,9 +530,9 @@ def run_target_python_smoke(target: Target) -> None:
     if target != host_target():
         print("SKIP target runtime smoke: cross target")
         return
-    stage_root = build_dir() / "staging" / target.key
+    stage_root = work_dir() / "staging" / target.key
     site = stage_root / "site-packages"
-    script = write_smoke_script(target, build_dir() / "smoke" / target.key / "target.py")
+    script = write_smoke_script(target, work_dir() / "smoke" / target.key / "target.py")
     env = dict(os.environ)
     env["PYTHONPATH"] = str(site)
     env["PYTHONHOME"] = str(target_runtime_dir(target))

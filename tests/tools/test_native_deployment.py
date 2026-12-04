@@ -103,7 +103,7 @@ def closure_workspace(tmp_path, monkeypatch):
     """隔离原生依赖配置并创建依赖闭包测试目录。"""
     root = tmp_path / "Upper"
     (root / "site-packages").mkdir(parents=True)
-    monkeypatch.setattr(bundle, "build_dir", lambda: tmp_path / "build")
+    monkeypatch.setattr(bundle, "work_dir", lambda: tmp_path / "build")
     monkeypatch.setattr(bundle, "app_name", lambda: "Upper")
     monkeypatch.setattr(bundle, "optimize_config", lambda: {})
     # These graph tests use header-only files, not executable host libraries.
@@ -225,7 +225,7 @@ def test_linux_bundled_external_chain_loads_after_removing_source(tmp_path, monk
         source.write_text(code, encoding="utf-8")
         subprocess.run(["cc", "-shared", "-fPIC", str(source), "-L" + str(host), *links,
                         "-Wl,-soname," + output.name, "-o", str(output)], check=True, timeout=10)
-    monkeypatch.setattr(bundle, "build_dir", lambda: tmp_path / "build")
+    monkeypatch.setattr(bundle, "work_dir", lambda: tmp_path / "build")
     monkeypatch.setattr(bundle, "app_name", lambda: "Upper")
     monkeypatch.setattr(bundle, "optimize_config", lambda: {})
     monkeypatch.setattr(bundle, "linux_host_libraries", lambda target: {leaf.name: leaf, middle.name: middle})

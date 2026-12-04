@@ -54,7 +54,7 @@ def test_publish_preserves_previous_bundle_until_promotion(tmp_path, monkeypatch
     destination.mkdir(parents=True)
     (source / 'version').write_text('new', encoding='utf-8')
     (destination / 'version').write_text('old', encoding='utf-8')
-    monkeypatch.setattr(package, "build_dir", lambda: tmp_path / 'build')
+    monkeypatch.setattr(package, "work_dir", lambda: tmp_path / 'build')
     replace = package.os.replace
 
     def promote(src, dst):

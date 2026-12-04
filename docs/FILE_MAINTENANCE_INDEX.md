@@ -74,14 +74,7 @@
 | [tools/build.py](../tools/build.py) | 解析构建命令并协调候选包验证、签名与发布；构建写入使用工作区互斥。 | 文件内中文说明 |
 | [tools/desktop_probe.py](../tools/desktop_probe.py) | 在指定真实 Qt 平台测量窗口 exposed 并保存截图；不得把 offscreen 当成物理显示延迟。 | 文件内中文说明 |
 | [tools/builder/__init__.py](../tools/builder/__init__.py) | 定义 tools/builder 包的导出边界；保留导出对象身份，避免在包初始化时引入额外运行副作用。 | 文件内中文说明 |
-| [tools/builder/_vendor/__init__.py](../tools/builder/_vendor/__init__.py) | 定义 tools/builder/_vendor 包的导出边界；保留导出对象身份，避免在包初始化时引入额外运行副作用。 | 文件内中文说明 |
-| [tools/builder/_vendor/tomli/__init__.py](../tools/builder/_vendor/tomli/__init__.py) | 定义 tools/builder/_vendor/tomli 包的导出边界；保留导出对象身份，避免在包初始化时引入额外运行副作用。 | 文件内中文说明 |
-| [tools/builder/_vendor/tomli/_parser.py](../tools/builder/_vendor/tomli/_parser.py) | 解析 TOML 文档并报告语法错误；此文件随 tomli 上游维护，保留版权与兼容行为。 | 文件内中文说明 |
-| [tools/builder/_vendor/tomli/_re.py](../tools/builder/_vendor/tomli/_re.py) | 解析 TOML 日期、时间和数字的正则匹配；保持时区与浮点解析的上游语义。 | 文件内中文说明 |
-| [tools/builder/_vendor/tomli/_types.py](../tools/builder/_vendor/tomli/_types.py) | 定义 TOML 解析器的内部类型别名；不增加运行时业务依赖。 | 文件内中文说明 |
-| [tools/builder/_vendor/tomli/py.typed](../tools/builder/_vendor/tomli/py.typed) | PEP 561 类型标记，必须保留原文件内容。 | 索引说明；保持格式或许可 |
 | [tools/builder/appdir.py](../tools/builder/appdir.py) | 在创建构建上下文时确定应用根目录；支持命令行、环境变量和默认模板路径。 | 文件内中文说明 |
-| [tools/builder/compat.py](../tools/builder/compat.py) | 适配宿主 Python 的标准库差异；宿主版本与被打包的目标 Python 版本独立。 | 文件内中文说明 |
 | [tools/builder/config.py](../tools/builder/config.py) | 把应用 TOML 转为目标平台、ABI、路径和有效构建选项；路径以选定应用根为准。 | 文件内中文说明 |
 | [tools/builder/egg.py](../tools/builder/egg.py) | 生成认证归档及加载器配置；打包内嵌密钥仅增加读取成本，不能承担授权安全。 | 文件内中文说明 |
 | [tools/builder/egg_loader.py](../tools/builder/egg_loader.py) | 验证并加载应用归档；缓存需校验内容并持有租约，防止运行实例被淘汰。 | 文件内中文说明 |
@@ -143,3 +136,5 @@
 | [tests/tools/conftest.py](../tests/tools/conftest.py) | 隔离构建测试上下文，不污染应用独立测试 | 文件内说明 |
 | [tests/tools/test_module_dependencies.py](../tests/tools/test_module_dependencies.py) | 扫描构建模块导入图，禁止包括局部导入在内的循环 | 文件内说明 |
 | [tools/builder/native/signing.py](../tools/builder/native/signing.py) | 编译与发布共用的 Mach-O 签名，不依赖流水线装配 | 文件内说明 |
+| [tools/test.py](../tools/test.py) | 对单元测试进程施加 60 秒硬超时并终止子进程。 | 文件内中文说明 |
+| [.github/workflows/explore.yml](../.github/workflows/explore.yml) | 独立定时探索上游 Python，不改变主交付门禁。 | 文件内中文说明 |

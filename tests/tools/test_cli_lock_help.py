@@ -93,7 +93,7 @@ def test_publish_across_filesystems(tmp_path, monkeypatch):
             raise OSError(errno.EXDEV, 'cross-device link')
         return original(src, dst)
     monkeypatch.setattr(package.os, 'replace', replace)
-    monkeypatch.setattr(package, "build_dir", lambda: tmp_path / 'cache')
+    monkeypatch.setattr(package, "work_dir", lambda: tmp_path / 'cache')
     assert package._publish(assembly, source, destination) == destination
     assert (destination / 'version').read_text() == 'new'
     assert not assembly.exists()
@@ -147,7 +147,7 @@ def test_clean_external_app_and_unmanaged_existing_directory(tmp_path, monkeypat
         sentinel = root / "keep"
         sentinel.write_text("source")
         monkeypatch.setenv("BUILDER_BUILD_ROOT", str(root))
-        assert build.main(["clean", "--app", str(application)]) == 1
+        assert build.main(["--clean", "--app", str(application)]) == 1
         assert sentinel.read_text() == "source"
 
 
@@ -158,10 +158,21 @@ def test_run_releases_both_locks_and_returns_exit_status(tmp_path, monkeypatch):
     monkeypatch.setattr(build, "_main", lambda args: tmp_path / "bundle")
 
     def run_app(out, target):
-        result = subprocess.run([sys.executable, "tools/build.py", "doctor"],
+        result = subprocess.run([sys.executable, "tools/build.py", "--doctor"],
                                 cwd=build.ROOT, capture_output=True, text=True)
         assert "target-python:" in result.stdout, result.stdout
         return 17
 
     monkeypatch.setattr(build, "_run_app", run_app)
-    assert build.main(["run"]) == 17
+    assert build.main(["--run"]) == 17
+
+
+
+def test_cli_rejects_conflicting_action_syntax():
+    """动作只有选项形式，旧位置参数与冲突动作均由解析器拒绝。"""
+    import pytest
+    import build
+    for arguments in (['clean', '--doctor'], ['--clean', '--doctor']):
+        with pytest.raises(SystemExit) as error:
+            build._parse_args(arguments)
+        assert error.value.code == 2

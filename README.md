@@ -6,7 +6,7 @@
 
 ## 快速开始
 
-构建工具的版本矩阵从官方可安装清单生成（包含预发布，不声明任意版本均支持），以及目标平台的 C/C++ 编译工具；安全解包需要带 `tarfile.data_filter` 更新的 Python。首次使用时复制配置模板（已有本机配置时不要覆盖）：
+构建宿主和目标 runtime 要求 Python 3.11+，主 CI 验证宿主 3.11、3.12、3.13，目标 runtime 为 3.13.5。需要目标平台的 C/C++ 编译工具和带 `tarfile.data_filter` 的 Python 安全更新。首次使用时复制配置模板（已有本机配置时不要覆盖）：
 
 ```bash
 python -c "import shutil; shutil.copyfile('app/pyproject.toml.example', 'app/pyproject.toml')"
@@ -24,11 +24,11 @@ python tools/build.py --app /path/to/app
 
 构建器安装目标 wheel；源码开发环境的依赖需另行安装。改应用名或需要清理重建时，依次执行 `python tools/build.py --clean` 和 `python tools/build.py`；clean 本身不构建，也不删除 `dist/`。
 
-中间产物统一使用 `BUILDER_BUILD_ROOT`，默认 `${TMPDIR:-/tmp}/py_upper-build`；相对路径以仓库根解析，绝对路径原样使用。例如 `BUILDER_BUILD_ROOT=/persistent/py_upper-cache python tools/build.py --run`。`--clean` 只删除构建器初始化并标记的目录。已有无标记缓存可继续构建，需要重置时先移开旧缓存。构建器拒绝系统根、仓库根/祖先、用户主目录及 dist 发布树。`dist/Upper/` 和 `dist/releases/<target>/` 仍在仓库内。多工作区默认共享缓存根，会互斥运行，需要并行时指定不同根。
+中间产物按应用绝对路径摘要、Python 版本和目标隔离在构建根内；构建根统一使用 `BUILDER_BUILD_ROOT`，默认 `${TMPDIR:-/tmp}/py_upper-build`；相对路径以仓库根解析，绝对路径原样使用。例如 `BUILDER_BUILD_ROOT=/persistent/py_upper-cache python tools/build.py --run`。`--clean` 只删除构建器初始化并标记的目录。已有无标记缓存可继续构建，需要重置时先移开旧缓存。构建器拒绝系统根、仓库根/祖先、用户主目录及 dist 发布树。`dist/Upper/` 和 `dist/releases/<target>/` 仍在仓库内。多工作区默认共享缓存根，会互斥运行，需要并行时指定不同根。
 
 `/tmp` 是易失缓存：宿主重启或容器重建可能清空；普通容器 restart 是否保留取决于存储配置，不能依赖它持久化。需要跨重启复用时把 `BUILDER_BUILD_ROOT` 指向持久目录或挂载卷。跨文件系统发布使用复制后删除，不能保证断电原子性。
 
-在 VS Code 里：命令面板 → `Tasks: Run Task` → `builder: build`（先用 `builder: doctor` 查环境）。任务与 F5 配置都使用当前选中的解释器；`builder: packaged app` 会挂调试器并带 `--run`，工作区锁一直持有到 GUI 退出，期间再构建会报 `Another build is using this workspace`。
+在 VS Code 里：命令面板 → `Tasks: Run Task` → `builder: build`（先用 `builder: doctor` 查环境）。任务与 F5 配置都使用当前选中的解释器；`builder: packaged app` 会挂调试器并带 `--run`，发布后先释放工作区锁，再启动 GUI。
 
 ## 输出与平台
 
@@ -57,7 +57,7 @@ BUILDER_E2E=1 python -m pytest tests/tools/test_e2e_local.py -q
 
 ## 加解密、签名与发布边界
 
-默认 `[tool.builder.egg].enabled = true`：`egg.pack_egg()` 将应用代码打成 `bundle/builder.dat`，使用 SHAKE-256 密钥流 XOR 和认证标签；launcher 的 C++ reader 先验标签再解密，把已认证 payload 交给 Python loader。Windows 的 `auto` 后端在 `_memimporter` 可用时走内存加载，否则回退 extract；Linux/macOS 使用私有明文缓存。缓存复用默认校验成员 SHA-256。归档只接受 MAGIC2；`--no-egg` 可关闭归档封装。
+默认 `[tool.builder.egg].enabled = true`：`egg.pack_egg()` 将应用代码打成 `bundle/builder.dat`，使用 SHAKE-256 密钥流 XOR 和认证标签；launcher 的 C++ reader 先验标签再解密，把已认证 payload 交给 Python loader。默认使用 extract 私有明文缓存；Windows memory 后端需显式选择，编译或加载失败直接报错。缓存复用默认校验成员 SHA-256。归档只接受 MAGIC2；`--no-egg` 可关闭归档封装。
 
 密钥可由 `[tool.builder.egg].key_hex` 或 `--egg-key` 指定，至少 16 字节且须为完整的十六进制字节对。密钥以可还原掩码嵌入 launcher，构建 staging 的 `egg.json` 也记录实际密钥。它不能保管业务秘密；应用层没有 keyring、DPAPI、Keychain 或 safeStorage 凭据存储服务。详见[加密 egg 契约](docs/CONFIGURATION_REFERENCE.md#加密-egg默认开启)。
 

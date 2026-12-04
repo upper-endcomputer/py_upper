@@ -27,7 +27,7 @@ import tempfile
 from pathlib import Path
 
 from .config import (
-    app_dir, build_dir, DIST, LAUNCHER, Target, app_identifier, app_name, entry_source, host_target,
+    app_dir, work_dir, DIST, LAUNCHER, Target, app_identifier, app_name, entry_source, host_target,
     project_version, publish_dir, runtime_executable, staging_dir, target_runtime_dir,
 )
 from .egg import EGG_DIR, EGG_NAME, egg_loader_source
@@ -79,7 +79,7 @@ def build_launcher(target: Target, egg=None):
     """按目标 SDK 和工具链生成嵌入源码并调用 CMake；返回构建出的 launcher 路径。"""
     sdk = resolve_target_python(target)
     tc = resolve_toolchain(target)
-    b = build_dir() / "launcher" / target.key
+    b = work_dir() / "launcher" / target.key
     signature = json.dumps({"toolchain": vars(tc),
                             "sdk": str(sdk.include_dir),
                             "console": os.environ.get("BUILDER_LAUNCHER_CONSOLE", "0")}, sort_keys=True, default=str)
@@ -419,7 +419,7 @@ def _publish(assembly: Path, source: Path, destination: Path, *companions) -> Pa
         raise
     for previous, _ in backups:
         _housekeeping(lambda: shutil.rmtree(previous.parent), path=previous.parent)
-    retire_tree(assembly, trash=build_dir() / "retired")
+    retire_tree(assembly, trash=work_dir() / "retired")
     return destination
 
 
@@ -458,7 +458,7 @@ def package(target: Target, launcher: Path, trim=None, *, publish=True) -> Path:
 
     name = app_name()
     assembly = publish_dir(target)
-    retire_tree(assembly, trash=build_dir() / "retired")
+    retire_tree(assembly, trash=work_dir() / "retired")
     assembly.mkdir(parents=True)
     if target.os in {"linux", "windows"}:
         out = assembly / name

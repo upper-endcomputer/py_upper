@@ -129,7 +129,7 @@ def test_windows_pbs_stage_smoke_uses_sdk_interpreter(tmp_path, monkeypatch):
     sdk_python = tmp_path / "sdk" / "install" / "python.exe"
     calls = []
     monkeypatch.setattr(verify, "host_target", lambda: target)
-    monkeypatch.setattr(verify, "build_dir", lambda: tmp_path)
+    monkeypatch.setattr(verify, "work_dir", lambda: tmp_path)
     monkeypatch.setattr(verify, "write_smoke_script", lambda target, path: path)
     monkeypatch.setattr(runtime, "sdk_info", lambda target: {"python_executable": str(sdk_python)})
     monkeypatch.setattr(verify.subprocess, "run", lambda command, **kwargs: calls.append((command, kwargs)))

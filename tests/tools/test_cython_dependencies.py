@@ -31,7 +31,7 @@ def test_external_include_changes_generated_code(tmp_path, monkeypatch):
     declaration = tmp_path / 'external declaration.pxi'
     declaration.write_text('cpdef int f(int x)\n')
     monkeypatch.setattr(pb, "app_dir", lambda: app)
-    monkeypatch.setattr(pb, "build_dir", lambda: tmp_path / 'build')
+    monkeypatch.setattr(pb, "work_dir", lambda: tmp_path / 'build')
     monkeypatch.setattr(pb, '_cython_env', lambda _: os.environ.copy())
     monkeypatch.setattr(pb, 'incremental_build_enabled', lambda: True)
     output = pb.cythonize_to_c([src], Path(sys.executable))[src]

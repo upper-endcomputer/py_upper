@@ -156,3 +156,31 @@ def test_development_python_preserves_virtual_environment(tmp_path, monkeypatch,
     selected = config.require_local_python()
     prefix = subprocess.check_output([str(selected), '-c', 'import sys; print(sys.prefix)'], text=True).strip()
     assert Path(prefix) == environment
+
+
+@pytest.mark.parametrize("fragment", [
+    'cython="invalid"', 'native=42', 'dependencies=false',
+    '[tool.builder.build]\njobs=1.9', '[tool.builder.build]\nincremental="false"',
+    '[tool.builder.native]\nexclude=[42]', '[tool.builder.egg]\nenabled="false"',
+    '[tool.builder.build]\njob=4',
+])
+def test_configuration_boundary_rejects_invalid_input(tmp_path, fragment):
+    """错误表、类型和拼写在首次读取时失败，不能变为默认配置。"""
+    from builder.config import BuildContext, use_context, load_app_config
+    (tmp_path / "pyproject.toml").write_text('[tool.builder]\n' + fragment)
+    with use_context(BuildContext(tmp_path, tmp_path / "build")):
+        with pytest.raises(RuntimeError):
+            load_app_config()
+
+
+def test_working_trees_isolate_apps_and_python_versions(tmp_path):
+    """同一缓存根下不同应用或运行时不得覆盖 wheel 与 staging。"""
+    from builder.config import BuildContext, use_context, work_dir
+    paths = []
+    for name, version in [('a', '3.11.9'), ('b', '3.11.9'), ('a', '3.13.5')]:
+        application = tmp_path / name
+        application.mkdir(exist_ok=True)
+        (application / 'pyproject.toml').write_text('[tool.builder.runtime]\npython="' + version + '"')
+        with use_context(BuildContext(application, tmp_path / 'build')):
+            paths.append(work_dir())
+    assert len(set(paths)) == 3

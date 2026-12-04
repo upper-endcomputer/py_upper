@@ -52,7 +52,7 @@ def test_cleanup_continues_after_view_failure():
         raise ValueError('close failed')
     app.views['bad'] = SimpleNamespace(close=fail, dispose=lambda: calls.append('view'))
     app.viewmodels['vm'] = SimpleNamespace(dispose=lambda: calls.append('vm'))
-    with pytest.raises(RuntimeError, match='cleanup'):
+    with pytest.raises(ExceptionGroup, match='cleanup'):
         app.stop()
     assert calls == ['view', 'vm']
     assert not app.views and not app.viewmodels

@@ -28,6 +28,7 @@ from urllib.parse import quote, unquote
 from .config import CACHE, wheel_platforms, Target, pbs_release, pbs_sdk_dir, python_version
 from .fs import copy_tree_contents, sha256
 from .net import download, http_json, http_text
+from .input_lock import locked_input
 
 
 PBS_RELEASE_URL = "https://github.com/astral-sh/python-build-standalone/releases/download/{tag}"
@@ -474,12 +475,18 @@ def _validate_layout(root: Path, target: Target) -> tuple[Path, dict]:
 
 def resolve_inputs(target: Target) -> PBSInputs:
     """将当前配置和公开下载函数交给 PBS 精确配对解析器。"""
+    sdk = locked_input(target, "sdk")
+    if sdk is not None:
+        runtime = locked_input(target, "runtime")
+        return PBSInputs(sdk["tag"], PBSAsset(runtime["asset"], runtime["url"], runtime["sha256"]),
+                         PBSAsset(sdk["asset"], sdk["url"], sdk["sha256"]), "lock")
     return resolve_pbs_inputs(http_json, pbs_release(), target, python_version(), fetch_text=http_text)
 
 
 def ensure_pbs_sdk(target: Target) -> Path:
     """复用有效 SDK 标记，或下载校验、解压并验证布局后写入新标记。"""
     out = pbs_sdk_dir(target)
+    expected = locked_input(target, "sdk")
     marker_path = out / SDK_MARKER
     if marker_path.exists():
         try:
@@ -488,6 +495,7 @@ def ensure_pbs_sdk(target: Target) -> Path:
                 marker.get("format") == 2
                 and marker.get("target") == target.key
                 and marker.get("python") == python_version()
+                and (expected is None or all(marker.get(k) == v for k, v in expected.items()))
                 and (not pbs_release() or marker.get("tag") == pbs_release())
                 and out.exists()
             ):

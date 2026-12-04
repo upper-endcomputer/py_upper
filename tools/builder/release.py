@@ -20,7 +20,7 @@ from pathlib import Path
 import tempfile
 import shutil
 import subprocess
-from .config import build_dir, DIST, app_name, project_version
+from .config import work_dir, DIST, app_name, project_version
 from .native.signing import sign_macos_files
 
 
@@ -48,7 +48,7 @@ def sign_release(target, identity=None, notary_profile=None, *, output=None) -> 
     subprocess.run([codesign, "--force", "--timestamp", "--options", "runtime", "--sign", ident, str(app)], check=True)
     subprocess.run([codesign, "--verify", "--deep", "--strict", "--verbose=2", str(app)], check=True)
     if notary_profile:
-        temporary_root = build_dir() / "notary"
+        temporary_root = work_dir() / "notary"
         temporary_root.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="notary-", dir=str(temporary_root)) as work:
             archive = Path(work) / (app.name + ".zip")
@@ -90,7 +90,7 @@ def build_linux_installers(target, formats=('TGZ', 'DEB'), deb_depends=None, *, 
     source = source or (DIST / name)
     if not (source / name).is_file():
         raise RuntimeError('Verified bundle missing: ' + str(source))
-    work_root = build_dir() / 'publish'
+    work_root = work_dir() / 'publish'
     work_root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='linux-release-', dir=str(work_root)) as temporary:
         work = Path(temporary)

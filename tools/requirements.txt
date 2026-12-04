@@ -1,5 +1,7 @@
-# 中文维护说明：构建工具的 Python 依赖约束；目标应用依赖由应用配置独立声明。
-# Optional external dependencies for developers who prefer pip-managed tools.
-# builder vendors a compatible TOML reader, so this file is not required just
-# to start tools/build.py on Python 3.8-3.10.
-tomli; python_version < "3.11"
+# 中文维护说明：宿主 Python 3.11+ 自带 TOML；以下为开发与验证依赖。
+pytest
+setuptools
+wheel
+Cython
+PyYAML
+ruff==0.17.6

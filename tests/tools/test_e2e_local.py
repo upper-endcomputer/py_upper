@@ -24,7 +24,7 @@ from pathlib import Path
 
 import pytest
 
-from builder.compat import tomllib
+import tomllib
 from builder.config import wheel_platforms, host_target
 from builder.native.bundle import ad_hoc_sign
 from builder.native.deps import _system_dependency
@@ -377,6 +377,13 @@ def _prepare_repo() -> Path:
     return temp_root
 
 
+def _work_root(repo):
+    """定位隔离应用的工作树，避免夹具依赖旧的共享目标布局。"""
+    from builder.config import BuildContext, use_context, work_dir
+    with use_context(BuildContext(repo / "app", repo / "build")):
+        return work_dir()
+
+
 def _run_build(repo: Path, *args: str) -> subprocess.CompletedProcess:
     """在隔离仓库启动构建 CLI，捕获退出码和输出供断言诊断。"""
     env = dict(os.environ)
@@ -507,7 +514,7 @@ def test_local_build_end_to_end_with_third_party_dependency():
         assert any(path.name.startswith("demo_native") and path.suffix == extension for path in packaged.iterdir())
         assert not (packaged / "main.py").exists()
 
-        wheel_manifest = json.loads((repo / "build" / "wheels" / target.key / "manifest.json").read_text(encoding="utf-8"))
+        wheel_manifest = json.loads((_work_root(repo) / "wheels" / target.key / "manifest.json").read_text(encoding="utf-8"))
         assert sorted(wheel_manifest["requirements"]) == ["demo-native==1.0.0", "demo-pkg==1.0.0"]
         wheel_names = {item["file"] for item in wheel_manifest["wheels"]}
         assert any(name.startswith("demo_pkg-") for name in wheel_names)
@@ -519,6 +526,7 @@ def test_local_build_end_to_end_with_third_party_dependency():
         lock = _run_build(repo, "--lock", "--target", target.key)
         assert lock.returncode == 0, lock.stdout + "\n" + lock.stderr
         assert (repo / "app" / "builder.lock.json").exists()
+        shutil.rmtree(_work_root(repo) / "wheels")
         locked = _run_build(repo, "--locked", "--target", target.key)
         assert locked.returncode == 0, locked.stdout + "\n" + locked.stderr
         _assert_relocated_launcher(repo, target, temp_root / "deployment")
@@ -552,7 +560,7 @@ def test_local_build_embeds_application_owned_native_libraries():
             expected = ("libdemo_parent.so", "libdemo_child.so")
         assert all(name in bundled for name in expected), bundled
 
-        report = json.loads((repo / "build" / "native-deps" / target.key / "report.json").read_text(encoding="utf-8"))
+        report = json.loads((_work_root(repo) / "native-deps" / target.key / "report.json").read_text(encoding="utf-8"))
         assert report, "native dependency report must not be empty"
         assert not [item for item in report if item["unresolved"]], report
     finally:

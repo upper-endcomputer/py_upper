@@ -16,7 +16,6 @@ from build_fixtures import isolated_extension_build as isolated_extension_build
 
 
 
-import ast
 import os
 import stat
 import subprocess
@@ -28,11 +27,12 @@ import pytest
 
 def test_build_python_minimum_and_toml_compatibility():
     """验证构建解释器满足最低版本并能解析工具 TOML 配置。"""
-    from builder.compat import tomllib
+    import tomllib
     from builder.config import validate_build_python_version
 
-    validate_build_python_version(type("V", (), {"major": 3, "minor": 8})())
-    for minor in (7, 8, 16, 99):
+    with pytest.raises(RuntimeError, match="3.11"):
+        validate_build_python_version(type("V", (), {"major": 3, "minor": 8})())
+    for minor in (11, 12, 13, 14):
         validate_build_python_version(type("V", (), {"major": 3, "minor": minor})())
     import builder.config as config
     assert not hasattr(config, "CYTHON_MIN_PYTHON")
@@ -41,16 +41,7 @@ def test_build_python_minimum_and_toml_compatibility():
 
 
 def test_every_build_tool_module_imports():
-    """递归导入构建模块，检查迁移后的包引用和依赖完整性。
-
-    Compiling is not loading.
-
-    PEP 604 unions and builtin generics in annotations are evaluated when a
-    module is imported, so ``list[str]`` / ``Path | None`` in a signature raise
-    TypeError on 3.8 and 3.9 unless the module opts into PEP 563. ``py_compile``
-    cannot see that, and the toolchain still supports 3.8, so every module is
-    imported here rather than only the two the workflow used to name.
-    """
+    """递归导入构建模块，验证完整导入图而非仅检查语法。"""
     import importlib
     import pkgutil
 
@@ -60,67 +51,6 @@ def test_every_build_tool_module_imports():
     assert "builder.application_build" in names and "builder.pbs" in names
     for name in names:
         importlib.import_module(name)
-
-
-def _defers_annotations(tree) -> bool:
-    """检查模块是否启用延迟求值的类型注解。"""
-    return any(
-        isinstance(node, ast.ImportFrom)
-        and node.module == "__future__"
-        and any(alias.name == "annotations" for alias in node.names)
-        for node in tree.body
-    )
-
-
-def _runtime_annotations(tree, builtin_generics):
-    """收集会在运行时求值的注解，供最低 Python 版本检查。
-
-    Annotation nodes CPython evaluates while the module is being defined."""
-    found = []
-    for node in ast.walk(tree):
-        for field in ("annotation", "returns"):
-            value = getattr(node, field, None)
-            if value is None:
-                continue
-            for child in ast.walk(value):
-                if isinstance(child, ast.Subscript) and isinstance(child.value, ast.Name) and child.value.id in builtin_generics:
-                    found.append(child)
-                elif isinstance(child, ast.BinOp) and isinstance(child.op, ast.BitOr):
-                    found.append(child)
-    return found
-
-
-def test_every_source_module_defers_its_annotations():
-    """验证使用新版注解语法的模块都启用延迟求值。
-
-    The 3.8 leg must fail here, not only in the matrix.
-
-    A PEP 585 generic or a PEP 604 union in a signature is evaluated when the
-    module is defined, so ``list[str]`` / ``Path | None`` raise TypeError on 3.8
-    before a single test runs. ``py_compile`` cannot see that, which is how a
-    missing ``from __future__ import annotations`` in ``app/tests/conftest.py``
-    turned the 3.8 job red while 3.9 through 3.13 stayed green. The future
-    import defers evaluation, and every module the toolchain ships or runs has
-    to carry it.
-    """
-    builtin_generics = {"dict", "frozenset", "list", "set", "tuple", "type"}
-    root = Path(__file__).resolve().parents[2]
-    from builder.config import app_dir
-
-    offenders: list[str] = []
-    for package in (app_dir() / "src", root / "tests", Path(__file__).parent, root / "tools"):
-        for path in sorted(package.rglob("*.py")):
-            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-            if _defers_annotations(tree):
-                continue
-            lines = sorted({node.lineno for node in _runtime_annotations(tree, builtin_generics)})
-            if lines:
-                try:
-                    label = path.relative_to(root)
-                except ValueError:
-                    label = path
-                offenders.append(f"{label}: {lines}")
-    assert not offenders, f"these modules need 'from __future__ import annotations': {offenders}"
 
 
 def test_msvc_host_target_pairs_cover_every_combination():
@@ -213,7 +143,7 @@ def test_tracked_pyproject_template_is_complete():
     A fresh clone copies this file, so it must be buildable on its own."""
     import re
 
-    from builder.compat import tomllib
+    import tomllib
     from builder.config import app_template_path
 
     assert app_template_path().is_file()
@@ -230,55 +160,8 @@ def test_tracked_pyproject_template_is_complete():
     assert re.fullmatch(r"\d+\.\d+\.\d+", tool["runtime"]["python"])
 
 
-def test_template_drops_the_pyside_arm64_orphan():
-    """验证模板排除 Qt wheel 中不适合目标的孤立 VC 运行库。
-
-    The PySide2/PySide6 and shiboken2/shiboken6 wheels ship an ARM32
-    ``vccorlib140.dll``.
-
-    Windows on ARM cannot map an ARM32 image at all, and no image in the wheel
-    imports it (it is the C++/CX runtime, which Qt does not use), so the payload
-    arch guard rightly refuses to ship it. It goes through the documented
-    wheel-defect list rather than relaxing that guard: if either binding ever
-    starts importing the file, the closure fails loudly with it missing instead
-    of shipping a bundle that cannot load. Both bindings are listed because the
-    Python 3.8 compatibility job builds against PySide2.
-    """
-    from builder.compat import tomllib
-    from builder.config import app_template_path
-
-    data = tomllib.loads(app_template_path().read_text(encoding="utf-8"))
-    exclude = data["tool"]["builder"]["native"]["exclude"]
-    assert "PySide6/vccorlib140.dll" in exclude
-    assert "shiboken6/vccorlib140.dll" in exclude
-    assert "PySide2/vccorlib140.dll" in exclude
-    assert "shiboken2/vccorlib140.dll" in exclude
 
 
-def test_template_drops_the_32_bit_ucrt_orphan():
-    """验证模板排除 Qt wheel 附带的错误位数 UCRT。
-
-    The PySide2/PySide6 and shiboken2/shiboken6 win_amd64 wheels ship a
-    32-bit ``ucrtbase.dll``.
-
-    The UCRT ships with Windows and is on the closure's host-library list
-    (``native/deps.py``), so it is never resolved and copied and no bundled
-    image loads the wheel's copy; the payload arch guard rightly refuses to
-    ship it. Like the ARM32 ``vccorlib140.dll``, it goes through the documented
-    wheel-defect list instead of relaxing that guard: if a wheel ever starts
-    importing the file, the closure still fails loudly rather than shipping a
-    bundle that cannot load. Both bindings are listed because the Python 3.8
-    compatibility job builds against PySide2.
-    """
-    from builder.compat import tomllib
-    from builder.config import app_template_path
-
-    data = tomllib.loads(app_template_path().read_text(encoding="utf-8"))
-    exclude = data["tool"]["builder"]["native"]["exclude"]
-    assert "PySide6/ucrtbase.dll" in exclude
-    assert "shiboken6/ucrtbase.dll" in exclude
-    assert "PySide2/ucrtbase.dll" in exclude
-    assert "shiboken2/ucrtbase.dll" in exclude
 
 
 def test_local_configuration_is_git_ignored_but_the_template_is_not():
@@ -303,24 +186,6 @@ def test_ci_triggers_are_unfiltered():
 
 
 
-def test_ci_builds_the_oldest_supported_windows_runtime():
-    """验证 CI 保留历史 Windows 运行时的实际构建及稳定版默认目标。
-
-    Windows Python 3.8-3.12 embeddable runtimes ship ``_msi.pyd``.
-
-    That extension imports ``msi.dll`` and ``Cabinet.dll`` from System32, so
-    the native closure regression only appears on the older runtime line.
-    Keep one real Windows package build on Python 3.8.10; a 3.13-only matrix
-    cannot hide the same regression again.
-    """
-    text = VALIDATION_WORKFLOW.read_text(encoding="utf-8")
-    assert """          - os: windows-2025
-            target: windows-x86_64
-            runtime-python: '3.8.10'
-            run: true""" in text
-    assert "BUILDER_CI_RUNTIME_PYTHON: ${{ matrix.runtime-python || needs.scope.outputs.runtime }}" in text
-    assert "dependencies: '[\"PySide2\"]'" in text
-    assert "artifact: py38-compat-windows-x86_64" in text
 
 
 def test_vscode_never_watches_the_built_trees():
@@ -616,7 +481,7 @@ def test_cython_cache_is_keyed_by_development_python(monkeypatch, tmp_path):
     """验证 Cython 工具缓存按构建解释器版本隔离。"""
     from builder import application_build
 
-    monkeypatch.setattr(application_build, "build_dir", lambda: tmp_path / "build")
+    monkeypatch.setattr(application_build, "work_dir", lambda: tmp_path / "build")
     calls = []
 
     class Result:
@@ -666,7 +531,7 @@ def test_native_wheel_resolution_uses_the_target_interpreter(tmp_path, monkeypat
     assert tag_args == []
 
 
-def test_cross_target_resolution_keeps_the_host_interpreter(tmp_path, monkeypatch):
+def test_cross_target_resolution_requires_a_native_lock(tmp_path, monkeypatch):
     """验证交叉构建使用主机 pip 并显式传入目标标签。"""
     from builder import wheels
     from builder.config import TARGETS
@@ -676,9 +541,8 @@ def test_cross_target_resolution_keeps_the_host_interpreter(tmp_path, monkeypatc
     host_python.write_text("", encoding="utf-8")
     monkeypatch.setattr(wheels, "host_target", lambda: TARGETS["macos-arm64"])
     monkeypatch.setattr(wheels, "require_local_python", lambda: host_python)
-    python, tag_args = wheels.resolution_python(target)
-    assert python == host_python
-    assert "--platform" in tag_args and "win_amd64" in tag_args
+    with pytest.raises(RuntimeError, match="target-native input lock"):
+        wheels.resolution_python(target)
 
 
 def test_cython_supported_versions():
@@ -1011,7 +875,7 @@ def test_launcher_build_passes_the_configured_app_name(tmp_path, monkeypatch):
     from builder import package
     from builder.config import TARGETS, app_name
 
-    monkeypatch.setattr(package, "build_dir", lambda: tmp_path)
+    monkeypatch.setattr(package, "work_dir", lambda: tmp_path)
     monkeypatch.setattr(package, "resolve_target_python", lambda target: SimpleNamespace(include_dir=tmp_path / "include"))
     monkeypatch.setattr(package, "resolve_toolchain", lambda target: SimpleNamespace(env={}, deployment_target=None))
     calls = []
@@ -1057,7 +921,7 @@ def test_zig_launcher_configure_names_every_windows_architecture(tmp_path, monke
             assert CMAKE_WINDOWS_PROCESSOR[target.arch]
     assert CMAKE_WINDOWS_PROCESSOR["x86"] == "x86"
 
-    monkeypatch.setattr(package, "build_dir", lambda: tmp_path)
+    monkeypatch.setattr(package, "work_dir", lambda: tmp_path)
     monkeypatch.setattr(package, "resolve_target_python", lambda target: SimpleNamespace(include_dir=tmp_path / "include"))
     monkeypatch.setattr(package, "resolve_toolchain", lambda target: SimpleNamespace(
         env={}, deployment_target=None, compiler=str(tmp_path / "zig"),
@@ -1099,7 +963,7 @@ def test_launcher_configure_spells_every_path_for_cmake(tmp_path, monkeypatch):
     from builder import package
     from builder.config import TARGETS
 
-    monkeypatch.setattr(package, "build_dir", lambda: tmp_path)
+    monkeypatch.setattr(package, "work_dir", lambda: tmp_path)
     monkeypatch.setattr(package, "resolve_target_python", lambda target: SimpleNamespace(include_dir=tmp_path / "include"))
     monkeypatch.setattr(package, "resolve_toolchain", lambda target: SimpleNamespace(
         env={}, compiler=str(tmp_path / "zig"), compiler_args=("cc", "-target", "x86_64-windows-gnu"),
@@ -1242,7 +1106,7 @@ def test_macos_ad_hoc_signing_seals_the_bundle_last(tmp_path, monkeypatch):
 
     macho = lambda path: BinaryInfo(path, "Mach-O", "arm64")
     signed: list[Path] = []
-    monkeypatch.setattr(bundle, "build_dir", lambda: tmp_path / "build")
+    monkeypatch.setattr(bundle, "work_dir", lambda: tmp_path / "build")
     monkeypatch.setattr(bundle, "app_name", lambda: "MyApp")
     monkeypatch.setattr(bundle, "_native_files", lambda path, value: [library])
     monkeypatch.setattr(bundle, "dependency_names", lambda path, env: [])
@@ -1359,7 +1223,7 @@ def test_macos_bundle_thins_universal_images_before_rewriting_install_names(tmp_
 
     arches = {library.resolve(): "universal", dependency.resolve(): "arm64"}
     monkeypatch.setattr(bundle, "inspect", lambda path: BinaryInfo(path, "Mach-O", arches[Path(path).resolve()]))
-    monkeypatch.setattr(bundle, "build_dir", lambda: tmp_path / "build")
+    monkeypatch.setattr(bundle, "work_dir", lambda: tmp_path / "build")
     monkeypatch.setattr(bundle, "app_name", lambda: "MyApp")
     monkeypatch.setattr(bundle, "_native_files", lambda path, value: [library, dependency])
     monkeypatch.setattr(bundle, "_mac_aliases", lambda roots: {})
@@ -1720,7 +1584,7 @@ def test_target_python_smoke_does_not_write_bytecode_into_staging(tmp_path, monk
 
     target = TARGETS["macos-arm64"]
     captured: dict[str, str] = {}
-    monkeypatch.setattr(smoke, "build_dir", lambda: tmp_path / "build")
+    monkeypatch.setattr(smoke, "work_dir", lambda: tmp_path / "build")
     monkeypatch.setattr(smoke, "host_target", lambda: target)
     monkeypatch.setattr(smoke, "runtime_python", lambda value: tmp_path / "python3.10")
     monkeypatch.setattr(smoke, "target_runtime_dir", lambda value: tmp_path / "runtime")
@@ -1852,7 +1716,7 @@ def test_zig_compiled_windows_extensions_name_the_64_bit_abi(tmp_path, monkeypat
         artifact.write_bytes(b"")
 
     monkeypatch.setattr(application_build, "app_dir", lambda: app_root)
-    monkeypatch.setattr(application_build, "build_dir", lambda: tmp_path / "build")
+    monkeypatch.setattr(application_build, "work_dir", lambda: tmp_path / "build")
     monkeypatch.setattr(application_build, "require_local_python", lambda: Path("/fake/python3"))
     monkeypatch.setattr(application_build, "cython_merge_mode", lambda: "none")
     monkeypatch.setattr(application_build, "cythonize_to_c", lambda sources, host: {source: generated})
@@ -2089,7 +1953,7 @@ def test_macos_extensions_link_as_bundles_with_deferred_symbols(tmp_path, monkey
 
     commands: list[list[str]] = []
     monkeypatch.setattr(application_build, "app_dir", lambda: app_root)
-    monkeypatch.setattr(application_build, "build_dir", lambda: tmp_path / "build")
+    monkeypatch.setattr(application_build, "work_dir", lambda: tmp_path / "build")
     monkeypatch.setattr(application_build, "resolve_target_python", lambda value: target_python)
     monkeypatch.setattr(application_build, "resolve_toolchain", lambda value: toolchain)
     monkeypatch.setattr(application_build.subprocess, "run", lambda cmd, **kwargs: commands.append(cmd))
@@ -2448,7 +2312,7 @@ def test_package_assembles_outside_the_published_path(tmp_path, monkeypatch):
     assembly = root / "build" / "publish" / f"macos-arm64.{os.getpid()}"
     target = TARGETS["macos-arm64"]
 
-    monkeypatch.setattr(pkg, "build_dir", lambda: root / "build")
+    monkeypatch.setattr(pkg, "work_dir", lambda: root / "build")
     monkeypatch.setattr(pkg, "DIST", root / "dist")
     monkeypatch.setattr(pkg, "app_dir", lambda: tmp_path / "app")
     monkeypatch.setattr(pkg, "staging_dir", lambda _: stage)
@@ -2551,7 +2415,7 @@ def test_zig_cross_compiles_windows_x86_from_a_verified_toolchain(tmp_path, monk
     from builder import toolchain
     from builder.config import TARGETS
 
-    monkeypatch.setattr(toolchain, "build_dir", lambda: tmp_path)
+    monkeypatch.setattr(toolchain, "work_dir", lambda: tmp_path)
     host_key = toolchain._zig_host_key(platform_module.system(), toolchain._host_arch())
     root = tmp_path / "host-tools" / "zig" / f"{toolchain.ZIG_VERSION}-{host_key}"
     zig = root / "archive" / f"zig-{host_key}" / toolchain._zig_exe_name()
@@ -2590,7 +2454,7 @@ def test_zig_windows_frontend_carries_the_cpython_header_corrections(tmp_path, m
     from builder import toolchain
     from builder.config import TARGETS
 
-    monkeypatch.setattr(toolchain, "build_dir", lambda: tmp_path)
+    monkeypatch.setattr(toolchain, "work_dir", lambda: tmp_path)
     host_key = toolchain._zig_host_key(platform_module.system(), toolchain._host_arch())
     root = tmp_path / "host-tools" / "zig" / f"{toolchain.ZIG_VERSION}-{host_key}"
     zig = root / "archive" / f"zig-{host_key}" / toolchain._zig_exe_name()

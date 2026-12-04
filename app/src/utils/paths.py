@@ -94,7 +94,7 @@ def app_name() -> str:
 
 
 def _declared_app_name() -> str | None:
-    """用标准 TOML 解析应用名称；源码运行的旧 Python 需要 tomli。"""
+    """用标准 TOML 解析应用名称；源码与打包入口均要求 Python 3.11+。"""
     root = _project_root()
     if root is None:
         return None
@@ -103,10 +103,7 @@ def _declared_app_name() -> str | None:
         project = root / "pyproject.toml.example"
     if not project.is_file():
         return None
-    if sys.version_info >= (3, 11):
-        import tomllib
-    else:
-        import tomli as tomllib
+    import tomllib
     with project.open("rb") as stream:
         data = tomllib.load(stream)
     for key in ("tool", "builder", "app"):

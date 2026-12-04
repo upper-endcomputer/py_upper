@@ -142,28 +142,6 @@ class FakeApplication(FakeApplicationSurface):
         return self._enter_loop()
 
 
-class FakeQt5Application(FakeApplicationSurface):
-    """PySide2/PyQt5 shape: the loop entry is ``exec_``, and ``exec`` does not exist.
-
-    This is the shape a packaged application met on Windows: ``AttributeError:
-    'PySide2.QtWidgets.QApplication' object has no attribute 'exec'``. Qt5
-    bindings were generated while ``exec`` was still a statement, so they only
-    publish the trailing-underscore name.
-
-    The constructor also carries Qt5's high-DPI rule: Qt reads those attributes
-    while the application is built, so the fake refuses to be constructed before
-    one was set, exactly as Qt5 logs a warning and ignores the attribute when it
-    is set too late.
-    """
-
-    def __init__(self, argv=None) -> None:
-        """断言高 DPI 属性已在 Qt5 应用创建前设置。"""
-        assert CREATED["qt_attributes"], "Qt5 attributes must be set before the application exists"
-        super().__init__(argv)
-
-    def exec_(self) -> int:  # noqa: N802 - Qt spelling
-        """模拟 Qt5 的阻塞循环入口。"""
-        return self._enter_loop()
 
 
 def _qt_widgets(application) -> dict[str, object]:
@@ -190,18 +168,6 @@ def fake_qt(monkeypatch):
     return CREATED
 
 
-@pytest.fixture
-def fake_qt5(monkeypatch):
-    """隔离实例记录并安装具有 Qt5 接口的 binding 桩。
-
-    The Qt5 shape: PySide2, whose application only spells the loop entry ``exec_``."""
-    for entries in CREATED.values():
-        entries.clear()
-    install_fake_binding(
-        monkeypatch,
-        {"PySide2": {"QtCore": {"Qt": FakeQtFlags}, "QtWidgets": _qt_widgets(FakeQt5Application)}},
-    )
-    return CREATED
 
 
 def test_the_composition_root_registers_every_layer(fake_qt):
@@ -266,42 +232,16 @@ finally:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-def test_run_gui_enters_the_loop_the_binding_ships(fake_qt5, monkeypatch):
-    """验证 GUI 使用当前 Qt binding 提供的循环入口。
-
-    The interactive path, on the binding the packaged Windows application used.
-
-    Every other test here and the build smoke step take the headless branch,
-    which calls ``processEvents()`` and never opens a loop, and every real-Qt leg
-    had PySide6 installed. So the one call that starts the event loop was never
-    spelled on Qt5: the window was built and the process died with
-    ``AttributeError: 'PySide2.QtWidgets.QApplication' object has no attribute
-    'exec'`` before anything was shown.
-    """
+def test_run_gui_enters_the_loop_the_binding_ships(fake_qt, monkeypatch):
+    """验证交互模式进入 PySide6 事件循环，补足 headless 分支之外的装配检查。"""
     from application import run_gui
 
     monkeypatch.delenv("BUILDER_HEADLESS", raising=False)
 
     assert run_gui() == 0
-    assert fake_qt5["applications"][-1].loops == 1
+    assert fake_qt["applications"][-1].loops == 1
 
 
-def test_the_qt5_high_dpi_attribute_is_set_before_the_window(fake_qt5):
-    """验证 Qt5 高 DPI 属性只设置一次且早于窗口创建。
-
-    Qt5 only reads the high-DPI attributes while the QApplication is built.
-
-    The old call sat on the instance, after construction, so Qt logged
-    ``Attribute Qt::AA_EnableHighDpiScaling must be set before QCoreApplication is
-    created`` and the scaling never applied. `FakeQt5Application.__init__` refuses
-    to be built before the attribute is recorded, so the order is part of the
-    test rather than a comment.
-    """
-    from application import PyUpperApplication
-
-    PyUpperApplication()
-
-    assert fake_qt5["qt_attributes"] == [FakeQtFlags.AA_EnableHighDpiScaling]
 
 
 def test_prepare_reuses_the_running_object_graph(fake_qt):

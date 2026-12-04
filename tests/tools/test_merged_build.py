@@ -92,7 +92,7 @@ def test_registration_table_names_every_module(tmp_path, monkeypatch):
     """验证每个合并模块有唯一初始化符号并登记到内建模块表。"""
     app_root = tmp_path / "app"
     monkeypatch.setattr(application_build, "app_dir", lambda: app_root)
-    monkeypatch.setattr(application_build, "build_dir", lambda: tmp_path / "build")
+    monkeypatch.setattr(application_build, "work_dir", lambda: tmp_path / "build")
     first = _source(app_root, "pkg/shared.py")
     second = _source(app_root, "utils/shared.py")
     generated = {
@@ -157,7 +157,7 @@ def test_merged_compile_links_every_translation_unit_once(tmp_path, monkeypatch)
         Path(cmd[cmd.index("-o") + 1]).write_bytes(b"")
 
     monkeypatch.setattr(application_build, "app_dir", lambda: app_root)
-    monkeypatch.setattr(application_build, "build_dir", lambda: tmp_path / "build")
+    monkeypatch.setattr(application_build, "work_dir", lambda: tmp_path / "build")
     monkeypatch.setattr(application_build, "resolve_target_python", lambda value: target_python)
     monkeypatch.setattr(application_build, "resolve_toolchain", lambda value: toolchain)
     monkeypatch.setattr(application_build.subprocess, "run", fake_run)
