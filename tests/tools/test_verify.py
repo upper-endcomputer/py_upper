@@ -187,3 +187,20 @@ def test_egg_windows_runtime_dependency_must_be_bundled(tmp_path, monkeypatch):
         assert not all(ok for ok, _ in verify._verify_egg_native_dependencies(archive, target, runtime))
         _pe(runtime / "python313.dll", ["vcruntime140.dll"])
         assert all(ok for ok, _ in verify._verify_egg_native_dependencies(archive, target, runtime))
+
+
+@pytest.mark.parametrize('imports, valid', [([], True), (['PySide6'], True), (None, False), ('PySide6', False), ([None], False)])
+def test_stage_accepts_metadata_only_dependencies(tmp_path, monkeypatch, imports, valid):
+    """元包可以没有可导入模块，但清单必须保留有效的导入列表。"""
+    from builder import verify
+    from builder.config import TARGETS
+    from builder.egg import EggConfig
+
+    monkeypatch.setattr(verify, 'staging_dir', lambda target: tmp_path)
+    monkeypatch.setattr(verify, 'wheel_dir', lambda target: tmp_path)
+    monkeypatch.setattr(verify, 'selected_sources', lambda: [])
+    monkeypatch.setattr(verify, '_stage_egg_config', lambda stage: EggConfig(enabled=False))
+    monkeypatch.setattr(verify, 'dependency_specs', lambda: ['meta-package'])
+    (tmp_path / 'manifest.json').write_text(json.dumps({'requirements': ['meta-package'], 'imports': imports}))
+    checks = {label: ok for ok, label in verify._checks_for_stage(TARGETS['linux-arm64'])}
+    assert checks['third-party direct imports recorded'] is valid

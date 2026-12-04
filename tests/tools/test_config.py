@@ -130,3 +130,29 @@ def test_builder_table_is_independent_of_other_tools(tmp_path, monkeypatch):
     )
     with config.use_context(config.BuildContext(tmp_path, tmp_path / "build")):
         assert config.builder_config()["runtime"]["python"] == "3.13.5"
+
+
+@pytest.mark.parametrize('selection', ['explicit', 'app', 'current', 'path'])
+def test_development_python_preserves_virtual_environment(tmp_path, monkeypatch, selection):
+    """开发解释器必须保留虚拟环境入口，子进程才能找到该环境安装的依赖。"""
+    import os
+    import subprocess
+    import venv
+    from builder import config
+
+    app = tmp_path / 'app'
+    environment = app / '.venv'
+    venv.EnvBuilder(with_pip=False, symlinks=os.name != "nt").create(environment)
+    executable = environment / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+    monkeypatch.delenv('BUILDER_PYTHON', raising=False)
+    monkeypatch.setattr(config, 'app_dir', lambda: app if selection == 'app' else tmp_path / 'other')
+    if selection == 'explicit':
+        monkeypatch.setenv('BUILDER_PYTHON', str(executable))
+    elif selection == 'current':
+        monkeypatch.setattr(sys, 'executable', str(executable))
+    elif selection == 'path':
+        monkeypatch.setattr(sys, 'executable', str(tmp_path / 'missing'))
+        monkeypatch.setattr(config.shutil, 'which', lambda name: str(executable))
+    selected = config.require_local_python()
+    prefix = subprocess.check_output([str(selected), '-c', 'import sys; print(sys.prefix)'], text=True).strip()
+    assert Path(prefix) == environment
