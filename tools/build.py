@@ -28,7 +28,7 @@ from builder.config import (
     trim_policy, validate_build_python_version, validate_target, require_local_python,
 )
 from builder.egg import COMPRESSIONS, egg_config
-from builder.input_lock import verify_lock, write_lock
+from builder.input_lock import verify_locked_runtime, write_lock
 from builder.package import _publish, build_launcher, package, write_release_manifest
 from builder.application_build import build_python_package
 from builder.runtime import ensure_runtime, ensure_sdk
@@ -240,11 +240,11 @@ def _main(args) -> int | Path:
         ensure_sdk(target)
         ensure_runtime(target)
         if args.locked:
-            from builder.wheels import acquire_locked_wheels
-            acquire_locked_wheels(target)
-            records = verify_lock(target)
+            verify_locked_runtime(target)
         phase("runtime-sdk")
         print("[2/6] Third-party dependencies")
+        if args.locked:
+            records = resolve_wheel_records(target)
         signing_identity = None
         if action == "release" and target.os == "macos":
             signing_identity = args.identity or os.environ.get("BUILDER_CODESIGN_IDENTITY")

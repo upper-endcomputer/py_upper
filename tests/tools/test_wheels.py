@@ -519,9 +519,7 @@ def test_locked_install_reuses_verified_hash_for_cache_and_manifest(tmp_path, mo
     target = host_target()
     wheel = make_wheel(tmp_path / "wheels")
     expected = _records(wheel)
-    monkeypatch.setattr(input_lock, "_locked_target", lambda _: {"wheels": expected})
-    for module in (wheels, input_lock):
-        monkeypatch.setattr(module, "wheel_dir", lambda _: wheel.parent)
+    monkeypatch.setattr(wheels, "wheel_dir", lambda _: wheel.parent)
     monkeypatch.setattr(wheels, "work_dir", lambda: tmp_path)
     calls = []
 
@@ -530,7 +528,7 @@ def test_locked_install_reuses_verified_hash_for_cache_and_manifest(tmp_path, mo
         return sha256(path)
 
     monkeypatch.setattr(input_lock, "sha256", count_hash)
-    records = input_lock.verify_locked_wheels(target)
+    records = input_lock.verify_locked_wheels(wheel.parent, expected)
     wheels.install_wheels(target, tmp_path / "staging", records=records)
     manifest = json.loads((wheel.parent / "manifest.json").read_text())
     assert manifest["wheels"] == expected
