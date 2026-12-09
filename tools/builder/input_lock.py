@@ -25,11 +25,11 @@ FORMAT = 5
 
 
 
-def wheel_records(target: Target) -> list[dict]:
+def wheel_records(directory: Path) -> list[dict]:
     """按文件名稳定排序记录 wheel 的名称、内容摘要和大小。"""
     return [
         {"file": path.name, "sha256": sha256(path), "size": path.stat().st_size}
-        for path in sorted(wheel_dir(target).glob("*.whl"))
+        for path in sorted(directory.glob("*.whl"))
     ]
 
 
@@ -91,7 +91,7 @@ def write_lock(target: Target, records=None) -> Path:
     target_data: dict = {
         "runtime_manifest_sha256": manifest_hash(manifest),
         "requirements": dependency_specs(),
-        "wheels": wheel_records(target) if records is None else records,
+        "wheels": wheel_records(wheel_dir(target)) if records is None else records,
     }
     if runtime_provider() == "pbs":
         for label, root in (("runtime", spec.root), ("sdk", spec.sdk_root)):
@@ -126,7 +126,7 @@ def _locked_target(target: Target) -> dict:
             f"Lock dependency requirements do not match {app_config_label()}"
         )
 
-    locked_wheel_records(target_data)
+    _validate_locked_wheels(target_data.get("wheels"))
     if runtime_provider() == "pbs":
         for label in ("sdk", "runtime"):
             record = _pbs_record(target, label, target_data.get(label))
@@ -142,8 +142,8 @@ def locked_input(target: Target, label: str) -> dict | None:
     return _pbs_record(target, label, _locked_target(target).get(label))
 
 
-def verify_lock(target: Target) -> list[dict]:
-    """在构建前核验 runtime、SDK 和唯一锁记录中的 wheels。"""
+def verify_locked_runtime(target: Target) -> None:
+    """在构建前核验 runtime 清单和 runtime/SDK 归档记录。"""
     target_data = _locked_target(target)
     spec = runtime_spec(target)
     manifest = read_manifest(spec.root)
@@ -163,36 +163,32 @@ def verify_lock(target: Target) -> list[dict]:
             if any(current.get(key) != value for key, value in expected.items()):
                 raise RuntimeError(f"Locked PBS {label} mismatch for {target.key}")
 
-    return _verify_wheels(target, target_data)
+
+def locked_wheel_records(target: Target) -> list[dict]:
+    """从应用输入锁读取目标 wheel 记录，供下载和文件校验共用。"""
+    return _locked_target(target)["wheels"]
 
 
-def verify_locked_wheels(target: Target) -> list[dict]:
-    """独立依赖解析也使用应用输入锁，绝不将 manifest 当作备用锁。"""
-    return _verify_wheels(target, _locked_target(target))
-
-
-def locked_wheel_records(target_data: dict) -> list[dict]:
-    """下载和验锁共用唯一 wheel 记录校验边界。"""
-    records = target_data.get("wheels")
+def _validate_locked_wheels(records: object) -> None:
+    """拒绝不含唯一文件名和完整 SHA256 的 wheel 记录。"""
     if not isinstance(records, list):
         raise RuntimeError("Locked wheels must be an array")
-    expected = {}
+    names = set()
     for record in records:
         if not isinstance(record, dict):
             raise RuntimeError("Invalid locked wheel record")
         name, digest = record.get("file"), record.get("sha256")
         if (not isinstance(name, str) or not name.endswith(".whl")
-                or "/" in name or "\\" in name or name in expected
+                or "/" in name or "\\" in name or name in names
                 or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", digest)):
             raise RuntimeError("Invalid locked wheel filename or checksum")
-        expected[name] = digest.lower()
-    return records
+        names.add(name)
 
 
-def _verify_wheels(target: Target, target_data: dict) -> list[dict]:
-    """锁记录必须含唯一文件名和完整 SHA256；集合及内容均须一致。"""
-    expected = {record["file"]: record["sha256"].lower() for record in locked_wheel_records(target_data)}
-    verified = wheel_records(target)
+def verify_locked_wheels(directory: Path, locked_records: list[dict]) -> list[dict]:
+    """用已读取的锁记录校验缓存或下载候选，返回实际文件摘要。"""
+    expected = {record["file"]: record["sha256"].lower() for record in locked_records}
+    verified = wheel_records(directory)
     actual = {record["file"] for record in verified}
     if actual != expected.keys():
         raise RuntimeError(f"Locked wheel set mismatch: expected {sorted(expected)}, found {sorted(actual)}")

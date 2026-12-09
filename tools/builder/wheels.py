@@ -24,8 +24,8 @@ import tempfile
 import zipfile
 from pathlib import Path, PureWindowsPath
 
-from .fs import sha256, EXECUTE_BITS, copy_tree_contents, make_executable
-from .input_lock import wheel_records, verify_locked_wheels, _locked_target, locked_wheel_records
+from .fs import EXECUTE_BITS, copy_tree_contents, make_executable
+from .input_lock import wheel_records, verify_locked_wheels, locked_wheel_records
 
 from .config import app_dir, wheel_platforms, work_dir, current_context, ROOT, Target, dependency_config, host_target, dependency_specs, optimize_config, pip_cache_dir, pip_transfer_args, python_version, require_local_python, runtime_executable, wheel_dir
 
@@ -336,9 +336,9 @@ def _write_manifest(
     return path
 
 
-def acquire_locked_wheels(target: Target) -> list[dict]:
+def _acquire_locked_wheels(target: Target) -> list[dict]:
     """按锁中的精确版本和哈希恢复 wheel，不解析传递依赖或宿主 marker。"""
-    records = locked_wheel_records(_locked_target(target))
+    records = locked_wheel_records(target)
     requirements = []
     names = set()
     for record in records:
@@ -350,7 +350,7 @@ def acquire_locked_wheels(target: Target) -> list[dict]:
         requirements.append(f"{parts[0]}=={parts[1]} --hash=sha256:{digest}")
     out = wheel_dir(target)
     if out.is_dir() and names == {p.name for p in out.glob("*.whl")}:
-        return verify_locked_wheels(target)
+        return verify_locked_wheels(out, records)
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out.parent, prefix="locked-") as temporary:
         candidate = Path(temporary) / "wheels"
@@ -361,15 +361,11 @@ def acquire_locked_wheels(target: Target) -> list[dict]:
             _run([str(require_local_python()), "-m", "pip", "download", "--no-deps", "--require-hashes",
                   "--only-binary=:all:", "--dest", str(candidate), "-r", str(requirements_path)]
                  + pip_transfer_args() + _pip_args(target), cwd=app_dir())
-        if {p.name for p in candidate.glob("*.whl")} != names:
-            raise RuntimeError("Downloaded wheel set differs from input lock")
-        for record in records:
-            if sha256(candidate / record["file"]) != record["sha256"].lower():
-                raise RuntimeError("Downloaded wheel checksum differs from input lock")
+        verified = verify_locked_wheels(candidate, records)
         if out.exists():
             shutil.rmtree(out)
         candidate.rename(out)
-    return verify_locked_wheels(target)
+    return verified
 
 
 def resolve_wheels(target: Target) -> Path:
@@ -382,7 +378,7 @@ def resolve_wheel_records(target: Target) -> list[dict]:
     """返回本次解析或验锁得到的 wheel 摘要，供安装和清单共用。"""
     out = wheel_dir(target)
     if current_context().locked:
-        return acquire_locked_wheels(target)
+        return _acquire_locked_wheels(target)
 
     if out.exists():
         shutil.rmtree(out)
@@ -408,7 +404,7 @@ def resolve_wheel_records(target: Target) -> list[dict]:
     for wheel in wheels:
         _wheel_records(wheel)
     stage_site = work_dir() / "staging" / target.key / "site-packages"
-    records = wheel_records(target)
+    records = wheel_records(out)
     _write_manifest(target, records, stage_site)
     return records
 
