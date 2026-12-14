@@ -71,7 +71,7 @@
 | [tests/tools/test_trim.py](../tests/tools/test_trim.py) | 验证删除规则、keep 优先级及裁剪预设；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [tests/tools/test_verify.py](../tests/tools/test_verify.py) | 验证静态检查及目标运行时 smoke；失败时先检查 fixture 与平台前提，不能通过删除断言掩盖回归。 | 文件内中文说明 |
 | [tools/__init__.py](../tools/__init__.py) | 定义 tools 包的导出边界；保留导出对象身份，避免在包初始化时引入额外运行副作用。 | 文件内中文说明 |
-| [tools/build.py](../tools/build.py) | 解析构建命令并协调候选包验证、签名与发布；构建写入使用工作区互斥。 | 文件内中文说明 |
+| [tools/build.py](../tools/build.py) | 解析构建命令，建立应用上下文并控制工作区互斥与交互启动。 | 文件内中文说明 |
 | [tools/desktop_probe.py](../tools/desktop_probe.py) | 在指定真实 Qt 平台测量窗口 exposed 并保存截图；不得把 offscreen 当成物理显示延迟。 | 文件内中文说明 |
 | [tools/builder/__init__.py](../tools/builder/__init__.py) | 定义 tools/builder 包的导出边界；保留导出对象身份，避免在包初始化时引入额外运行副作用。 | 文件内中文说明 |
 | [tools/builder/appdir.py](../tools/builder/appdir.py) | 在创建构建上下文时确定应用根目录；支持命令行、环境变量和默认模板路径。 | 文件内中文说明 |
@@ -87,6 +87,7 @@
 | [tools/builder/native/deps.py](../tools/builder/native/deps.py) | 解析 PE、ELF、Mach-O 依赖并解析加载路径；缺失非系统库时必须给出可定位错误。 | 文件内中文说明 |
 | [tools/builder/native/inspect.py](../tools/builder/native/inspect.py) | 按文件头识别原生格式与架构；不能只凭扩展名判断动态库。 | 文件内中文说明 |
 | [tools/builder/net.py](../tools/builder/net.py) | 下载公开构建输入并处理可重试错误；日志与公开请求不应携带账户凭据。 | 文件内中文说明 |
+| [tools/builder/pipeline.py](../tools/builder/pipeline.py) | 编排构建和输入锁，协调候选验证、签名与成组发布。 | 文件内中文说明 |
 | [tools/builder/package.py](../tools/builder/package.py) | 构建 launcher、组装候选包并生成发布清单；验证与发布替换由上层顺序协调。 | 文件内中文说明 |
 | [tools/builder/pbs.py](../tools/builder/pbs.py) | 解析 PBS 运行时和 SDK 资产并验证解包布局；宿主工具与目标产物不可混用。 | 文件内中文说明 |
 | [tools/builder/application_build.py](../tools/builder/application_build.py) | 执行 Cython 转换、原生编译和应用暂存；缓存键覆盖内容输入，依赖文件用于跟踪外部声明。 | 文件内中文说明 |

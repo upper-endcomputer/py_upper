@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
 import traceback
 
@@ -35,3 +36,12 @@ def report_exception(context, error):
     print(redact(f'{context}: {type(error).__name__}: {error}'))
     for frame in traceback.extract_tb(error.__traceback__):
         print(redact(f'  File "{frame.filename}", line {frame.lineno}, in {frame.name}'))
+
+
+def raise_cleanup_errors(message: str, errors: list[BaseException]) -> None:
+    """只在清理失败时加载异常组。普通异常自动组成 ExceptionGroup，取消信号保留原类型。"""
+    if sys.version_info < (3, 11):
+        from exceptiongroup import BaseExceptionGroup
+    else:
+        from builtins import BaseExceptionGroup
+    raise BaseExceptionGroup(message, errors)

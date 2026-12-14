@@ -160,6 +160,7 @@ def test_locked_resolution_ignores_conflicting_manifest(locked_inputs, monkeypat
 def test_locked_build_hashes_each_wheel_once(locked_inputs, tmp_path, monkeypatch, wheel_state):
     """锁定入口复用摘要，下载校验失败时保留原 wheel 目录。"""
     import build
+    from builder import pipeline
     from builder import wheels
     from builder.config import BuildContext, app_dir, use_context
 
@@ -199,9 +200,9 @@ def test_locked_build_hashes_each_wheel_once(locked_inputs, tmp_path, monkeypatc
     monkeypatch.setattr(wheels, "wheel_dir", lambda _: wheelhouse)
     monkeypatch.setattr(wheels, "_run", download)
     monkeypatch.setattr(build, "validate_target", lambda _: target)
-    monkeypatch.setattr(build, "ensure_sdk", lambda _: sdk)
-    monkeypatch.setattr(build, "ensure_runtime", lambda _: runtime)
-    monkeypatch.setattr(build, "build_python_package", start_package)
+    monkeypatch.setattr(pipeline, "ensure_sdk", lambda _: sdk)
+    monkeypatch.setattr(pipeline, "ensure_runtime", lambda _: runtime)
+    monkeypatch.setattr(pipeline, "build_python_package", start_package)
     monkeypatch.setenv("BUILDER_TRACEBACK", "1")
     context = BuildContext(app_dir(), tmp_path / "build", locked=True)
     with use_context(context):

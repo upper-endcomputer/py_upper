@@ -65,24 +65,26 @@ def test_workspace_lock_rejects_second_writer(tmp_path):
 def test_failed_candidate_never_publishes(tmp_path, monkeypatch, failure):
     """验证候选发布检查失败时不会调用正式产物发布。"""
     import build
+    from builder import pipeline
     target = TARGETS['macos-arm64']
     candidate = tmp_path / 'candidate/Upper.app'
     candidate.mkdir(parents=True)
     published = []
+    monkeypatch.setenv('BUILDER_BUILD_ROOT', str(tmp_path / 'build'))
     monkeypatch.setattr(build, 'validate_target', lambda _: target)
     for name in ('ensure_sdk', 'ensure_runtime', 'build_python_package'):
-        monkeypatch.setattr(build, name, lambda *a, **k: None)
-    monkeypatch.setattr(build, 'build_launcher', lambda *a: tmp_path / 'launcher')
-    monkeypatch.setattr(build, 'package', lambda *a, **k: candidate)
-    monkeypatch.setattr(build, '_publish', lambda *a: published.append(a))
+        monkeypatch.setattr(pipeline, name, lambda *a, **k: None)
+    monkeypatch.setattr(pipeline, 'build_launcher', lambda *a: tmp_path / 'launcher')
+    monkeypatch.setattr(pipeline, 'package', lambda *a, **k: candidate)
+    monkeypatch.setattr(pipeline, '_publish', lambda *a: published.append(a))
     def fail(*a, **k):
         """模拟候选产物检查失败。"""
         raise RuntimeError('injected failure')
-    monkeypatch.setattr(build, 'verify', lambda *a: int(failure == 'verify'))
-    monkeypatch.setattr(build, 'run_target_python_smoke', fail if failure == 'runtime' else lambda *a: None)
-    monkeypatch.setattr(build, 'run_launcher_smoke', fail if failure == 'launcher' else lambda *a: None)
-    monkeypatch.setattr(build, 'sign_release', fail if failure == 'sign' else lambda *a, **k: None)
-    assert build._main(build._parse_args(['--release', '--identity', 'Test'])) == 1
+    monkeypatch.setattr(pipeline, 'verify', lambda *a: int(failure == 'verify'))
+    monkeypatch.setattr(pipeline, 'run_target_python_smoke', fail if failure == 'runtime' else lambda *a: None)
+    monkeypatch.setattr(pipeline, 'run_launcher_smoke', fail if failure == 'launcher' else lambda *a: None)
+    monkeypatch.setattr(pipeline.release, 'sign_release', fail if failure == 'sign' else lambda *a, **k: None)
+    assert build.main(['--release', '--identity', 'Test']) == 1
     assert published == []
 
 
