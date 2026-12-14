@@ -11,7 +11,6 @@
 
 from __future__ import annotations
 
-import sys
 from typing import Dict, Optional
 
 from mvvm.core import BaseViewModel
@@ -75,11 +74,8 @@ class MVVMApplication:
             except Exception as exc:
                 errors.append(exc)
         if errors:
-            if sys.version_info < (3, 11):
-                from exceptiongroup import ExceptionGroup
-            else:
-                from builtins import ExceptionGroup
-            raise ExceptionGroup("Application cleanup failed", errors)
+            from utils.diagnostics import raise_cleanup_errors
+            raise_cleanup_errors("Application cleanup failed", errors)
 
     @property
     def is_running(self) -> bool:

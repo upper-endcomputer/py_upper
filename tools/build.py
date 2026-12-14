@@ -6,48 +6,35 @@
 @作者    :FCC
 @版本    :1.0
 @邮箱    :fanchcho@gmail.com
-@说明    :解析构建命令并协调候选包验证、签名与发布。构建写入使用工作区互斥。
+@说明    :解析构建命令，建立应用上下文并控制工作区互斥与交互启动。
 '''
 
 from __future__ import annotations
 
-from builder.diagnostics import redact
-
 import argparse
-import json
-import time
-import tempfile
 import os
 import shutil
 import subprocess
 from pathlib import Path
 
 from builder.config import (
-    app_dir, ROOT, build_dir, work_dir, DIST, TARGETS, app_name, host_description, host_target, pbs_release,
-    pbs_sdk_dir, python_version, runtime_provider, target_runtime_dir,
-    trim_policy, validate_build_python_version, validate_target, require_local_python,
+    ROOT, TARGETS, BuildContext, app_dir, build_dir, host_description, host_target,
+    pbs_release, pbs_sdk_dir, python_version, require_local_python, runtime_provider,
+    target_runtime_dir, use_context, validate_build_python_version, validate_build_root, validate_target,
 )
-from builder.egg import COMPRESSIONS, egg_config
-from builder.input_lock import verify_locked_runtime, write_lock
-from builder.package import _publish, build_launcher, package, write_release_manifest
-from builder.application_build import build_python_package
-from builder.runtime import ensure_runtime, ensure_sdk
-from builder.release import sign_release
-from builder.config import validate_build_root, BuildContext, use_context
-from builder.verify import run_launcher_smoke, run_packaged_launcher, run_target_python_smoke
-from builder.toolchain import describe_toolchain
-from builder.wheels import resolve_wheel_records
-from builder.trim import PRESETS
+from builder.diagnostics import redact
+from builder.egg import COMPRESSIONS
 from builder.egg_loader import BACKENDS
-from builder.verify import verify
+from builder.fs import workspace_lock
+from builder.pipeline import build_and_publish, lock_inputs
+from builder.toolchain import describe_toolchain
+from builder.trim import PRESETS
+from builder.verify import launcher_path, run_packaged_launcher, verify
 
 
 def _run_app(out: Path, target) -> int:
     """启动已打包目标应用并返回退出码；缺少可执行文件时报错。"""
-    name = app_name()
-    executable = out / (f"{name}.exe" if target.os == "windows" else name)
-    if target.os == "macos":
-        executable = out / "Contents" / "MacOS" / name
+    executable = launcher_path(target, out)
     if not executable.exists():
         raise RuntimeError(f"Packaged executable missing: {executable}")
     result = run_packaged_launcher(executable, cwd=out)
@@ -120,7 +107,6 @@ def main(argv=None) -> int:
 
 def _execute(context, args):
     """在明确的上下文和互斥范围内执行构建阶段。"""
-    from builder.fs import workspace_lock
     try:
         with use_context(context):
             validate_build_root(build_dir())
@@ -129,10 +115,16 @@ def _execute(context, args):
             if isinstance(result, Path):
                 return _run_app(result, host_target())
             return result
-    except (RuntimeError, OSError) as exc:
+    except subprocess.CalledProcessError as exc:
         if os.environ.get("BUILDER_TRACEBACK") == "1":
             raise
-        print("ERROR:", redact(exc))
+        command = " ".join(map(str, exc.cmd)) if isinstance(exc.cmd, (list, tuple)) else exc.cmd
+        print(redact(f"ERROR: command failed with exit code {exc.returncode}: {command}"))
+        return exc.returncode or 1
+    except Exception as exc:
+        print(redact(f"ERROR: {type(exc).__name__}: {exc}"))
+        if os.environ.get("BUILDER_TRACEBACK") == "1":
+            raise
         return 1
 
 
@@ -184,128 +176,20 @@ def _parse_args(argv=None):
 def _main(args) -> int | Path:
     """执行已经解析的动作；配置上下文由调用者持有。"""
 
-    action = "build"
-    if args.doctor:
-        action = "doctor"
-    elif args.run_app:
-        action = "run"
-    elif args.verify:
-        action = "verify"
-    elif args.lock:
-        action = "lock"
-    elif args.release:
-        action = "release"
-    elif args.clean:
-        action = "clean"
-
     target = validate_target(args.target)
-    try:
-        if action == "doctor":
-            return _doctor(target)
-        if action == "clean":
-            return _clean()
-        if action == "verify":
-            return verify(target)
-        _prepare_build_root(build_dir())
-        if action == "lock":
-            ensure_sdk(target)
-            ensure_runtime(target)
-            records = resolve_wheel_records(target)
-            print("Lock written:", write_lock(target, records))
-            return 0
-        if action not in {"build", "run", "release"}:
-            return 1
-        if action == "run" and target != host_target():
-            raise RuntimeError(f"--run requires host target; host={host_target().key}, target={target.key}")
-        records = None
-
-        trim = trim_policy(args.trim_preset).merge(
-            site_packages=args.trim_site,
-            site_packages_keep=args.trim_site_keep,
-            runtime=args.trim_runtime,
-            runtime_keep=args.trim_runtime_keep,
-        )
-
-        egg = egg_config(args.egg, args.egg_key, args.egg_backend, args.egg_compression)
-
-        started = time.perf_counter()
-        timings = {}
-        def phase(name):
-            """记录上一阶段耗时并推进计时起点，供本次构建诊断使用。"""
-            nonlocal started
-            now = time.perf_counter()
-            timings[name] = round(now - started, 6)
-            started = now
-        print("[1/6] Runtime + SDK")
-        ensure_sdk(target)
-        ensure_runtime(target)
-        if args.locked:
-            verify_locked_runtime(target)
-        phase("runtime-sdk")
-        print("[2/6] Third-party dependencies")
-        if args.locked:
-            records = resolve_wheel_records(target)
-        signing_identity = None
-        if action == "release" and target.os == "macos":
-            signing_identity = args.identity or os.environ.get("BUILDER_CODESIGN_IDENTITY")
-            if not signing_identity:
-                raise RuntimeError("macOS release requires --identity")
-        build_python_package(target, trim, egg, signing_identity=signing_identity, records=records)
-        phase("dependencies-cython")
-        print("[3/6] Target launcher")
-        launcher = build_launcher(target, egg)
-        phase("launcher-build")
-        print("[4/6] Package + native dependency closure")
-        out = package(target, launcher, trim, publish=False)
-        phase("assembly")
-        print("[5/6] Static verification")
-        if verify(target, out):
-            return 1
-        phase("static-verify")
-        print("[6/6] Target runtime smoke")
-        run_target_python_smoke(target)
-        run_launcher_smoke(target, out / ("Contents/MacOS/" + app_name() if target.os == "macos" else (app_name() + ".exe" if target.os == "windows" else app_name())))
-
-        phase("smoke")
-        from builder.manifest import write_build_info
-        write_build_info(out, target, {"egg": egg.enabled, "backend": egg.backend,
-                                      "compression": egg.compression, "trim": vars(trim)})
-        timing_path = work_dir() / "timings" / (target.key + ".json")
-        timing_path.parent.mkdir(parents=True, exist_ok=True)
-        timing_path.write_text(json.dumps(timings, indent=2) + "\n", encoding="utf-8")
-        if action == "release" and target.os != "linux":
-            sign_release(target, args.identity, args.notary_profile, output=out)
-            run_launcher_smoke(target, out / ("Contents/MacOS/" + app_name() if target.os == "macos" else app_name() + ".exe"))
-
-        companions = []
-        if action == "release":
-            if target.os == "linux":
-                from builder.release import build_linux_installers
-                # 独立临时子目录避免与自定义应用名冲突。
-                release_dir = Path(tempfile.mkdtemp(dir=out.parent)) / "installers"
-                build_linux_installers(target, args.linux_format or ("TGZ", "DEB"),
-                                       args.linux_deb_depends, source=out, candidate_dir=release_dir)
-                companions.append((release_dir, DIST / "releases" / target.key))
-            else:
-                manifest = out.parent / (out.name + "-release-manifest.json")
-                write_release_manifest(target, out, destination=manifest)
-                companions.append((manifest, DIST / manifest.name))
-        out = _publish(out.parent, out, DIST / out.name, *companions)
-        if action == "run":
-            return out
-        print("READY:", out)
-        for _, delivered in companions:
-            print("Release:", delivered)
+    if args.doctor:
+        return _doctor(target)
+    if args.clean:
+        return _clean()
+    if args.verify:
+        return verify(target)
+    if args.run_app and target != host_target():
+        raise RuntimeError(f"--run requires host target; host={host_target().key}, target={target.key}")
+    _prepare_build_root(build_dir())
+    if args.lock:
+        print("Lock written:", lock_inputs(target))
         return 0
-    except subprocess.CalledProcessError as exc:
-        print(redact(f"ERROR: command failed with exit code {exc.returncode}: {' '.join(map(str, exc.cmd)) if isinstance(exc.cmd, (list, tuple)) else exc.cmd}"))
-        return exc.returncode or 1
-    except Exception as exc:
-        print(redact(f"ERROR: {type(exc).__name__}: {exc}"))
-        if os.environ.get("BUILDER_TRACEBACK") == "1":
-            raise
-        return 1
-
+    return build_and_publish(target, args)
 
 
 if __name__ == "__main__":

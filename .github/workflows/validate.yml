@@ -31,7 +31,6 @@ jobs:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
           persist-credentials: false
-          fetch-depth: 0
       # 仅 scope 执行一次；Ruff 是开发二进制，不进入应用依赖或目标解释器。
       - name: Minimal syntax and undefined-name lint
         run: |
@@ -39,13 +38,13 @@ jobs:
           ruff check --isolated --select E9,F app/src tools tests
       - id: scope
         shell: python
-        env:
-          EVENT: ${{ github.event_name }}
-          REF: ${{ github.ref }}
         run: |
           import json
           import os
-          values = dict(full='true', versions=json.dumps(['3.10', '3.11', '3.12', '3.13']), host='3.13', runtime='3.13.5')
+          import tomllib
+          with open('app/pyproject.toml.example', 'rb') as config:
+              runtime = tomllib.load(config)['tool']['builder']['runtime']['python']
+          values = dict(full='true', versions=json.dumps(['3.10', '3.11', '3.12', '3.13']), host='3.13', runtime=runtime)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               for key, value in values.items():
                   output.write(key + '=' + value + '\n')
@@ -59,15 +58,21 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ${{ fromJSON(needs.scope.outputs.versions) }}
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
           persist-credentials: false
-          fetch-depth: 0
+      - uses: actions/setup-python@5043d30437de73e5e7500b5c41676e0c30aa54f2
+        if: matrix.python-version == '3.10'
+        id: e2e-target
+        with:
+          python-version: '3.11'
       - uses: actions/setup-python@5043d30437de73e5e7500b5c41676e0c30aa54f2
         with:
           python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
       # app/pyproject.toml is the Git-ignored working copy; the repository ships
       # app/pyproject.toml.example.
       - name: Create the local configuration from the template
@@ -90,6 +95,15 @@ jobs:
       - name: Test copied app for this Python version
         shell: bash
         run: python tools/check_app_tests.py | tee app-tests.log
+      - name: Build with Python 3.10 for a native Python 3.11 runtime
+        if: matrix.python-version == '3.10'
+        env:
+          BUILDER_E2E: '1'
+          BUILDER_E2E_PYTHON: ${{ steps.e2e-target.outputs.python-path }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y patchelf ninja-build
+          python -m pytest tests/tools/test_e2e_local.py -q --junitxml=cross-version-results.xml
       - name: Upload Python test evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -99,6 +113,7 @@ jobs:
             resolved-dependencies.json
             imports.log
             python-results.xml
+            cross-version-results.xml
             python-tests.log
             app-tests.log
           if-no-files-found: error
@@ -139,7 +154,6 @@ jobs:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
           persist-credentials: false
-          fetch-depth: 0
 
       - uses: actions/setup-python@5043d30437de73e5e7500b5c41676e0c30aa54f2
         with:
@@ -160,8 +174,6 @@ jobs:
           # The application's own dependency set, unless the matrix entry
           # overrides it because no wheel of it exists for that target.
           BUILDER_CI_DEPENDENCIES: ${{ matrix.dependencies || '["PySide6", "qasync"]' }}
-          # 与主验证契约一致的目标 runtime。
-          BUILDER_CI_RUNTIME_PYTHON: ${{ needs.scope.outputs.runtime }}
         run: |
           python - <<'PY'
           import os
@@ -169,16 +181,7 @@ jobs:
           from pathlib import Path
 
           dependencies = os.environ['BUILDER_CI_DEPENDENCIES']
-          runtime_python = os.environ['BUILDER_CI_RUNTIME_PYTHON']
           text = Path('app/pyproject.toml.example').read_text(encoding='utf-8')
-          text, runtime_replaced = re.subn(
-              r'^python = "[^"]+"$',
-              f'python = "{runtime_python}"',
-              text,
-              count=1,
-              flags=re.M,
-          )
-          assert runtime_replaced == 1, 'app/pyproject.toml.example must declare one runtime Python version'
           text, dependencies_replaced = re.subn(
               r'^dependencies = \[\]$',
               f'dependencies = {dependencies}',
@@ -190,24 +193,18 @@ jobs:
           Path('app/pyproject.toml').write_text(text, encoding='utf-8')
           PY
 
-      - name: Resolve builder cache root
-        shell: python
-        run: |
-          import os, sys
-          sys.path.insert(0, 'tools')
-          from builder.config import build_root
-          with open(os.environ['GITHUB_ENV'], 'a') as output:
-              output.write(f'BUILDER_BUILD_ROOT={build_root()}\n')
-
-      - name: Cache builder build inputs
+      # 只复用下载输入，避免归档解压副本、宿主路径相关的工作树和安装树。
+      - name: Cache builder downloads
         uses: actions/cache@3edfce9056124e459a23f683a21433670d47daca
         with:
           path: |
-            .cache/pbs
-            .cache/python.org
+            .cache/pbs/*/${{ matrix.target }}/*.tar.gz
+            .cache/pbs/*/${{ matrix.target }}/*.tar.zst
+            .cache/python.org/*/${{ matrix.target }}/*.zip
             .cache/pip
-            ${{ env.BUILDER_BUILD_ROOT }}/wheels
-          key: py-upper-v0.17.9-${{ runner.os }}-${{ runner.arch }}-${{ matrix.target }}-${{ hashFiles('app/pyproject.toml', 'app/pyproject.toml.example') }}
+          key: downloads-v1-${{ matrix.target }}-${{ needs.scope.outputs.runtime }}-${{ hashFiles('app/pyproject.toml') }}
+          restore-keys: |
+            downloads-v1-${{ matrix.target }}-${{ needs.scope.outputs.runtime }}-
 
       - name: Install Python build tools
         run: python -m pip install -U pip setuptools wheel Cython pytest PyYAML
@@ -367,7 +364,7 @@ jobs:
       - name: Upload packaged artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: ${{ matrix.artifact || format('py-upper-{0}', matrix.target) }}
+          name: ${{ format('py-upper-{0}', matrix.target) }}
           # 保留发行摘要，安装包单独上传；汇总下载后还原相同相对路径。
           path: |
             dist/
@@ -385,7 +382,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: native-tests-${{ matrix.artifact || matrix.target }}
+          name: native-tests-${{ matrix.target }}
           path: |
             translator.json
             unit-*-results.xml
@@ -406,7 +403,6 @@ jobs:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
           persist-credentials: false
-          fetch-depth: 0
 
       - uses: actions/setup-python@5043d30437de73e5e7500b5c41676e0c30aa54f2
         with:

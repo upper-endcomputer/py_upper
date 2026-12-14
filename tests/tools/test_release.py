@@ -150,16 +150,17 @@ def test_windows_signing_propagates_failure(tmp_path, monkeypatch):
 def test_linux_release_reuses_verified_build_pipeline(tmp_path, monkeypatch, action, invalid):
     """普通构建与发行共用一次流水线；验证失败禁止安装包生成和发布。"""
     import build
+    from builder import pipeline
     from builder import manifest
 
     calls = []
     candidate = tmp_path / 'candidate' / 'Upper'
     candidate.mkdir(parents=True)
     monkeypatch.setattr(build, "build_dir", lambda: tmp_path / 'build')
-    monkeypatch.setattr(build, 'DIST', tmp_path / 'dist')
+    monkeypatch.setattr(pipeline, 'DIST', tmp_path / 'dist')
     for name in ('ensure_sdk', 'ensure_runtime', 'build_python_package',
                  'run_target_python_smoke', 'run_launcher_smoke'):
-        monkeypatch.setattr(build, name, lambda *a, _name=name, **kw: calls.append(_name))
+        monkeypatch.setattr(pipeline, name, lambda *a, _name=name, **kw: calls.append(_name))
     def launcher(*args):
         calls.append('launcher')
         return candidate / 'Upper'
@@ -174,12 +175,12 @@ def test_linux_release_reuses_verified_build_pipeline(tmp_path, monkeypatch, act
         assert source == candidate
         assert calls[-2:] == ['run_target_python_smoke', 'run_launcher_smoke']
         calls.append('installers')
-    monkeypatch.setattr(build, 'build_launcher', launcher)
-    monkeypatch.setattr(build, 'package', assemble)
-    monkeypatch.setattr(build, 'verify', verify)
+    monkeypatch.setattr(pipeline, 'build_launcher', launcher)
+    monkeypatch.setattr(pipeline, 'package', assemble)
+    monkeypatch.setattr(pipeline, 'verify', verify)
     monkeypatch.setattr(manifest, 'write_build_info', lambda *a: None)
     monkeypatch.setattr(release, 'build_linux_installers', installers)
-    monkeypatch.setattr(build, '_publish', lambda *a: calls.append('publish') or candidate)
+    monkeypatch.setattr(pipeline, '_publish', lambda *a: calls.append('publish') or candidate)
     assert build._main(build._parse_args(([] if action == 'build' else ['--' + action]) + ['--target', 'linux-arm64'])) == int(invalid)
     expected = ['ensure_sdk', 'ensure_runtime', 'build_python_package', 'launcher', 'package', 'verify']
     if not invalid:

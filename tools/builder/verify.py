@@ -353,19 +353,20 @@ def _launcher_subsystem_check(executable: Path) -> tuple[bool, str]:
     return False, f"launcher subsystem: {actual}, expected {PE_SUBSYSTEM[expected]}"
 
 
+def launcher_path(target: Target, root: Path) -> Path:
+    """静态检查、候选冒烟和交互启动使用同一个平台入口。"""
+    name = app_name()
+    if target.os == "macos":
+        return root / "Contents" / "MacOS" / name
+    return root / (f"{name}.exe" if target.os == "windows" else name)
+
+
 def _checks_for_package(target: Target, root: Path | None = None) -> list[tuple[bool, str]]:
     """检查成品目录的 launcher、runtime、资源、应用负载及原生依赖闭包。"""
     root = root or _package_root(target)
-    name = app_name()
-    if target.os == "macos":
-        executable = root / "Contents" / "MacOS" / name
-        resources = root / "Contents" / "Resources"
-        site = resources / "site-packages"
-        entry_dir = resources
-    else:
-        executable = root / (f"{name}.exe" if target.os == "windows" else name)
-        site = root / "site-packages"
-        entry_dir = root
+    executable = launcher_path(target, root)
+    entry_dir = root / "Contents" / "Resources" if target.os == "macos" else root
+    site = entry_dir / "site-packages"
     checks: list[tuple[bool, str]] = [
         (root.is_dir(), "package"),
         (executable.is_file(), "launcher"),
@@ -400,7 +401,7 @@ def _checks_for_package(target: Target, root: Path | None = None) -> list[tuple[
         loader = egg_loader_source().encode("utf-8")
         checks.append((loader in binary, "embedded egg loader"))
         checks.append((egg.key_hex.encode("ascii") not in binary, "egg key not stored as plain hex"))
-    runtime_root = resources / "runtime" if target.os == "macos" else root / "runtime"
+    runtime_root = entry_dir / "runtime"
     if bool(optimize_config().get("remove_runtime_pip", True)):
         checks.append((not runtime_pip_payloads(runtime_root), "runtime pip/ensurepip removed"))
     if target.os == "windows" and runtime_spec(target).provider == "pbs":

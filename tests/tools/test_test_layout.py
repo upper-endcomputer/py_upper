@@ -98,3 +98,22 @@ def test_ci_required_gate_rejects_missing_validation(monkeypatch, full, failed):
             exec(compile(code, 'required-gate', 'exec'), {})
     else:
         exec(compile(code, 'required-gate', 'exec'), {})
+
+
+def test_ci_caches_only_download_inputs_and_runs_cross_version_e2e():
+    """验证下载缓存与目标隔离，3.10 宿主显式选用独立 E2E 目标。"""
+    import yaml
+    jobs = yaml.safe_load((ROOT / '.github/workflows/validate.yml').read_text(encoding='utf-8'))['jobs']
+    native = jobs['native-integration']['steps']
+    cache = next(step['with'] for step in native if step.get('uses', '').startswith('actions/cache@'))
+    paths = cache['path'].splitlines()
+    assert '.cache/pip' in paths
+    assert all(p == '.cache/pip' or p.endswith(('*.tar.gz', '*.tar.zst', '*.zip')) for p in paths)
+    for key in ('key', 'restore-keys'):
+        assert 'matrix.target' in cache[key] and 'needs.scope.outputs.runtime' in cache[key]
+    steps = jobs['build-tool-compat']['steps']
+    probe = next(step for step in steps if step.get('id') == 'e2e-target')
+    run = next(step for step in steps if 'BUILDER_E2E_PYTHON' in step.get('env', {}))
+    assert probe['if'] == run['if'] == "matrix.python-version == '3.10'"
+    assert probe['with']['python-version'] == '3.11'
+    assert 'steps.e2e-target.outputs.python-path' in run['env']['BUILDER_E2E_PYTHON']
