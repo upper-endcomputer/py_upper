@@ -21,13 +21,12 @@
 #endif
 #include <algorithm>
 #include <chrono>
-#include <codecvt>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
-#include <locale>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -120,10 +119,13 @@ constexpr std::size_t kMaxDialogChars = 4000;
 #ifdef _WIN32
 /** @brief 把 UTF-8 文本转为平台宽字符；用于 CPython 配置和 Windows 路径。 */
 std::wstring W(const std::string& s) {
+    if (s.empty()) return {};
     int n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, s.data(), (int)s.size(), nullptr, 0);
     if (n <= 0) throw std::runtime_error("UTF-8 conversion failed");
     std::wstring r(n, L'\0');
-    MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, s.data(), (int)s.size(), r.data(), n);
+    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, s.data(), (int)s.size(), r.data(), n) != n) {
+        throw std::runtime_error("UTF-8 conversion failed");
+    }
     return r;
 }
 /** @brief 从已加载库句柄查找导出符号；返回借用地址，不转移库所有权。 */
@@ -133,8 +135,35 @@ void unload(void* h) { if (h) FreeLibrary((HMODULE)h); }
 /** @brief 返回当前进程号，用于区分临时文件与诊断路径。 */
 unsigned long process_id() { return (unsigned long)GetCurrentProcessId(); }
 #else
-/** @brief 把 UTF-8 文本转为平台宽字符；用于 CPython 配置和 Windows 路径。 */
-std::wstring W(const std::string& s) { return std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(s); }
+/** @brief Linux 和 macOS 的 wchar_t 可直接保存 Unicode 码点；即使在 C locale 下也按 UTF-8 解码。 */
+std::wstring W(const std::string& text) {
+    static_assert(sizeof(wchar_t) == 4, "POSIX launcher requires 32-bit wchar_t");
+    std::wstring result;
+    result.reserve(text.size());
+    for (std::size_t i = 0; i < text.size();) {
+        const auto first = static_cast<unsigned char>(text[i++]);
+        if (first < 0x80) {
+            result.push_back(first);
+            continue;
+        }
+        if (first < 0xc2 || first > 0xf4) throw std::runtime_error("Invalid UTF-8 leading byte");
+        const unsigned trailing = first < 0xe0 ? 1 : first < 0xf0 ? 2 : 3;
+        if (text.size() - i < trailing) throw std::runtime_error("Truncated UTF-8 sequence");
+        std::uint32_t codepoint = first & (0x3f >> trailing);
+        for (unsigned j = 0; j < trailing; ++j) {
+            const auto byte = static_cast<unsigned char>(text[i++]);
+            if ((byte & 0xc0) != 0x80) throw std::runtime_error("Invalid UTF-8 continuation byte");
+            codepoint = (codepoint << 6) | (byte & 0x3f);
+        }
+        // 拒绝过长编码、UTF-16 代理项及超出 Unicode 范围的值。
+        if ((trailing == 2 && codepoint < 0x800) || (trailing == 3 && codepoint < 0x10000)
+            || (codepoint >= 0xd800 && codepoint <= 0xdfff) || codepoint > 0x10ffff) {
+            throw std::runtime_error("Invalid UTF-8 code point");
+        }
+        result.push_back(static_cast<wchar_t>(codepoint));
+    }
+    return result;
+}
 /** @brief 从已加载库句柄查找导出符号；返回借用地址，不转移库所有权。 */
 void* symbol(void* h, const char* n) { return dlsym(h, n); }
 /** @brief 释放非空动态库句柄；与成功加载操作配对。 */
@@ -150,7 +179,7 @@ unsigned long process_id() { return (unsigned long)getpid(); }
 // are the only sanctioned conversions between the two encodings.
 #ifdef _WIN32
 /** @brief 把 UTF-8 文本转换为本机 filesystem 路径，Windows 保留 Unicode。 */
-fs::path path_from_utf8(const std::string& text) { return fs::u8path(text); }
+fs::path path_from_utf8(const std::string& text) { return fs::path(W(text)); }
 /** @brief 把本机路径编码为 UTF-8，供 Python 源码和日志使用。 */
 std::string path_to_utf8(const fs::path& path) { return path.u8string(); }
 #else

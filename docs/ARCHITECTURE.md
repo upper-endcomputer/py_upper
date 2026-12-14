@@ -3,14 +3,15 @@
 | 目录 / 入口 | 职责 |
 | --- | --- |
 | [app](../app) | 可独立替换的应用：配置、src 与资源；不导入 builder |
-| [tools/build.py](../tools/build.py) | 选择应用、解析 CLI、编排构建与发布 |
+| [tools/build.py](../tools/build.py) | 解析 CLI、选择应用、管理工作区锁，解锁后交互启动 |
+| [pipeline.py](../tools/builder/pipeline.py) | 准备构建输入、编排候选包验证、签名与发布 |
 | [tools/builder](../tools/builder) | Target、runtime/SDK、wheel、Cython、native 闭包、裁剪、验证和发布 |
 | [launcher](../launcher) | C++ 启动器定位 bundle、加载 CPython、注册合并模块、执行入口 |
 | [tests/app](../tests/app) | 应用契约及 fake Qt 测试 |
 | [tests/tools](../tests/tools) | 构建器及 launcher 回归 |
 
 构建顺序：runtime/SDK → wheel 与应用编译 → launcher → 候选包与原生闭包/裁剪 → 静态验证与可执行目标 smoke → 发布。候选包验证成功后才替换旧成品；跨文件系统发布不能保证断电原子性。
-构建中间目录统一由 BUILDER_BUILD_ROOT 决定，dist 仍属于构建仓库。缓存、工作区锁与输入锁不是同一机制。
+构建中间目录统一由 BUILDER_BUILD_ROOT 决定，dist 仍属于构建仓库。缓存、工作区锁与输入锁各自独立。构建器通过 [fs.publish_paths](../tools/builder/fs.py) 替换已验证的 wheel 目录、安装树和交付物，每次替换失败时恢复对应的旧内容。
 
 ## 应用契约
 
@@ -25,7 +26,7 @@ Qt 名字统一经 [qt_compat.py](../app/src/utils/qt_compat.py) 按需加载 Py
 application 是唯一对象图装配入口：注册一个无预设状态的 BaseViewModel，创建一个空白 MainWindow，并直接注入配置名称。模板不预建业务模型、服务、命令或子窗口。
 
 具体应用需要状态时扩展 BaseViewModel，使用 ObservableProperty 与命令绑定；绑定订阅 ViewModel 的属性名通知，首次绑定立即同步值，替换同名属性后继续更新，缺失属性、命令或控件接口明确报错；需要模型或服务时按实际职责创建并由 application 注入。容器只保存视图、ViewModel 和唯一运行状态。共享 ViewModel 由容器统一清理，View 不重复销毁它。
-同步退出由应用适配器清理；异步入口额外管理任务取消与服务逆序关闭，见 [发布与异步生命周期](RELEASE_AND_ASYNC.md)。具体业务与真实桌面交互需要应用自身验证。
+同步退出由应用适配器清理。异步入口额外管理任务取消与服务逆序关闭，见 [发布与异步生命周期](RELEASE_AND_ASYNC.md)。两条路径仅在清理失败时加载异常组，Python 3.10 使用 exceptiongroup，3.11 起使用内置类型。具体业务与真实桌面交互需要应用自身验证。
 
 ## 构建上下文与输入锁
 

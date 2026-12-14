@@ -68,7 +68,20 @@ def launcher_probe(tmp_path_factory):
     source = root / "probe.cpp"
     source.write_text(
         '#include "launcher.cpp"\n'
-        'int main() {\n'
+        'int main(int argc, char**) {\n'
+        r'''
+  if (argc > 1) {
+    if (!W("").empty() || W(u8"Aé/中文 🌍") != L"Aé/中文 🌍") return 1;
+    for (const char* invalid : {"\x80", "\xc0\x80", "\xe4\xb8", "\xe4!\xad",
+                                "\xe0\x80\x80", "\xed\xa0\x80", "\xf0\x80\x80\x80",
+                                "\xf4\x90\x80\x80", "\xf5\x80\x80\x80"}) {
+      try { W(invalid); }
+      catch (const std::runtime_error&) { continue; }
+      return 2;
+    }
+    return 0;
+  }
+'''
         '  std::cout << path_to_utf8(executable_path()) << "\\n";\n'
         '  std::cout << path_to_utf8(bundle_cache_root()) << "\\n";\n'
         '  std::cout << path_to_utf8(usable_cache_root()) << "\\n";\n'
@@ -93,12 +106,17 @@ def launcher_probe(tmp_path_factory):
         compiler = shutil.which("c++")
         if not compiler:
             pytest.skip("C++ compiler required for launcher deployment checks")
-        command = [compiler, "-std=c++17", "-I" + include, "-I" + str(launcher),
+        command = [compiler, "-std=c++17", "-Werror=deprecated-declarations", "-I" + include, "-I" + str(launcher),
                    str(source), "-o", str(probe)]
         command += ["-framework", "CoreFoundation"] if sys.platform == "darwin" else ["-ldl"]
     print("COMPILE", command)
     subprocess.run(command, env=env, cwd=root, check=True, capture_output=True, timeout=30)
     return probe
+
+
+def test_launcher_decodes_utf8_strictly_in_c_locale(launcher_probe):
+    """检查启动器在 C locale 下保留中文和补充平面字符，并拒绝非法 UTF-8。"""
+    subprocess.run([str(launcher_probe), "utf8"], env=dict(os.environ, LC_ALL="C"), check=True, timeout=10)
 
 
 def test_launcher_uses_loaded_image_even_with_an_unrelated_argv0(launcher_probe, tmp_path):
