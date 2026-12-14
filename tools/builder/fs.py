@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+import errno
 import hashlib
 import itertools
 import os
@@ -69,6 +70,64 @@ def _housekeeping(step, *, path: Path) -> None:
                     "executing the tree, then run the build again."
                 ) from exc
             time.sleep(_BUSY_DELAY)
+
+
+def _move_published_tree(source: Path, destination: Path) -> None:
+    """优先 rename；跨文件系统先复制到目标同盘目录，源由调用者清理。"""
+    try:
+        os.replace(source, destination)
+    except OSError as exc:
+        if exc.errno != errno.EXDEV:
+            raise
+        # 在交付目录同盘准备完整副本；源由调用者清理。
+        with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".copy-") as work:
+            staged = Path(work) / "payload"
+            if source.is_dir():
+                shutil.copytree(source, staged, symlinks=True)
+            else:
+                shutil.copy2(source, staged)
+            os.replace(staged, destination)
+
+
+def publish_paths(*artifacts: tuple[Path, Path]) -> None:
+    """成组发布应用及附属产物；任一替换失败时按相反顺序恢复旧版。"""
+    destinations = [dest.resolve() for _, dest in artifacts]
+    for candidate, dest in artifacts:
+        if not candidate.exists() or candidate.is_symlink():
+            raise RuntimeError(f"Missing candidate: {candidate}")
+        if dest.is_symlink() or (dest.exists() and dest.is_dir() != candidate.is_dir()):
+            raise RuntimeError(f"Incompatible destination: {dest}")
+        if destinations.count(dest.resolve()) > 1 or any(p in dest.resolve().parents for p in destinations):
+            raise RuntimeError(f"Overlapping destinations: {dest}")
+
+    backups = []
+    promoted = []
+    try:
+        for candidate, dest in artifacts:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if dest.exists():
+                work = Path(tempfile.mkdtemp(dir=dest.parent, prefix=".previous-"))
+                previous = work / "payload"
+                try:
+                    _housekeeping(lambda: os.replace(dest, previous), path=dest)
+                except BaseException:
+                    work.rmdir()
+                    raise
+                backups.append((previous, dest))
+            _move_published_tree(candidate, dest)
+            promoted.append(dest)
+    except BaseException:
+        for dest in reversed(promoted):
+            if dest.is_dir():
+                _housekeeping(lambda: shutil.rmtree(dest), path=dest)
+            else:
+                _housekeeping(dest.unlink, path=dest)
+        for previous, dest in reversed(backups):
+            _housekeeping(lambda: os.replace(previous, dest), path=dest)
+            previous.parent.rmdir()
+        raise
+    for previous, _ in backups:
+        _housekeeping(lambda: shutil.rmtree(previous.parent), path=previous.parent)
 
 
 def _replace_destination_link(destination: Path, replace: bool) -> None:

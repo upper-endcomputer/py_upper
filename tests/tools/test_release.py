@@ -213,14 +213,15 @@ def test_companion_failure_rolls_back_bundle_and_companion(tmp_path, monkeypatch
     else:
         companion.write_text("new")
         delivered.write_text("previous")
-    promote = package._move_published_tree
+    from builder import fs
+    promote = fs._move_published_tree
 
     def fail_second(src, dst):
         if src == companion:
             raise OSError("disk full")
         promote(src, dst)
 
-    monkeypatch.setattr(package, "_move_published_tree", fail_second)
+    monkeypatch.setattr(fs, "_move_published_tree", fail_second)
     with pytest.raises(OSError, match="disk full"):
         package._publish(assembly, app, destination, (companion, delivered))
     if previous:

@@ -24,7 +24,7 @@ import tempfile
 import zipfile
 from pathlib import Path, PureWindowsPath
 
-from .fs import EXECUTE_BITS, copy_tree_contents, make_executable
+from .fs import EXECUTE_BITS, copy_tree_contents, make_executable, publish_paths
 from .input_lock import wheel_records, verify_locked_wheels, locked_wheel_records
 
 from .config import app_dir, wheel_platforms, work_dir, current_context, ROOT, Target, dependency_config, host_target, dependency_specs, optimize_config, pip_cache_dir, pip_transfer_args, python_version, require_local_python, runtime_executable, wheel_dir
@@ -318,8 +318,8 @@ def _direct_imports_from_requirements(site: Path) -> list[str]:
 def _write_manifest(
     target: Target,
     records: list[dict],
-    site: Path,
-    imports: list[str] | None = None,
+    imports: list[str],
+    *, directory: Path | None = None,
 ) -> Path:
     """记录目标、依赖、wheel 摘要及导入名；可传入裁剪前保留的导入列表。"""
     data = {
@@ -329,43 +329,49 @@ def _write_manifest(
         "target_triple": target.triple,
         "requirements": dependency_specs(),
         "wheels": records,
-        "imports": _direct_imports_from_requirements(site) if imports is None else list(imports),
+        "imports": imports,
     }
-    path = _manifest_path(target)
+    path = _manifest_path(target) if directory is None else directory / WHEEL_MANIFEST
     path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return path
 
 
-def _acquire_locked_wheels(target: Target) -> list[dict]:
-    """按锁中的精确版本和哈希恢复 wheel，不解析传递依赖或宿主 marker。"""
-    records = locked_wheel_records(target)
+def _locked_args(target: Target, records: list[dict], path: Path) -> list[str]:
+    """精确版本和摘要来自锁，禁止按宿主 marker 重新解析。"""
     requirements = []
-    names = set()
     for record in records:
         name, digest = record["file"], record["sha256"]
         parts = name.split("-")
         if len(parts) < 5 or not re.fullmatch(r"[A-Za-z0-9_.]+", parts[0]) or not re.fullmatch(r"[A-Za-z0-9_.+!]+", parts[1]):
             raise RuntimeError("Invalid locked wheel name/version")
-        names.add(name)
         requirements.append(f"{parts[0]}=={parts[1]} --hash=sha256:{digest}")
-    out = wheel_dir(target)
-    if out.is_dir() and names == {p.name for p in out.glob("*.whl")}:
-        return verify_locked_wheels(out, records)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=out.parent, prefix="locked-") as temporary:
-        candidate = Path(temporary) / "wheels"
-        candidate.mkdir()
-        requirements_path = Path(temporary) / "requirements.txt"
-        requirements_path.write_text("\n".join(requirements), encoding="utf-8")
-        if records:
-            _run([str(require_local_python()), "-m", "pip", "download", "--no-deps", "--require-hashes",
-                  "--only-binary=:all:", "--dest", str(candidate), "-r", str(requirements_path)]
-                 + pip_transfer_args() + _pip_args(target), cwd=app_dir())
-        verified = verify_locked_wheels(candidate, records)
-        if out.exists():
-            shutil.rmtree(out)
-        candidate.rename(out)
-    return verified
+    path.write_text("\n".join(requirements), encoding="utf-8")
+    return ["--no-deps", "--require-hashes", "-r", str(path)] + _pip_args(target)
+
+
+def _download(target: Target, candidate: Path, locked: list[dict] | None) -> list[dict]:
+    """在独立目录解析依赖，锁定下载只核对文件集合与锁内摘要。"""
+    if locked is None:
+        specs = dependency_specs()
+        if not specs:
+            return []
+        python, sources = resolution_python(target)
+        args = ["--prefer-binary", *sources, *specs]
+    else:
+        if not locked:
+            return []
+        python = require_local_python()
+        args = _locked_args(target, locked, candidate.parent / "requirements.txt")
+    _run([str(python), "-m", "pip", "download", "--disable-pip-version-check", "--only-binary=:all:",
+          "--cache-dir", str(pip_cache_dir()), "--dest", str(candidate), *pip_transfer_args(), *args], cwd=app_dir())
+    if locked is not None:
+        return verify_locked_wheels(candidate, locked)
+    wheels = _wheel_files(candidate)
+    if not wheels:
+        raise RuntimeError(f"No compatible binary wheel resolved for {target.key} / Python {python_version()}")
+    for wheel in wheels:
+        _wheel_records(wheel)
+    return wheel_records(candidate)
 
 
 def resolve_wheels(target: Target) -> Path:
@@ -377,35 +383,17 @@ def resolve_wheels(target: Target) -> Path:
 def resolve_wheel_records(target: Target) -> list[dict]:
     """返回本次解析或验锁得到的 wheel 摘要，供安装和清单共用。"""
     out = wheel_dir(target)
-    if current_context().locked:
-        return _acquire_locked_wheels(target)
-
-    if out.exists():
-        shutil.rmtree(out)
-    out.mkdir(parents=True)
-    specs = dependency_specs()
-    if not specs:
-        _write_manifest(target, [], work_dir() / "staging" / target.key / "site-packages")
-        return []
-
-    python, tag_args = resolution_python(target)
-    # Downloads go through a builder-owned cache so repeated builds and CI runs
-    # do not refetch multi-hundred-megabyte wheels such as PySide6 Addons.
-    cmd = [
-        str(python), "-m", "pip", "download",
-        "--disable-pip-version-check", "--only-binary=:all:", "--prefer-binary",
-        "--cache-dir", str(pip_cache_dir()),
-        "--dest", str(out),
-    ] + pip_transfer_args() + tag_args + specs
-    _run(cmd, cwd=app_dir())
-    wheels = _wheel_files(out)
-    if not wheels:
-        raise RuntimeError(f"No compatible binary wheel resolved for {target.key} / Python {python_version()}")
-    for wheel in wheels:
-        _wheel_records(wheel)
-    stage_site = work_dir() / "staging" / target.key / "site-packages"
-    records = wheel_records(out)
-    _write_manifest(target, records, stage_site)
+    locked = locked_wheel_records(target) if current_context().locked else None
+    if locked is not None and out.is_dir() and {p.name for p in _wheel_files(out)} == {r["file"] for r in locked}:
+        return verify_locked_wheels(out, locked)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=out.parent, prefix="resolve-") as temporary:
+        candidate = Path(temporary) / "wheels"
+        candidate.mkdir()
+        records = _download(target, candidate, locked)
+        # 导入名只从本次安装结果采集，禁止把旧 staging 信息写到新清单。
+        _write_manifest(target, records, [], directory=candidate)
+        publish_paths((candidate, out))
     return records
 
 
@@ -488,9 +476,7 @@ def _installed_wheels(target: Target, records: list[dict]) -> Path:
         for record in records:
             _extract_wheel(wheel_dir(target) / record["file"], site, payload)
         (candidate / "input.sha256").write_text(key, encoding="utf-8")
-        if cached.exists():
-            shutil.rmtree(cached)
-        candidate.replace(cached)
+        publish_paths((candidate, cached))
     return cached / "payload"
 
 
@@ -507,7 +493,7 @@ def install_wheels(target: Target, staging: Path, trim=None, *, records=None) ->
     # gone the manifest has nothing left to derive the smoke-test imports from.
     imports = _direct_imports_from_requirements(site)
     optimize = optimize_site(site, target, trim)
-    _write_manifest(target, records, site, imports)
+    _write_manifest(target, records, imports)
     if optimize["removed_files"] or optimize["removed_dirs"]:
         print(f"Third-party optimization: removed {optimize['removed_files']} files and {optimize['removed_dirs']} directories")
     return out

@@ -13,7 +13,6 @@ from __future__ import annotations
 
 from .runtime import resolve_target_python
 
-import errno
 import hashlib
 import json
 import os
@@ -23,7 +22,6 @@ import re
 import shlex
 import shutil
 import subprocess
-import tempfile
 from pathlib import Path
 
 from .config import (
@@ -32,7 +30,7 @@ from .config import (
 )
 from .egg import EGG_DIR, EGG_NAME, egg_loader_source
 from .fs import (
-    _housekeeping, copy_file_contents, copy_optional_tree, copy_tree_contents, make_executable,
+    publish_paths, copy_file_contents, copy_optional_tree, copy_tree_contents, make_executable,
     retire_tree, sha256,
 )
 from .native.bundle import bundle_native_dependencies, prune_excluded_native_files
@@ -362,63 +360,9 @@ def _optimize_runtime(path: Path, trim=None) -> dict[str, int]:
     return optimize_runtime_tree(path, trim)
 
 
-def _move_published_tree(source: Path, destination: Path) -> None:
-    """优先 rename；跨文件系统复制成功后删除源，失败清理不完整副本。"""
-    try:
-        os.replace(source, destination)
-    except OSError as exc:
-        if exc.errno != errno.EXDEV:
-            raise
-        # 在交付目录同盘准备完整副本；源由 assembly 统一清理。
-        with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".copy-") as work:
-            staged = Path(work) / "payload"
-            if source.is_dir():
-                shutil.copytree(source, staged, symlinks=True)
-            else:
-                shutil.copy2(source, staged)
-            os.replace(staged, destination)
-
-
 def _publish(assembly: Path, source: Path, destination: Path, *companions) -> Path:
-    """成组发布应用及附属产物；任一替换失败时按相反顺序恢复旧版。"""
-    artifacts = ((source, destination), *companions)
-    destinations = [dest.resolve() for _, dest in artifacts]
-    for candidate, dest in artifacts:
-        if not candidate.exists() or candidate.is_symlink():
-            raise RuntimeError(f"Missing release candidate: {candidate}")
-        if dest.is_symlink() or (dest.exists() and dest.is_dir() != candidate.is_dir()):
-            raise RuntimeError(f"Incompatible release destination: {dest}")
-        if destinations.count(dest.resolve()) > 1 or any(p in dest.resolve().parents for p in destinations):
-            raise RuntimeError(f"Overlapping release destinations: {dest}")
-
-    backups = []
-    promoted = []
-    try:
-        for candidate, dest in artifacts:
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            if dest.exists():
-                work = Path(tempfile.mkdtemp(dir=dest.parent, prefix=".previous-"))
-                previous = work / "payload"
-                try:
-                    _housekeeping(lambda: os.replace(dest, previous), path=dest)
-                except BaseException:
-                    work.rmdir()
-                    raise
-                backups.append((previous, dest))
-            _move_published_tree(candidate, dest)
-            promoted.append(dest)
-    except BaseException:
-        for dest in reversed(promoted):
-            if dest.is_dir():
-                _housekeeping(lambda: shutil.rmtree(dest), path=dest)
-            else:
-                _housekeeping(dest.unlink, path=dest)
-        for previous, dest in reversed(backups):
-            _housekeeping(lambda: os.replace(previous, dest), path=dest)
-            previous.parent.rmdir()
-        raise
-    for previous, _ in backups:
-        _housekeeping(lambda: shutil.rmtree(previous.parent), path=previous.parent)
+    """成组发布应用与附属产物，成功后清理组装目录。"""
+    publish_paths((source, destination), *companions)
     retire_tree(assembly, trash=work_dir() / "retired")
     return destination
 
