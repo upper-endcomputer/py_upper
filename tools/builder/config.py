@@ -24,7 +24,11 @@ from copy import deepcopy
 from pathlib import Path
 
 from .appdir import selected_app_dir
-import tomllib
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -783,10 +787,10 @@ def target_extension_suffix(target: Target, python_major_minor: str, abi_tag: st
 
 
 def validate_build_python_version(version_info=None) -> None:
-    """构建宿主最低 Python 3.11；目标 ABI 由 runtime 独立决定。"""
+    """构建宿主最低 Python 3.10；目标 ABI 由 runtime 独立决定。"""
     info = version_info or sys.version_info
-    if (int(info.major), int(info.minor)) < (3, 11):
-        raise RuntimeError("Build Python 3.11 or newer is required")
+    if (int(info.major), int(info.minor)) < (3, 10):
+        raise RuntimeError("Build Python 3.10 or newer is required")
 
 
 def python_executable() -> Path:

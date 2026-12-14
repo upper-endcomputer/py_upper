@@ -10,9 +10,13 @@
 '''
 
 import asyncio
+import sys
 import pytest
 from mvvm.async_lifecycle import AsyncLifecycle
 from mvvm.core.command import AsyncRelayCommand, RelayCommand
+
+if sys.version_info < (3, 11):
+    from exceptiongroup import BaseExceptionGroup
 
 
 def test_tasks_cancel_before_services_close_and_reject_new_work():

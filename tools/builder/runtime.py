@@ -14,10 +14,15 @@ from __future__ import annotations
 import json
 import os
 import shutil
-import tarfile
+import sys
 import urllib.error
 import zipfile
 from pathlib import Path, PurePosixPath, PureWindowsPath
+
+if sys.version_info < (3, 11):
+    from backports import tarfile
+else:
+    import tarfile
 
 from .config import (
     CACHE, Target, optimize_config, pbs_release, python_version, runtime_provider,

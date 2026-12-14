@@ -10,10 +10,14 @@
 '''
 
 import asyncio
+import sys
 from types import SimpleNamespace
 import pytest
 from mvvm.async_lifecycle import AsyncLifecycle
 from mvvm.mvvm_application import MVVMApplication
+
+if sys.version_info < (3, 11):
+    from exceptiongroup import ExceptionGroup
 
 
 def test_concurrent_close_and_cancelled_waiter():

@@ -10,7 +10,7 @@
   Cython → native closure → 静态校验 → import smoke → launcher smoke。
 - 唯一公共构建入口：`tools/build.py`；构建实现：`tools/builder/`。
 - 应用源码：`app/src/`；应用配置模板：`app/pyproject.toml.example`。
-- 构建宿主和应用目标最低 Python 3.11；模板只使用 PySide6，egg 默认 extract。
+- 源码开发和构建宿主最低 Python 3.10，打包目标最低 Python 3.11。模板只使用 PySide6，egg 默认 extract。
 - CLI 只接受动作选项（如 `--run`），无动作表示构建，不保留位置命令别名。
 - 应用装配入口：`app/src/application.py`；原生启动器入口：`launcher/src/launcher.h`
   的 `launcher::run`。应用可以独立复制运行，不导入 `tools` 或 `builder`。
@@ -21,6 +21,7 @@
 
 ```bash
 # 首次克隆
+python -m pip install -r tools/requirements.txt
 cp app/pyproject.toml.example app/pyproject.toml
 
 # 环境/目标/工具链

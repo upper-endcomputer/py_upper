@@ -6,9 +6,10 @@
 
 ## 快速开始
 
-构建宿主和目标 runtime 要求 Python 3.11+，主 CI 验证宿主 3.11、3.12、3.13，目标 runtime 为 3.13.5。需要目标平台的 C/C++ 编译工具和带 `tarfile.data_filter` 的 Python 安全更新。首次使用时复制配置模板（已有本机配置时不要覆盖）：
+源码开发和构建宿主支持 Python 3.10+，打包目标要求 Python 3.11+。主 CI 验证宿主 3.10 至 3.13，目标 runtime 为 3.13.5。构建需要目标平台的 C/C++ 编译工具。首次使用时安装开发依赖，已有本机配置时跳过复制步骤。
 
 ```bash
+python -m pip install -r tools/requirements.txt
 python -c "import shutil; shutil.copyfile('app/pyproject.toml.example', 'app/pyproject.toml')"
 python tools/build.py --doctor
 ```

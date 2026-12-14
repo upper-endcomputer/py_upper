@@ -15,15 +15,15 @@
 无 VS 的 Windows 交叉目标可设置 `BUILDER_WINDOWS_TOOLCHAIN=zig`；Zig 输入由构建器下载并校验。交叉产物不在宿主执行目标 smoke。
 开发解释器优先级为 `BUILDER_PYTHON`、应用目录虚拟环境、当前解释器、PATH 中的 Python。缺少 Cython 时构建器在构建根的 host-tools 中准备工具。
 
-源码运行需要先给所选解释器安装应用依赖。模板不替用户声明依赖；本机配置中的依赖和目标 runtime 需自行选择。
+源码开发和构建宿主支持 Python 3.10+。在所选解释器中安装开发和应用依赖。打包目标由 `[tool.builder.runtime].python` 独立指定，最低为 Python 3.11。
 
 ```bash
-python -m pip install PySide6
+python -m pip install -r tools/requirements.txt PySide6
 python app/src/main.py
 python tools/build.py --doctor
 ```
 
-模板是一个空白主窗口；需要异步生命周期时按需声明 qasync。源码模式应用名读取本机配置，缺失时回退模板；构建仍要求本机配置。源码与构建工具要求 Python 3.11+，统一使用标准库 tomllib；打包应用从 launcher 读取名称，不因此引入 TOML 运行时依赖。
+单独复制应用后，在 Python 3.10 下运行源码需要安装 `tomli` 和 `exceptiongroup`。构建器在 3.10 下通过 `backports.tarfile` 提供归档过滤，3.11+ 使用带 `tarfile.data_filter` 的标准库。模板提供空白主窗口，异步入口按需声明 qasync。源码模式从本机配置或模板读取应用名，构建需要本机配置。打包应用从 launcher 读取名称。
 同一工作区构建受锁保护；多工作区默认共享构建根，也会互斥。并行工作请分别指定 `BUILDER_BUILD_ROOT`。
 构建器在首次使用空构建根时写入目录标记。clean 校验标记后删除该根并保留 dist。升级前的非空缓存仍可用于构建；需要重置时可先将旧缓存移开，下一次构建会初始化新根。交互运行在发布完成并释放构建锁后启动。不要删运行中的缓存或手改生成的 C 文件。
 
