@@ -45,7 +45,7 @@ jobs:
         run: |
           import json
           import os
-          values = dict(full='true', versions=json.dumps(['3.11', '3.12', '3.13']), host='3.13', runtime='3.13.5')
+          values = dict(full='true', versions=json.dumps(['3.10', '3.11', '3.12', '3.13']), host='3.13', runtime='3.13.5')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               for key, value in values.items():
                   output.write(key + '=' + value + '\n')
@@ -72,6 +72,8 @@ jobs:
       # app/pyproject.toml.example.
       - name: Create the local configuration from the template
         run: python -c "import shutil; shutil.copyfile('app/pyproject.toml.example', 'app/pyproject.toml')"
+      - name: Install build and test dependencies
+        run: python -m pip install -U pip -r tools/requirements.txt
       - name: Check maintenance documentation
         run: python tools/check_comments.py
       - name: Verify Build Tool imports
@@ -83,12 +85,6 @@ jobs:
         shell: bash
         run: |
           # 每个版本跑完整测试树，旧版导入链/标准库差异不能只靠配置 smoke 覆盖。
-          # setuptools is a real build dependency here: the Windows target
-          # extensions are compiled by the setuptools driver the build writes,
-          # and test_build_tool_compat exercises that driver directly. CPython
-          # >= 3.12 no longer ships setuptools with the interpreter, so it has
-          # to be installed explicitly.
-          python -m pip install -U pip setuptools pytest wheel Cython PyYAML
           python -m pip list --format=json > resolved-dependencies.json
           python tools/test.py tests -q -rs --junitxml=python-results.xml | tee python-tests.log
       - name: Test copied app for this Python version
@@ -448,7 +444,7 @@ jobs:
           from pathlib import Path
           import sys
           sys.path.insert(0, str(Path('tools').resolve()))
-          import tomllib
+          from builder.config import tomllib
 
           root = Path('collected')
           project = tomllib.loads(Path('app/pyproject.toml').read_text(encoding='utf-8'))['project']

@@ -12,6 +12,7 @@
 from __future__ import annotations
 import asyncio
 import inspect
+import sys
 
 
 class AsyncLifecycle:
@@ -73,4 +74,8 @@ class AsyncLifecycle:
         self._closers.clear()
         self._closed = True
         if errors:
+            if sys.version_info < (3, 11):
+                from exceptiongroup import BaseExceptionGroup
+            else:
+                from builtins import BaseExceptionGroup
             raise BaseExceptionGroup('Service shutdown failed', errors)

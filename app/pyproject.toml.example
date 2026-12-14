@@ -19,11 +19,12 @@ requires = [
 build-backend = "setuptools.build_meta"
 
 [project]
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 name = "py_upper"
 version = "0.17.37"
 description = "py_upper standalone Python application"
-# Python 3.11+ is the application and build-tool contract.
+# Source development supports 3.10 with the backports in tools/requirements.txt.
+# Packaged runtimes require Python 3.11+.
 # Runtime dependencies of your application, as requirement strings, e.g.
 # "PySide6" for the template window; "qasync" for optional async lifecycle.
 # The template ships none: a fork must not inherit the pins of whoever cloned

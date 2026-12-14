@@ -27,12 +27,11 @@ import pytest
 
 def test_build_python_minimum_and_toml_compatibility():
     """验证构建解释器满足最低版本并能解析工具 TOML 配置。"""
-    import tomllib
-    from builder.config import validate_build_python_version
+    from builder.config import tomllib, validate_build_python_version
 
-    with pytest.raises(RuntimeError, match="3.11"):
-        validate_build_python_version(type("V", (), {"major": 3, "minor": 8})())
-    for minor in (11, 12, 13, 14):
+    with pytest.raises(RuntimeError, match="3.10"):
+        validate_build_python_version(type("V", (), {"major": 3, "minor": 9})())
+    for minor in (10, 11, 12, 13, 14):
         validate_build_python_version(type("V", (), {"major": 3, "minor": minor})())
     import builder.config as config
     assert not hasattr(config, "CYTHON_MIN_PYTHON")
@@ -143,8 +142,7 @@ def test_tracked_pyproject_template_is_complete():
     A fresh clone copies this file, so it must be buildable on its own."""
     import re
 
-    import tomllib
-    from builder.config import app_template_path
+    from builder.config import app_template_path, tomllib
 
     assert app_template_path().is_file()
     data = tomllib.loads(app_template_path().read_text(encoding="utf-8"))

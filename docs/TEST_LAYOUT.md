@@ -32,7 +32,7 @@ python -m coverage report
 ## CI 契约
 
 [validate.yml](../.github/workflows/validate.yml) 对 push、PR、手动与定时触发执行完整链路，不设分支、tag、路径过滤。
-scope 固定宿主 3.11、3.12、3.13 与目标 3.13.5；Actions 固定 commit SHA。上游预发布探索独立于交付门禁。
+scope 固定宿主 3.10、3.11、3.12、3.13 与目标 3.13.5，Actions 固定 commit SHA。上游预发布探索独立于交付门禁。
 scope 执行 Ruff 0.17.6 的 E9,F 门禁；不覆盖 E402、全量风格规则或静态类型检查。当前没有 mypy/pyright 门禁。
 CI 应用依赖限于 Qt 与可选 qasync，不预装串口、BLE 等业务库；Windows x86 无 Qt wheel，只验证无第三方依赖的工具链与模板打包。
 版本腿通过 tools/test.py 的 60 秒进程硬超时执行全量测试、注释检查和独立应用副本；原生矩阵按 tests/app、tests/tools/builder、其余 tests/tools 分三个测试进程，每个进程仍限制 60 秒并保留日志，随后执行 E2E、doctor、构建与所选 GUI smoke。Linux ARM64 生成 TGZ/DEB 并解包验证；七目标清单汇总后由 CI / required 阻断失败。

@@ -25,8 +25,7 @@ from pathlib import Path
 
 import pytest
 
-import tomllib
-from builder.config import wheel_platforms, host_target
+from builder.config import wheel_platforms, host_target, tomllib
 from builder.native.bundle import ad_hoc_sign
 from builder.native.deps import _system_dependency
 from builder.native.inspect import native_files

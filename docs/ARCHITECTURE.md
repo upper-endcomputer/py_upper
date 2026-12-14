@@ -17,7 +17,7 @@
 应用目录包含 pyproject.toml 和 src；资源可放 resources。入口由 tool.builder.entry 指定，相对 src，导出返回退出码的 main()。源码入口装配在 [application.py](../app/src/application.py)。
 构建配置只接受 [tool.builder] 表，缺失或类型错误时明确失败；环境变量使用 BUILDER_*。默认应用目录固定为 app/，其他位置通过 --app 或 BUILDER_APP_DIR 显式选择，不探测仓库根配置。
 
-launcher 导出 BUILDER_HOME、BUILDER_APP_NAME 等运行时信息；应用通过 [utils/paths.py](../app/src/utils/paths.py) 定位资源和名称。源码名称使用标准 TOML 解析（Python 3.11+ 的 tomllib）；合法注释、转义和点键与构建侧保持一致，无效配置直接报错。
+launcher 导出 BUILDER_HOME、BUILDER_APP_NAME 等运行时信息，应用通过 [utils/paths.py](../app/src/utils/paths.py) 定位资源和名称。源码和构建器在 Python 3.10 下使用 tomli，在 3.11+ 下使用标准库 tomllib。两者都支持 TOML 注释、转义和点键，无效配置直接报错。
 Qt 名字统一经 [qt_compat.py](../app/src/utils/qt_compat.py) 按需加载 PySide6，不要求应用依赖构建器。MVVM 是模板提供的通用框架，构建器只依赖文件契约。
 
 ## 状态与生命周期

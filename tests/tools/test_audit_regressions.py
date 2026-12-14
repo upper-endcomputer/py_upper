@@ -12,14 +12,13 @@
 import io
 import math
 import os
-import tarfile
 from urllib.error import HTTPError
 
 import pytest
 
 from builder import net
 import builder.package as package
-from builder.runtime import safe_extract
+from builder.runtime import safe_extract, tarfile
 
 
 
