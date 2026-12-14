@@ -60,6 +60,8 @@ python tools/desktop_probe.py --help
 
 `--lock` 在目标原生环境生成应用锁。`--locked` 按锁定的 runtime/SDK URL 和 SHA256 获取输入，按精确 wheel 版本及哈希恢复依赖，不重新解析依赖 marker。跨目标构建有依赖时必须提供目标原生锁。local runtime 提供方仍要求操作者提供声明的本地 runtime/SDK。
 
+首次写锁只允许锁文件不存在。已有锁无法读取、JSON 或目标表结构损坏、格式或项目与运行时契约不匹配时，构建器报错并保留原件。先修复权限或从备份恢复。确认需要切换项目、目标 Python 或提供方时，先移开旧锁，再在各原生目标重新生成。
+
 工作状态位于 `<构建根>/apps/<应用路径摘要>/<Python版本>/`，其下 staging、wheels、native 与发布候选目录按 target 隔离。下载缓存共享，`--clean` 仍校验所有权并清理整个构建根。
 
 CLI 动作仅使用 `--doctor`、`--run`、`--verify`、`--lock`、`--release`、`--clean`；无动作选项表示构建，不支持位置命令。
