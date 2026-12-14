@@ -234,3 +234,77 @@ def test_incomplete_lock_fails_closed(locked_inputs, field, value):
     path.write_text(json.dumps(data))
     with pytest.raises(RuntimeError, match="checksum|PBS"):
         lock.verify_locked_runtime(target)
+
+
+@pytest.mark.parametrize('damage', ['read', 'json', 'encoding', 'root', 'targets', 'entry', 'format', 'project'])
+def test_lock_update_preserves_unreadable_or_invalid_input(locked_inputs, monkeypatch, damage):
+    """写锁和验锁共享读取契约，损坏的旧锁不能被覆盖。"""
+    target, *_ = locked_inputs
+    path = lock.lock_path()
+    data = json.loads(path.read_bytes())
+    if damage == 'read':
+        read = Path.read_text
+        def deny(source, *args, **kwargs):
+            if source == path:
+                raise PermissionError('denied')
+            return read(source, *args, **kwargs)
+        monkeypatch.setattr(Path, 'read_text', deny)
+    elif damage in ('json', 'encoding', 'root'):
+        path.write_bytes({'json': b'{', 'encoding': bytes([255]), 'root': b'[]'}[damage])
+    else:
+        if damage == 'entry':
+            data['targets'][target.key] = None
+        else:
+            data[damage] = {'targets': [], 'format': -1, 'project': 'other'}[damage]
+        path.write_text(json.dumps(data))
+    before = path.read_bytes()
+    for action in (lock.write_lock, lock.verify_locked_runtime):
+        with pytest.raises(RuntimeError, match='lock|Lock'):
+            action(target)
+        assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize('locked', [False, True])
+@pytest.mark.parametrize('failure', ['download', 'invalid', 'replace', None])
+def test_wheel_refresh_keeps_previous_cache_until_validated(locked_inputs, monkeypatch, locked, failure):
+    """两种解析路径共享候选目录，下载、检查和替换失败都保留旧清单与文件。"""
+    import zipfile
+    from builder import wheels
+    from builder.config import BuildContext, app_dir, use_context
+    from test_wheels import make_wheel
+
+    target, _, _, directory = locked_inputs
+    old = next(directory.glob('*.whl'))
+    manifest = directory / 'manifest.json'
+    manifest.write_bytes(b'old')
+    source = make_wheel(directory.parent / 'source')
+    expected = lock.wheel_records(source.parent)
+    monkeypatch.setattr(wheels, 'wheel_dir', lambda _: directory)
+    monkeypatch.setattr(wheels, 'dependency_specs', lambda: ['demo-pkg'])
+    monkeypatch.setattr(wheels, 'resolution_python', lambda _: ('python', []))
+    monkeypatch.setattr(wheels, 'locked_wheel_records', lambda _: expected)
+    def download(cmd, *, cwd):
+        candidate = Path(cmd[cmd.index('--dest') + 1])
+        (candidate / source.name).write_bytes(b'broken' if failure == 'invalid' else source.read_bytes())
+        if failure == 'download':
+            raise RuntimeError('interrupted')
+    monkeypatch.setattr(wheels, '_run', download)
+    replace = fs.os.replace
+    def promote(src, dest):
+        if dest == directory and Path(src).name != 'payload' and failure == 'replace':
+            raise OSError('promotion failed')
+        return replace(src, dest)
+    monkeypatch.setattr(fs.os, 'replace', promote)
+    with use_context(BuildContext(app_dir(), directory.parent / 'build', locked=locked)):
+        if failure:
+            with pytest.raises((RuntimeError, OSError, zipfile.BadZipFile)):
+                wheels.resolve_wheel_records(target)
+            assert old.read_bytes() == b'original'
+            assert manifest.read_bytes() == b'old'
+            assert set(directory.iterdir()) == {old, manifest}
+        else:
+            assert wheels.resolve_wheel_records(target) == expected
+            assert not old.exists()
+            assert json.loads(manifest.read_bytes())['wheels'] == expected
+    assert not list(directory.parent.glob('.previous-*'))
+    assert not list(directory.parent.glob('resolve-*'))

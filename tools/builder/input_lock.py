@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import re
+import tempfile
 from urllib.parse import urlsplit
 from pathlib import Path
 
@@ -61,33 +62,38 @@ def _pbs_record(target: Target, label: str, marker: dict) -> dict:
     return {key: marker[key] for key in fields}
 
 
+def _read_lock(*, create: bool = False) -> dict:
+    """只有首次写入允许缺少锁。任何现存锁必须可读且与当前项目契约匹配。"""
+    path = lock_path()
+    project = str(load_app_config().get("project", {}).get("name") or "builder")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError as exc:
+        if create and not path.is_symlink():
+            return {"format": FORMAT, "project": project, "python": python_version(),
+                    "runtime_provider": runtime_provider(), "targets": {}}
+        raise RuntimeError(f"Lock file not found: {path}; run python tools/build.py --lock") from exc
+    except (OSError, ValueError) as exc:
+        raise RuntimeError(f"Cannot read lock file {path}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise RuntimeError("Invalid lock root: expected object")
+    if data.get("format") != FORMAT:
+        raise RuntimeError(f"Unsupported lock format: {data.get('format')!r}")
+    if data.get("python") != python_version() or data.get("runtime_provider") != runtime_provider():
+        raise RuntimeError("Lock Python/runtime provider does not match app configuration")
+    if data.get("project") != project:
+        raise RuntimeError(f"Lock project does not match app configuration: {path}")
+    targets = data.get("targets")
+    if not isinstance(targets, dict) or not all(isinstance(item, dict) for item in targets.values()):
+        raise RuntimeError("Invalid lock targets: expected object")
+    return data
+
+
 def write_lock(target: Target, records=None) -> Path:
-    """更新当前目标的输入锁记录；只保留与当前项目和运行时契约兼容的其他目标。"""
+    """仅更新当前目标，同目录替换成功前保留原锁。"""
+    data = _read_lock(create=True)
     spec = runtime_spec(target)
     manifest = read_manifest(spec.root)
-    project = str(load_app_config().get("project", {}).get("name") or "builder")
-    data = {
-        "format": FORMAT,
-        "project": project,
-        "python": python_version(),
-        "runtime_provider": runtime_provider(),
-        "targets": {},
-    }
-    if lock_path().exists():
-        try:
-            existing = json.loads(lock_path().read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            existing = {}
-        if (
-            isinstance(existing, dict)
-            and existing.get("format") == FORMAT
-            and existing.get("project") == project
-            and existing.get("python") == python_version()
-            and existing.get("runtime_provider") == runtime_provider()
-        ):
-            existing_targets = existing.get("targets", {})
-            if isinstance(existing_targets, dict):
-                data["targets"].update(existing_targets)
     target_data: dict = {
         "runtime_manifest_sha256": manifest_hash(manifest),
         "requirements": dependency_specs(),
@@ -98,26 +104,17 @@ def write_lock(target: Target, records=None) -> Path:
             marker = _marker(root, f".builder-{label}.json")
             target_data[label] = _pbs_record(target, label, marker)
     data["targets"][target.key] = target_data
-    temporary = lock_path().with_suffix(".json.tmp")
-    temporary.write_text(json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
-    temporary.replace(lock_path())
-    return lock_path()
+    path = lock_path()
+    with tempfile.TemporaryDirectory(dir=path.parent, prefix=".builder-lock-") as directory:
+        temporary = Path(directory) / path.name
+        temporary.write_text(json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+        temporary.replace(path)
+    return path
 
 
 def _locked_target(target: Target) -> dict:
     """对照锁文件检查目标 runtime、SDK 与 wheel；输入不一致时阻止继续构建。"""
-    if not lock_path().exists():
-        raise RuntimeError(f"Lock file not found: {lock_path()}; run python tools/build.py --lock")
-    data = json.loads(lock_path().read_text(encoding="utf-8"))
-    if not isinstance(data, dict):
-        raise RuntimeError("Invalid lock root: expected object")
-    if data.get("format") != FORMAT:
-        raise RuntimeError(f"Unsupported lock format: {data.get('format')!r}")
-    if data.get("python") != python_version() or data.get("runtime_provider") != runtime_provider():
-        raise RuntimeError("Lock Python/runtime provider does not match app configuration")
-    targets = data.get("targets")
-    if not isinstance(targets, dict):
-        raise RuntimeError("Invalid lock targets: expected object")
+    targets = _read_lock()["targets"]
     target_data = targets.get(target.key)
     if not isinstance(target_data, dict):
         raise RuntimeError(f"Target {target.key} is not present in {lock_path()}")

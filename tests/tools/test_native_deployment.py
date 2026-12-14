@@ -316,12 +316,14 @@ def test_linux_e2e_fixture_copies_transitive_libraries_with_relative_rpaths(tmp_
     def run(command, **kwargs):
         """记录路径改写命令并模拟 ldd 返回的依赖链。"""
         calls.append(command)
+        if command[0] == "ldd":
+            assert kwargs["env"]["LD_LIBRARY_PATH"].startswith(str(host / "lib"))
         return SimpleNamespace(stdout=f"libssl.so.3 => {ssl} (0x1)\n"
                                      f"libcrypto.so.3 => {crypto} (0x2)\n"
                                      "libc.so.6 => /lib/libc.so.6 (0x3)\n")
 
     monkeypatch.setattr(e2e.subprocess, "run", run)
-    e2e._complete_linux_runtime(runtime, TARGETS["linux-x86_64"])
+    e2e._complete_linux_runtime(runtime, TARGETS["linux-x86_64"], host)
 
     assert (runtime / "lib" / ssl.name).read_bytes() == ssl.read_bytes()
     assert (runtime / "lib" / crypto.name).read_bytes() == crypto.read_bytes()
@@ -338,7 +340,7 @@ def test_linux_e2e_fixture_reports_missing_host_dependencies(tmp_path, monkeypat
     _elf(tmp_path / "lib" / "python3.13" / "lib-dynload" / "_ssl.so")
     monkeypatch.setattr(e2e.subprocess, "run", lambda *args, **kwargs: SimpleNamespace(stdout="libssl.so.3 => not found\n"))
     with pytest.raises(RuntimeError, match="E2E host runtime dependency missing.*libssl"):
-        e2e._complete_linux_runtime(tmp_path, TARGETS["linux-x86_64"])
+        e2e._complete_linux_runtime(tmp_path, TARGETS["linux-x86_64"], tmp_path)
 
 
 def test_scan_tree_checks_versioned_elf_dependencies(tmp_path, monkeypatch):

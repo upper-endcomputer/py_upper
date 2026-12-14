@@ -22,6 +22,8 @@ from pathlib import Path
 
 import pytest
 
+from builder.config import TargetPython, wheel_platforms
+
 
 def make_wheel(root: Path, name="demo_pkg", version="1.0.0", payload="ok", requires_dist: str | None = None) -> Path:
     """创建包含给定成员和元数据的最小测试 wheel。"""
@@ -199,23 +201,7 @@ def _host_wheel_tag() -> str:
     return f"{impl}-{impl}-{platform}"
 
 
-def windows_import_lib_dir() -> Path:
-    """定位当前 Windows 解释器的版本化导入库目录。
-
-    The directory holding the host CPython import libraries.
-
-    A Windows CPython install keeps ``python3XX.lib`` under ``<base_prefix>/
-    libs`` next to the interpreter. The native wheel fixture links against it,
-    and the E2E runtime fixture copies it so the target extensions can be
-    linked against the runtime they are built for.
-    """
-    directory = Path(sys.base_prefix) / "libs"
-    if not directory.is_dir():
-        raise RuntimeError(f"the Python import library directory is missing: {directory}")
-    return directory
-
-
-def _windows_extension_compiler() -> tuple[str, Path, dict[str, str]]:
+def _windows_extension_compiler(target_python: TargetPython | None = None) -> tuple[str, Path, dict[str, str]]:
     """解析 Windows C 编译器、Python 导入库及完整编译环境。
 
     The MSVC compiler, its Python import library, and the environment it needs.
@@ -245,7 +231,12 @@ def _windows_extension_compiler() -> tuple[str, Path, dict[str, str]]:
     cl = shutil.which("cl", path=env.get("PATH"))
     if not cl:
         raise RuntimeError("cl.exe is not on the MSVC environment PATH")
-    import_lib = windows_import_lib_dir() / f"python{sysconfig.get_config_var('py_version_nodot')}.lib"
+    if target_python is None:
+        import_lib = Path(sys.base_prefix) / "libs" / f"python{sysconfig.get_config_var('py_version_nodot')}.lib"
+    else:
+        from builder.toolchain import windows_import_library
+        _, libdir, name = windows_import_library(target_python)
+        import_lib = libdir / f"{name}.lib"
     if not import_lib.is_file():
         raise RuntimeError(f"the Python import library is missing: {import_lib}")
     return cl, import_lib, env
@@ -266,16 +257,16 @@ def has_native_fixture_compiler() -> bool:
     return bool(shutil.which("gcc") or shutil.which("cc"))
 
 
-def _extension_compile_command(source: Path, binary: Path) -> tuple[list[str], dict[str, str] | None] | None:
+def _extension_compile_command(source: Path, binary: Path, target_python: TargetPython | None) -> tuple[list[str], dict[str, str] | None] | None:
     """按平台生成原生测试扩展的编译命令和必要环境。
 
     Command, and the environment it needs, compiling a CPython extension for the host."""
     import os
     import shutil
 
-    include = sysconfig.get_path("include")
+    include = target_python.include_dir if target_python else sysconfig.get_path("include")
     if sys.platform == "win32":
-        cl, import_lib, env = _windows_extension_compiler()
+        cl, import_lib, env = _windows_extension_compiler(target_python)
         return (
             [
                 cl, "/nologo", "/LD", "/O2", f"/I{include}", str(source),
@@ -296,30 +287,31 @@ def _extension_compile_command(source: Path, binary: Path) -> tuple[list[str], d
     return link + ["-fPIC", "-O2", "-DNDEBUG", f"-I{include}", str(source), "-o", str(binary)], None
 
 
-def make_native_wheel(root: Path, name="demo_native", version="1.0.0", platform_tag: str | None = None) -> Path:
+def make_native_wheel(root: Path, name="demo_native", version="1.0.0", *, target_python: TargetPython | None = None) -> Path:
     """实际编译最小 C 扩展并封装为可安装的测试 wheel。"""
     import base64
 
     root.mkdir(parents=True, exist_ok=True)
     import_name = name.replace('-', '_')
-    suffix = sysconfig.get_config_var("EXT_SUFFIX") or ".so"
+    suffix = target_python.extension_suffix if target_python else sysconfig.get_config_var("EXT_SUFFIX")
     source = root / f"{import_name}.c"
     binary = root / f"{import_name}{suffix}"
     source.write_text(
         '''#include <Python.h>\n\nstatic PyObject *value(PyObject *self, PyObject *args) {\n    (void)self; (void)args;\n    return PyLong_FromLong(42);\n}\n\nstatic PyMethodDef methods[] = {\n    {"value", value, METH_NOARGS, "return 42"},\n    {NULL, NULL, 0, NULL}\n};\n\nstatic struct PyModuleDef module = {PyModuleDef_HEAD_INIT, "demo_native", NULL, -1, methods};\nPyMODINIT_FUNC PyInit_demo_native(void) { return PyModule_Create(&module); }\n''',
         encoding="utf-8",
     )
-    compile_step = _extension_compile_command(source, binary)
+    compile_step = _extension_compile_command(source, binary, target_python)
     if compile_step is None:
         raise RuntimeError(f"no host C compiler for the native wheel fixture on {sys.platform}")
     command, compile_env = compile_step
     # MSVC writes .obj/.exp/.lib next to its working directory, so the fixture
     # compiles inside the wheelhouse whose intermediates are cleaned up below.
     subprocess.run(command, cwd=root, env=compile_env, check=True)
-    # A caller may pin the wheel tag to the target platform tags instead of the
-    # host's, so the fixture stays consumable by a cross-tagged resolver.
-    impl = "cp" + sysconfig.get_config_var("py_version_nodot")
-    tag = f"{impl}-{impl}-{platform_tag}" if platform_tag else _host_wheel_tag()
+    if target_python:
+        impl = target_python.abi_tag
+        tag = f"{impl}-{impl}-{wheel_platforms(target_python.target)[0]}"
+    else:
+        tag = _host_wheel_tag()
     filename = f"{name}-{version}-{tag}.whl"
     wheel = root / filename
     dist = f"{name}-{version}.dist-info"
