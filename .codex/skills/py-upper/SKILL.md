@@ -49,7 +49,8 @@ Read `AGENTS.md` at the repo root, then the relevant section of
    Use `--run` only for the host target.
 5. 只更新当前框架契约与可复用操作文档；历史变更和验证证据由 Git 提交与 CI 承载，
    不新增 CHANGELOG、HISTORY、一次性审计报告或本机测量记录。
-   提交正文使用中文，沿用 `<background>:`、`<fix>:`、`根因:`、`验证:`、`影响:` 结构。
+6. 分支、提交、推送和发布遵循 [Git 使用规范 V1.0](../../../docs/GIT_GUIDELINES.md)。
+   使用仓库根目录的 `.gitmessage` 组织中文说明，非交互提交也按同一格式编写。
 
 ## Repo invariants
 

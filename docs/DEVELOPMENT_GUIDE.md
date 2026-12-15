@@ -27,6 +27,17 @@ python tools/build.py --doctor
 同一工作区构建受锁保护；多工作区默认共享构建根，也会互斥。并行工作请分别指定 `BUILDER_BUILD_ROOT`。
 构建器在首次使用空构建根时写入目录标记。clean 校验标记后删除该根并保留 dist。升级前的非空缓存仍可用于构建；需要重置时可先将旧缓存移开，下一次构建会初始化新根。交互运行在发布完成并释放构建锁后启动。不要删运行中的缓存或手改生成的 C 文件。
 
+## Git 协作
+
+按 [Git 使用规范 V1.0](GIT_GUIDELINES.md) 选择工作分支。首次克隆后，在仓库根目录启用[提交模板](../.gitmessage)。
+
+```bash
+git config --local commit.template .gitmessage
+git config --show-origin --get commit.template
+```
+
+提交前用 `git diff --cached` 核对文件和内容，运行[对应测试](TEST_LAYOUT.md)。`git commit` 打开模板，使用 `-m` 或 `-F` 时自行按规范填写。自测通过后推送工作分支，在 GitHub 发起 PR。合并后按目标分支和提交 SHA 核对集成验证结果。
+
 ## 排错
 
 | 症状 | 检查与处理 |

@@ -74,6 +74,7 @@ TGZ/DEB 位于 `dist/releases/<target>/`。TGZ 解压后从 `opt/<应用名>/` �
 ## 文档入口
 
 - [开发与排错](docs/DEVELOPMENT_GUIDE.md)
+- [Git 使用规范 V1.0](docs/GIT_GUIDELINES.md)（分支、提交、评审与发布）
 - [配置参考](docs/CONFIGURATION_REFERENCE.md)
 - [架构与应用边界](docs/ARCHITECTURE.md)
 - [发布与异步生命周期](docs/RELEASE_AND_ASYNC.md)

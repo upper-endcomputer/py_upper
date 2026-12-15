@@ -101,6 +101,6 @@ BUILDER_TRACEBACK=1 python tools/build.py
   offscreen 窗口和桌面首帧是不同证据，结论注明实际验证层级与平台。
 - 不要用静默 fallback 或吞异常来“修好”构建；让失败可见。
 - 不新增独立版本史、一次性审计报告或本机测试成绩；验证证据写入对应提交和 CI。
-- 提交说明使用中文。首行单独写 `<background>:`，下一行概括本次变更；随后按顺序单列 `<fix>:`、`根因:`、`验证:`、`影响:`。验证只记录与该提交对应的检查和结果。
+- 创建分支、提交、推送和发布前遵循 [Git 使用规范 V1.0](docs/GIT_GUIDELINES.md)。中文提交按 `.gitmessage` 写明背景和实际改动，一次只处理一个独立事项。日常推送工作分支，通过 PR 更新 `develop` 和 `main`。
 - 应用及 CI 依赖只保留模板需要的 Qt、可选异步生命周期和源码解析支持；不预置串口、BLE 等业务依赖。
 - 不要提交 `app/pyproject.toml`、`runtimes/`、`build/`、`dist/`、`.cache/`。

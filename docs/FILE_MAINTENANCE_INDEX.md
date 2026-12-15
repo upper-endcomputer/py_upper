@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | [.github/workflows/validate.yml](../.github/workflows/validate.yml) | 验证 develop 的宿主兼容与原生目标；headless 检查不代替签名公证和真实桌面验收。 | 文件内中文说明 |
 | [.gitignore](../.gitignore) | 排除本机配置、缓存和产物；新增规则时确认不会隐藏应提交的源码。 | 文件内中文说明 |
+| [.gitmessage](../.gitmessage) | 中文提交模板，标记与 Git 使用规范保持一致。 | 模板注释 |
 | [.vscode/extensions.json](../.vscode/extensions.json) | 机器读取的 .vscode/extensions.json；保持合法 JSON，中文说明集中在本索引，避免插入非法注释。 | 索引说明；保持格式或许可 |
 | [.vscode/launch.json](../.vscode/launch.json) | 机器读取的 .vscode/launch.json；保持合法 JSON，中文说明集中在本索引，避免插入非法注释。 | 索引说明；保持格式或许可 |
 | [.vscode/settings.json](../.vscode/settings.json) | 机器读取的 .vscode/settings.json；保持合法 JSON，中文说明集中在本索引，避免插入非法注释。 | 索引说明；保持格式或许可 |
@@ -109,6 +110,7 @@
 | [tools/requirements.txt](../tools/requirements.txt) | 构建工具的 Python 依赖约束；目标应用依赖由应用配置独立声明。 | 文件内中文说明 |
 | [docs/COMMENTING_GUIDE.md](../docs/COMMENTING_GUIDE.md) | 中文注释格式、所有权与验证规则。 | 文件内说明 |
 | [docs/FILE_MAINTENANCE_INDEX.md](../docs/FILE_MAINTENANCE_INDEX.md) | 全文件维护说明索引；新增文件时同步登记。 | 文件内说明 |
+| [docs/GIT_GUIDELINES.md](../docs/GIT_GUIDELINES.md) | 项目 Git 规范，统一分支、提交、评审、权限和版本标签。 | 文件内说明 |
 | [tools/check_comments.py](../tools/check_comments.py) | 只读检查代码中文说明与索引覆盖；不能替代语义审查。 | 文件内说明 |
 | [tests/tools/test_cli_lock_help.py](../tests/tools/test_cli_lock_help.py) | 验证构建占锁时帮助查询仍可用。 | 文件内说明 |
 | [tests/app/test_audit_regressions_app.py](../tests/app/test_audit_regressions_app.py) | 应用层解耦的维护说明、边界验证或可追溯证据。 | 文件内中文说明 |
